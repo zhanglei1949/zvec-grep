@@ -1,6 +1,6 @@
 name: Retrieval-only
 
-run-name: Retrieval-only · ${{ inputs.embedding }} embedding · harness ${{ github.ref_name }} · candidate ${{ inputs.candidate_ref }}
+run-name: Retrieval-only · ${{ inputs.embedding }} embedding · harness ${{ github.ref_name }} · candidate ${{ inputs.candidate_ref }} · anchor tail ${{ inputs.anchor_tail && 'on' || 'off' }}
 
 on:
   workflow_call:
@@ -48,6 +48,22 @@ on:
         description: Capture Gold coverage at search stages in all four suites
         type: boolean
         default: false
+      graph_indexing:
+        description: Build and use the code graph for code retrieval
+        type: boolean
+        default: false
+      selection_policy:
+        description: Select the ranking policy (complement enables policy C)
+        type: choice
+        default: baseline
+        options:
+          - baseline
+          - dedup
+          - complement
+      anchor_tail:
+        description: Enable anchor-tail substitution with graph indexing and complement
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -55,9 +71,10 @@ permissions:
 env:
   RETRIEVAL_EMBEDDING: ${{ inputs.embedding }}
   ZG_SELECTION_POLICY: ${{ inputs.selection_policy || 'baseline' }}
+  ZG_GRAPH_ANCHOR_TAIL: ${{ inputs.anchor_tail && '1' || '0' }}
 
 concurrency:
-  group: retrieval-only-${{ github.ref }}-${{ inputs.candidate_ref }}-${{ inputs.embedding }}-${{ inputs.artifact_prefix || 'retrieval' }}
+  group: retrieval-only-${{ github.ref }}-${{ inputs.candidate_ref }}-${{ inputs.embedding }}-${{ inputs.artifact_prefix || 'retrieval' }}${{ inputs.anchor_tail && '-anchor-tail' || '' }}
   cancel-in-progress: true
 
 jobs:

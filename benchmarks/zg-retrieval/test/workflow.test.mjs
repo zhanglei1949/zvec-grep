@@ -72,6 +72,15 @@ test("Retrieval-only retains its reusable and manual candidate/embedding inputs"
   const goldStages = block(dispatch, "gold_stages", 6);
   assert.match(goldStages, /^ {8}type: boolean$/m);
   assert.match(goldStages, /^ {8}default: false$/m);
+  for (const input of ["graph_indexing", "anchor_tail"]) {
+    const manualInput = block(dispatch, input, 6);
+    assert.match(manualInput, /^ {8}type: boolean$/m);
+    assert.match(manualInput, /^ {8}default: false$/m);
+  }
+  const manualSelectionPolicy = block(dispatch, "selection_policy", 6);
+  assert.match(manualSelectionPolicy, /^ {8}type: choice$/m);
+  assert.match(manualSelectionPolicy, /^ {8}default: baseline$/m);
+  assert.match(manualSelectionPolicy, /^ {10}- complement$/m);
   const reusableGoldStages = block(
     block(workflow, "workflow_call", 2),
     "gold_stages",
@@ -96,7 +105,15 @@ test("Retrieval-only retains its reusable and manual candidate/embedding inputs"
     block(workflow, "env", 0),
     /ZG_SELECTION_POLICY: \$\{\{ inputs\.selection_policy \|\| 'baseline' \}\}/,
   );
-  assert.equal((dispatch.match(/^ {6}[a-z_]+:$/gm) ?? []).length, 3);
+  assert.match(
+    block(workflow, "env", 0),
+    /ZG_GRAPH_ANCHOR_TAIL: \$\{\{ inputs\.anchor_tail && '1' \|\| '0' \}\}/,
+  );
+  assert.match(
+    block(workflow, "concurrency", 0),
+    /inputs\.anchor_tail && '-anchor-tail'/,
+  );
+  assert.equal((dispatch.match(/^ {6}[a-z_]+:$/gm) ?? []).length, 6);
   const files = await readdir(new URL(".github/workflows/", repository));
   assert.deepEqual(
     files.filter((file) => /^retrieval.*\.ya?ml$/.test(file)).sort(),
