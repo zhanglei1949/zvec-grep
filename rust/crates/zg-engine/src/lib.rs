@@ -146,6 +146,17 @@ impl ZvecGrep {
             .map_err(|error| error.report_here())
     }
 
+    /// Trace up to two levels of persisted calls on one workspace snapshot.
+    pub async fn traverse_calls(
+        &self,
+        options: api::relationships::CallPathOptions,
+    ) -> EngineResult<api::relationships::CallPathResult> {
+        self.service
+            .traverse_calls(options)
+            .await
+            .map_err(|error| error.report_here())
+    }
+
     pub async fn info(&self, options: InfoOptions) -> EngineResult<InfoResult> {
         self.service
             .info(options)

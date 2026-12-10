@@ -105,6 +105,19 @@ impl EngineService {
         .await
     }
 
+    pub(crate) async fn traverse_calls(
+        &self,
+        options: crate::api::relationships::CallPathOptions,
+    ) -> crate::EngineResult<crate::api::relationships::CallPathResult> {
+        self.ensure_open()?;
+        relationships::service::traverse(
+            &self.indexing,
+            options,
+            self.read_session_cache().as_ref(),
+        )
+        .await
+    }
+
     fn read_session_cache(&self) -> Option<ReadSessionCache> {
         self.read_sessions
             .lock()

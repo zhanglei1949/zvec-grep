@@ -1,5 +1,7 @@
 //! Match canonical symbols, read selected edges, and assemble bounded result groups.
 
+pub(super) mod paths;
+
 use std::{
     collections::{HashMap, HashSet},
     path::PathBuf,

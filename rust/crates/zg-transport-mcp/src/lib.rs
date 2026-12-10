@@ -64,6 +64,17 @@ use zg_engine::{
     },
 };
 
+mod call_paths;
+use call_paths::CallPathInput;
+use zg_engine::api::relationships::{CallPathOptions, CallPathResult};
+
+pub const PATH_TOOL_NAME: &str = "zvec_grep_traverse_calls";
+macro_rules! path_routing {
+    () => {
+        "If you know the symbol and need to follow a call, use zvec_grep_traverse_calls. If you still need to locate the relevant symbol, use zvec_grep_search. Read the cited source when the surrounding condition or implementation matters."
+    };
+}
+
 pub const AGENT_TOOL_NAME: &str = "zvec_grep_search";
 pub const AGENT_TOOL_NAMES: [&str; 3] = ["zvec_grep_callees", "zvec_grep_callers", AGENT_TOOL_NAME];
 pub const FULL_TOOL_NAMES: [&str; 8] = [
@@ -101,17 +112,24 @@ macro_rules! search_routing_rules {
     ) };
 }
 
-pub const AGENT_INSTRUCTIONS: &str = concat!(
-    "Use zvec-grep with these workspace retrieval rules:\n",
-    workspace_evidence_rules!(),
-    search_routing_rules!("native Grep or rg", "Read, Grep, or rg"),
-    "- For workspaces indexed with graph support, use zvec_grep_callers or zvec_grep_callees for known symbols. Empty results do not prove absence. Enable graph indexing only with user authorization: zg --index --graph (add --rebuild for an existing index).\n",
-    "- Every workspace operation requires an absolute root path visible to the daemon.\n",
-    "- Respect declined or cancelled index setup; do not repeat it without a renewed user request.\n",
-    "- Use returned search evidence without a status preflight.\n",
-    "- Use sufficient returned evidence immediately; do not perform extra diagnostics merely because the index may refresh in the background.\n",
-    "- When an index is missing, search can ask the user to choose an embedding model and approve a background build. Only explicit user confirmation creates an index. Read the returned indexing state and retry search after completion; use native Grep or rg only when literal lookup answers the task.",
+macro_rules! agent_instructions {
+    ($calls:expr) => { concat!(
+        "Use zvec-grep with these workspace retrieval rules:\n",
+        workspace_evidence_rules!(),
+        search_routing_rules!("native Grep or rg", "Read, Grep, or rg"),
+        $calls, "\n",
+        "- Every workspace operation requires an absolute root path visible to the daemon.\n",
+        "- Respect declined or cancelled index setup; do not repeat it without a renewed user request.\n",
+        "- Use returned search evidence without a status preflight.\n",
+        "- Use sufficient returned evidence immediately; do not perform extra diagnostics merely because the index may refresh in the background.\n",
+        "- When an index is missing, search can ask the user to choose an embedding model and approve a background build. Only explicit user confirmation creates an index. Read the returned indexing state and retry search after completion; use native Grep or rg only when literal lookup answers the task.",
+    ) };
+}
+
+pub const AGENT_INSTRUCTIONS: &str = agent_instructions!(
+    "- For workspaces indexed with graph support, use zvec_grep_callers or zvec_grep_callees for known symbols. Empty results do not prove absence. Enable graph indexing only with user authorization: zg --index --graph (add --rebuild for an existing index)."
 );
+const PATH_INSTRUCTIONS: &str = agent_instructions!(path_routing!());
 
 pub const FULL_INSTRUCTIONS: &str = concat!(
     "Use zvec-grep with these workspace retrieval and lifecycle rules:\n",
@@ -130,8 +148,13 @@ pub const FULL_INSTRUCTIONS: &str = concat!(
     "- Call zvec_grep_server_status only for daemon diagnostics, not before ordinary searches.",
 );
 
+macro_rules! compact_calls {
+    () => {
+        "- Use zvec_grep_callers or zvec_grep_callees for known symbols in graph-enabled indexes. Empty results are inconclusive. Enable with zg --index --graph (add --rebuild for an existing index)."
+    };
+}
 macro_rules! compact_workspace_rules {
-    ($exact:literal, $focused:literal) => {
+    ($exact:literal, $focused:literal, $calls:expr) => {
         concat!(
             "Use zvec-grep for workspace evidence.\n",
             "- Search local code, docs, config, or data when the request or prior context calls for local evidence, including questions about how this project works. Use external sources for unrelated questions.\n",
@@ -139,7 +162,7 @@ macro_rules! compact_workspace_rules {
             "- For questions about whether related local material exists without an exact anchor, try one focused semantic search. If irrelevant, report insufficient indexed evidence. For exact-only tasks, fall back to ", $exact, " if the index is missing or search fails.\n",
             "- Use sufficient snippets as evidence. Open cited ranges for missing details, stop when evidence suffices, and avoid delegating solely to locate material.\n",
             "- Pass an absolute root visible to the daemon. Read freshness and background_refresh without a status preflight. Use sufficient served_from_current_index results immediately.\n",
-            "- Use zvec_grep_callers or zvec_grep_callees for known symbols in graph-enabled indexes. Empty results are inconclusive. Enable with zg --index --graph (add --rebuild for an existing index).\n",
+            $calls, "\n",
             "- Combine hybrid query with supplemental fts or vector as needed. Groups rank separately unless fused. Example: {\"root\":\"/absolute/workspace\",\"query\":\"how are results ranked\",\"fts\":[\"RRF\"],\"fuse\":true}.\n",
             "- Require explicit user authorization to create, rebuild, or drop an index. For missing-index setup, retry search after the approved build completes. Respect declined or cancelled setup."
         )
@@ -147,11 +170,14 @@ macro_rules! compact_workspace_rules {
 }
 
 const CLAUDE_AGENT_INSTRUCTIONS: &str =
-    compact_workspace_rules!("native Grep or rg", "Read, Grep, or rg");
+    compact_workspace_rules!("native Grep or rg", "Read, Grep, or rg", compact_calls!());
 const CLAUDE_FULL_INSTRUCTIONS: &str = concat!(
-    compact_workspace_rules!("zvec_grep_rg", "Read or zvec_grep_rg"),
+    compact_workspace_rules!("zvec_grep_rg", "Read or zvec_grep_rg", compact_calls!()),
     "\n- Use zvec_grep_index only for requested indexing or deletion. Use a user-selected embedding or a known default. wait defaults to false. Use zvec_grep_index_status for missing indexes, failures, or progress, and zvec_grep_server_status for daemon diagnostics.",
 );
+
+const CLAUDE_PATH_INSTRUCTIONS: &str =
+    compact_workspace_rules!("native Grep or rg", "Read, Grep, or rg", path_routing!());
 
 const MAX_QUERY_GROUPS: usize = 32;
 const MAX_QUERY_CHARS: usize = 4_000;
@@ -164,6 +190,8 @@ const MAX_SEARCH_LIMIT: usize = 50;
 pub enum McpToolset {
     #[default]
     Agent,
+    #[serde(rename = "agent-paths")]
+    AgentPaths,
     Full,
 }
 
@@ -171,6 +199,7 @@ impl fmt::Display for McpToolset {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str(match self {
             Self::Agent => "agent",
+            Self::AgentPaths => "agent-paths",
             Self::Full => "full",
         })
     }
@@ -259,6 +288,14 @@ pub trait IndexOperationProvider: Send + Sync {
         engine.context(request).await
     }
 
+    async fn traverse_calls(
+        &self,
+        engine: &ZvecGrep,
+        options: CallPathOptions,
+    ) -> Result<CallPathResult, EngineError> {
+        engine.traverse_calls(options).await
+    }
+
     async fn relationships(
         &self,
         engine: &ZvecGrep,
@@ -320,6 +357,19 @@ impl ZvecGrepMcpServer {
     }
 
     #[must_use]
+    pub fn agent_paths_direct(engine: Arc<ZvecGrep>) -> Self {
+        Self::build(engine, McpToolset::AgentPaths, None)
+    }
+
+    #[must_use]
+    pub fn agent_paths_with_index_operations(
+        engine: Arc<ZvecGrep>,
+        operations: Arc<dyn IndexOperationProvider>,
+    ) -> Self {
+        Self::build_with_index_operations(engine, McpToolset::AgentPaths, None, operations)
+    }
+
+    #[must_use]
     pub fn agent_with_index_operations(
         engine: Arc<ZvecGrep>,
         index_operations: Arc<dyn IndexOperationProvider>,
@@ -375,6 +425,15 @@ impl ZvecGrepMcpServer {
                     .into()
             });
         }
+        if toolset != McpToolset::AgentPaths {
+            router.disable_route(PATH_TOOL_NAME);
+        } else {
+            for name in FULL_TOOL_NAMES {
+                if name != AGENT_TOOL_NAME {
+                    router.disable_route(name);
+                }
+            }
+        }
         if toolset == McpToolset::Agent {
             for name in FULL_TOOL_NAMES {
                 if !AGENT_TOOL_NAMES.contains(&name) {
@@ -424,6 +483,8 @@ impl ZvecGrepMcpServer {
         let instructions = match (client_name == Some("claude-code"), self.toolset) {
             (true, McpToolset::Agent) => CLAUDE_AGENT_INSTRUCTIONS,
             (true, McpToolset::Full) => CLAUDE_FULL_INSTRUCTIONS,
+            (true, McpToolset::AgentPaths) => CLAUDE_PATH_INSTRUCTIONS,
+            (_, McpToolset::AgentPaths) => PATH_INSTRUCTIONS,
             (_, McpToolset::Agent) => AGENT_INSTRUCTIONS,
             (_, McpToolset::Full) => FULL_INSTRUCTIONS,
         };
@@ -438,6 +499,46 @@ impl ZvecGrepMcpServer {
 
 #[tool_router]
 impl ZvecGrepMcpServer {
+    #[tool(
+        name = "zvec_grep_traverse_calls",
+        description = "Trace calls around a known code symbol. Use callers to find who calls it, or callees to find what it calls. Results show direct calls first, then up to one more hop, with source locations and available call-site lines. Use file to disambiguate a symbol. An empty result means the index has no resolved calls in that direction.",
+        annotations(
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
+    )]
+    async fn traverse_calls(
+        &self,
+        Parameters(input): Parameters<CallPathInput>,
+        context: RequestContext<RoleServer>,
+    ) -> Result<CallToolResult, ErrorData> {
+        let root = absolute_root(&input.root).map_err(|s| ErrorData::invalid_params(s, None))?;
+        let direction = input.direction.into();
+        let result = request::run(&context, |_, signal| async move {
+            self.index_operations
+                .traverse_calls(
+                    &self.engine,
+                    CallPathOptions {
+                        root,
+                        symbol: input.symbol,
+                        direction,
+                        file: input.file.map(PathBuf::from),
+                        signal: Some(signal),
+                    },
+                )
+                .await
+        })
+        .await;
+        Ok(match result {
+            Ok(paths) => CallToolResult::success(vec![ContentBlock::text(call_paths::render(
+                &paths, direction,
+            ))]),
+            Err(err) => error_result(&err),
+        })
+    }
+
     #[tool(
         name = "zvec_grep_callers",
         description = "Incoming call sites for a symbol. Shows caller definitions and call-site locations in the caller files.",

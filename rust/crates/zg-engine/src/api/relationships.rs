@@ -160,3 +160,40 @@ mod native_path {
         })
     }
 }
+
+/// Read-only, bounded navigation from one indexed symbol.
+#[derive(Clone, Debug)]
+pub struct CallPathOptions {
+    pub root: PathBuf,
+    pub symbol: String,
+    pub file: Option<PathBuf>,
+    pub direction: Direction,
+    pub signal: Option<tokio_util::sync::CancellationToken>,
+}
+
+#[derive(Debug)]
+pub enum CallPathResult {
+    Missing(Vec<SymbolDefinition>),
+    Ambiguous {
+        definitions: Vec<SymbolDefinition>,
+        truncated: bool,
+    },
+    Found {
+        root: SymbolDefinition,
+        direct: Vec<CallPathEdge>,
+        further: Vec<CallPathEdge>,
+        truncated: bool,
+    },
+}
+
+/// Locations always describe the caller's source, even for incoming traversal.
+#[derive(Debug)]
+pub struct CallPathEdge {
+    pub caller: Option<SymbolDefinition>,
+    pub callee: Option<SymbolDefinition>,
+    pub file: PathBuf,
+    pub line: Option<usize>,
+    pub column: Option<usize>,
+    pub snippet: Option<String>,
+    pub additional_sites: usize,
+}

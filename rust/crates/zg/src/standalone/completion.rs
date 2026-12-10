@@ -202,7 +202,10 @@ fn write_manual_switch(
     if !external.listen.is_empty() {
         start.extend(["--listen", &external.listen]);
     }
-    if matches!(external.mcp_toolset.as_str(), "agent" | "full") {
+    if matches!(
+        external.mcp_toolset.as_str(),
+        "agent" | "agent-paths" | "full"
+    ) {
         start.extend(["--mcp-toolset", &external.mcp_toolset]);
     }
     if let Some(token_file) = &token_file {

@@ -49,6 +49,16 @@ pub(crate) struct ReadView<'a> {
 }
 
 impl ReadView<'_> {
+    pub(crate) fn exact_file_ids(&self, file: &std::path::Path) -> EngineResult<Vec<FileId>> {
+        Ok(self
+            .state
+            .files
+            .lookup_paths(&HashSet::from([file.to_owned()]))?
+            .into_iter()
+            .map(|(id, _)| id)
+            .collect())
+    }
+
     /// Observe reads inside the held snapshot for deterministic concurrency tests.
     #[cfg(test)]
     pub(crate) fn observe_reads<'a>(

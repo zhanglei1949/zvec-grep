@@ -37,6 +37,7 @@ const GUIDANCE_END: &str = "<!-- ZVEC_GREP_END -->";
 const CLAUDE_PERMISSION: &str = "mcp__zvec_grep__*";
 const SEARCH_PERMISSION: &str = "mcp__zvec_grep__zvec_grep_search";
 const RG_PERMISSION: &str = "mcp__zvec_grep__zvec_grep_rg";
+const PATH_PERMISSION: &str = "mcp__zvec_grep__zvec_grep_traverse_calls";
 const CALLERS_PERMISSION: &str = "mcp__zvec_grep__zvec_grep_callers";
 const CALLEES_PERMISSION: &str = "mcp__zvec_grep__zvec_grep_callees";
 // Persisted ownership markers stay stable across CLI grammar migrations.
@@ -81,11 +82,14 @@ impl InstallOutcome {
     /// Returns an error when the guidance file cannot be updated.
     pub fn compact_claude_guidance(&self) -> Result<(), InstallError> {
         if let Some(path) = &self.claude_guidance {
+            let description = if self.mcp_toolset == Some(McpToolset::AgentPaths) {
+                "Use mcp__zvec_grep__zvec_grep_traverse_calls to follow calls from a known symbol, or mcp__zvec_grep__zvec_grep_search to locate it. Read the cited source for surrounding conditions."
+            } else {
+                "Follow the connected zvec-grep MCP server instructions and the zvec_grep_search tool description for workspace retrieval, search routing, and index lifecycle."
+            };
             write_claude_guidance(
                 path,
-                &format!(
-                    "{GUIDANCE_START}\n## zvec-grep\n\nFollow the connected zvec-grep MCP server instructions and the zvec_grep_search tool description for workspace retrieval, search routing, and index lifecycle.\n{GUIDANCE_END}"
-                ),
+                &format!("{GUIDANCE_START}\n## zvec-grep\n\n{description}\n{GUIDANCE_END}"),
             )?;
         }
         Ok(())
@@ -954,7 +958,7 @@ fn install_pi(options: &AgentOptions) -> Result<AgentInstallResult, InstallError
         &guidance,
         GUIDANCE_START,
         GUIDANCE_END,
-        &guidance_block("mcp__zvec_grep__", false, pi_host_notes()),
+        &guidance_block(options.toolset, "mcp__zvec_grep__", false, pi_host_notes()),
         true,
         None,
         None,
@@ -1008,7 +1012,7 @@ fn uninstall_pi() -> Result<(), InstallError> {
 }
 
 fn pi_host_notes() -> &'static str {
-    "\n### Pi host notes\n- MCP tools use their complete `mcp__zvec_grep__*` names. With direct exposure, call them directly; with codemode or deferred exposure, discover them using the host's available codemode or tool-search tools.\n- The default agent toolset offers search only. When the managed rg tool is unavailable, use the host's available shell tool for exact lookup.\n- Built-in MCP currently lacks form elicitation and the newer authorization continuation protocol. If remote embedding reports that form elicitation is unsupported, explain the workspace, provider/endpoint and transmitted data, and ask the user to run `zg --auth grant \"<absolute-root>\" --capability embedding --scope workspace` in their terminal. Use the same root as the failed call; retry the original call once after the user confirms the grant. Do not grant silently, do not substitute `--allow-remote`, and do not request credentials to resolve a data-authorization error.\n- If the user explicitly chooses local FTS, retry search once with the original text in `fts`, omit `query`, `queries`, and `vector`, set `autoUpdate` to `false` and `freshness` to `eventual`, and preserve root, filters and limits. If the user cancels or a decision is unavailable, stop without granting access.\n"
+    "\n### Pi host notes\n- MCP tools use their complete `mcp__zvec_grep__*` names. With direct exposure, call them directly; with codemode or deferred exposure, discover them using the host's available codemode or tool-search tools.\n- When the managed rg tool is unavailable, use the host's available shell tool for exact lookup.\n- Built-in MCP currently lacks form elicitation and the newer authorization continuation protocol. If remote embedding reports that form elicitation is unsupported, explain the workspace, provider/endpoint and transmitted data, and ask the user to run `zg --auth grant \"<absolute-root>\" --capability embedding --scope workspace` in their terminal. Use the same root as the failed call; retry the original call once after the user confirms the grant. Do not grant silently, do not substitute `--allow-remote`, and do not request credentials to resolve a data-authorization error.\n- If the user explicitly chooses local FTS, retry search once with the original text in `fts`, omit `query`, `queries`, and `vector`, set `autoUpdate` to `false` and `freshness` to `eventual`, and preserve root, filters and limits. If the user cancels or a decision is unavailable, stop without granting access.\n"
 }
 
 fn install_codex(options: &AgentOptions) -> Result<(), InstallError> {
@@ -1028,7 +1032,16 @@ fn install_codex(options: &AgentOptions) -> Result<(), InstallError> {
         &guidance,
         GUIDANCE_START,
         GUIDANCE_END,
-        &guidance_block("", false, ""),
+        &guidance_block(
+            options.toolset,
+            if options.toolset == Some(McpToolset::AgentPaths) {
+                "mcp__zvec_grep__"
+            } else {
+                ""
+            },
+            false,
+            "",
+        ),
         true,
         None,
         None,
@@ -1100,7 +1113,12 @@ fn install_grok_into(
         guidance,
         GUIDANCE_START,
         GUIDANCE_END,
-        &guidance_block("zvec_grep__", false, grok_host_notes()),
+        &guidance_block(
+            options.toolset,
+            "zvec_grep__",
+            false,
+            &grok_host_notes(options.toolset),
+        ),
         true,
         None,
         None,
@@ -1190,7 +1208,19 @@ fn install_claude(options: &AgentOptions) -> Result<(), InstallError> {
     let settings_path = directory.join("settings.json");
     update_claude_permission(&settings_path, true)?;
     // Keep the fallback available while startup may still reuse an older daemon.
-    write_claude_guidance(&directory.join("CLAUDE.md"), &guidance_block("", false, ""))
+    write_claude_guidance(
+        &directory.join("CLAUDE.md"),
+        &guidance_block(
+            options.toolset,
+            if options.toolset == Some(McpToolset::AgentPaths) {
+                "mcp__zvec_grep__"
+            } else {
+                ""
+            },
+            false,
+            "",
+        ),
+    )
 }
 
 fn write_claude_guidance(path: &Path, block: &str) -> Result<(), InstallError> {
@@ -1278,7 +1308,7 @@ fn install_opencode(options: &AgentOptions) -> Result<AgentInstallResult, Instal
             .join("AGENTS.md"),
         GUIDANCE_START,
         GUIDANCE_END,
-        &guidance_block("zvec_grep_", false, ""),
+        &guidance_block(options.toolset, "zvec_grep_", false, ""),
         true,
         None,
         None,
@@ -1356,7 +1386,7 @@ fn install_qwen(options: &AgentOptions) -> Result<(), InstallError> {
         &home.join("QWEN.md"),
         GUIDANCE_START,
         GUIDANCE_END,
-        &guidance_block("mcp__zvec_grep__", false, ""),
+        &guidance_block(options.toolset, "mcp__zvec_grep__", false, ""),
         true,
         None,
         None,
@@ -1397,7 +1427,7 @@ fn install_qoder(options: &AgentOptions) -> Result<(), InstallError> {
         &home.join("AGENTS.md"),
         GUIDANCE_START,
         GUIDANCE_END,
-        &guidance_block("mcp__zvec_grep__", true, ""),
+        &guidance_block(options.toolset, "mcp__zvec_grep__", true, ""),
         true,
         None,
         None,
@@ -1465,7 +1495,7 @@ fn install_copilot(options: &AgentOptions) -> Result<(), InstallError> {
         &copilot_cli_guidance_path(),
         GUIDANCE_START,
         GUIDANCE_END,
-        &guidance_block("", false, ""),
+        &guidance_block(options.toolset, "", false, ""),
         true,
         None,
         None,
@@ -1583,7 +1613,7 @@ fn install_vscode(options: &AgentOptions) -> Result<AgentInstallResult, InstallE
         &guidance_path,
         GUIDANCE_START,
         GUIDANCE_END,
-        &guidance_block("", false, ""),
+        &guidance_block(options.toolset, "", false, ""),
         true,
         None,
         None,
@@ -1732,6 +1762,7 @@ fn stdio_args(toolset: Option<McpToolset>) -> Vec<&'static str> {
             "--mcp-toolset",
             match toolset {
                 McpToolset::Agent => "agent",
+                McpToolset::AgentPaths => "agent-paths",
                 McpToolset::Full => "full",
             },
         ]);
@@ -1846,11 +1877,23 @@ fn has_grok_permission_table(existing: &str) -> bool {
     })
 }
 
-fn grok_host_notes() -> &'static str {
-    "\n### Grok Build host notes\n- MCP tools are reached through `use_tool` with the catalog names `zvec_grep__zvec_grep_search`, `zvec_grep__zvec_grep_rg`, `zvec_grep__zvec_grep_callers`, and `zvec_grep__zvec_grep_callees`.\n- When `zvec_grep__zvec_grep_search` needs `remote_embedding_authorization`, respond to the elicitation card this host renders natively instead of looking for another approval mechanism.\n- In non-interactive sessions (`grok -p`, pipelines) the card cannot appear: stop and ask the user to run `zg --auth grant \"<absolute-root>\" --capability embedding --scope workspace` with the same absolute root used by the failed search, then retry the original search once. Never grant silently and never request credentials for this.\n"
+fn grok_host_notes(toolset: Option<McpToolset>) -> String {
+    let catalog = if toolset == Some(McpToolset::AgentPaths) {
+        "`zvec_grep__zvec_grep_search` and `zvec_grep__zvec_grep_traverse_calls`"
+    } else {
+        "`zvec_grep__zvec_grep_search`, `zvec_grep__zvec_grep_rg`, `zvec_grep__zvec_grep_callers`, and `zvec_grep__zvec_grep_callees`"
+    };
+    format!(
+        "\n### Grok Build host notes\n- MCP tools are reached through `use_tool` with the catalog names {catalog}.\n- When `zvec_grep__zvec_grep_search` needs `remote_embedding_authorization`, respond to the elicitation card this host renders natively instead of looking for another approval mechanism.\n- In non-interactive sessions (`grok -p`, pipelines) the card cannot appear: stop and ask the user to run `zg --auth grant \"<absolute-root>\" --capability embedding --scope workspace` with the same absolute root used by the failed search, then retry the original search once. Never grant silently and never request credentials for this.\n"
+    )
 }
 
-fn guidance_block(prefix: &str, qoder_recovery: bool, host_notes: &str) -> String {
+fn guidance_block(
+    toolset: Option<McpToolset>,
+    prefix: &str,
+    qoder_recovery: bool,
+    host_notes: &str,
+) -> String {
     let search = format!("{prefix}zvec_grep_search");
     let rg = format!("{prefix}zvec_grep_rg");
     let incoming_calls = format!("{prefix}zvec_grep_callers");
@@ -1864,8 +1907,17 @@ fn guidance_block(prefix: &str, qoder_recovery: bool, host_notes: &str) -> Strin
     } else {
         String::new()
     };
+    let call_guidance = if toolset == Some(McpToolset::AgentPaths) {
+        format!(
+            "- If you know the symbol and need to follow a call, use `{prefix}zvec_grep_traverse_calls`. If you still need to locate the relevant symbol, use `{search}`. Read the cited source when the surrounding condition or implementation matters."
+        )
+    } else {
+        format!(
+            "- For workspaces indexed with graph support, use `{incoming_calls}` or `{outgoing_calls}` for known symbols. Empty results do not prove absence. Enable graph indexing only with user authorization: `zg --index --graph` (add `--rebuild` for an existing index)."
+        )
+    };
     format!(
-        "{GUIDANCE_START}\n## zvec-grep\n{host_notes}\nChoose the evidence source before the retrieval mode.\n\n### Workspace evidence\n- Use the current workspace as the evidence source when the user asks about local material, prior context establishes it as relevant, or the question concerns how the current project works—even if the workspace is not mentioned explicitly.\n- A workspace may contain any mix of code, documents, configuration, and data.\n- Do not use workspace retrieval for unrelated open-world questions, current external facts, or web content that does not depend on local evidence.\n\n### Retrieval routing\n- When an exact word, phrase, name, date, identifier, filename, path, configuration key, error message, source fragment, literal, or regex is known and locating its occurrences is sufficient, use {exact}.\n- For workspaces indexed with graph support, use `{incoming_calls}` or `{outgoing_calls}` for known symbols. Empty results do not prove absence. Enable graph indexing only with user authorization: `zg --index --graph` (add `--rebuild` for an existing index).\n- Use `{search}` when wording or location is unknown, or when the answer requires semantic, conceptual, fuzzy, or paraphrase discovery; relationships, chronology, causality, architecture, or data or control flow; or comparison or synthesis across files, sections, or documents.\n- For a mixed task with exact anchors that still requires relationships or cross-file synthesis, call `{search}` with the concept and anchors, then use {exact} for focused follow-up.\n- When no sufficient exact anchor is available and the user asks whether conceptually related material exists locally, make at most one focused `{search}` probe using the question plus distinctive names, dates, or terms. This probe does not apply to exact quotations, configuration keys, filenames, regexes, or exhaustive occurrence requests. Continue only when results are relevant; otherwise stop and report that the indexed workspace did not establish the answer.\n- Before broad file reads or delegating workspace discovery, use the appropriate search route. Do not delegate solely to locate material, and stop when the evidence is sufficient.\n\n### Search evidence\n- Search results include bounded source snippets. Treat a sufficient snippet as already-read evidence, and read a cited file only when a required detail falls outside the snippet.\n\n### Freshness and index lifecycle\n- Pass a daemon-visible absolute `root` on every zvec-grep workspace call.\n- Read `freshness` and `background_refresh` from search results without a status preflight.\n- When results are `served_from_current_index`, use them when sufficient instead of waiting for the background refresh.\n- If the index is missing but exact or regex lookup can answer the task, use {exact}.\n- Creating, rebuilding, or dropping a persistent index requires an explicit user request or authorization; never do so silently.{recovery}\n{GUIDANCE_END}"
+        "{GUIDANCE_START}\n## zvec-grep\n{host_notes}\nChoose the evidence source before the retrieval mode.\n\n### Workspace evidence\n- Use the current workspace as the evidence source when the user asks about local material, prior context establishes it as relevant, or the question concerns how the current project works—even if the workspace is not mentioned explicitly.\n- A workspace may contain any mix of code, documents, configuration, and data.\n- Do not use workspace retrieval for unrelated open-world questions, current external facts, or web content that does not depend on local evidence.\n\n### Retrieval routing\n- When an exact word, phrase, name, date, identifier, filename, path, configuration key, error message, source fragment, literal, or regex is known and locating its occurrences is sufficient, use {exact}.\n{call_guidance}\n- Use `{search}` when wording or location is unknown, or when the answer requires semantic, conceptual, fuzzy, or paraphrase discovery; relationships, chronology, causality, architecture, or data or control flow; or comparison or synthesis across files, sections, or documents.\n- For a mixed task with exact anchors that still requires relationships or cross-file synthesis, call `{search}` with the concept and anchors, then use {exact} for focused follow-up.\n- When no sufficient exact anchor is available and the user asks whether conceptually related material exists locally, make at most one focused `{search}` probe using the question plus distinctive names, dates, or terms. This probe does not apply to exact quotations, configuration keys, filenames, regexes, or exhaustive occurrence requests. Continue only when results are relevant; otherwise stop and report that the indexed workspace did not establish the answer.\n- Before broad file reads or delegating workspace discovery, use the appropriate search route. Do not delegate solely to locate material, and stop when the evidence is sufficient.\n\n### Search evidence\n- Search results include bounded source snippets. Treat a sufficient snippet as already-read evidence, and read a cited file only when a required detail falls outside the snippet.\n\n### Freshness and index lifecycle\n- Pass a daemon-visible absolute `root` on every zvec-grep workspace call.\n- Read `freshness` and `background_refresh` from search results without a status preflight.\n- When results are `served_from_current_index`, use them when sufficient instead of waiting for the background refresh.\n- If the index is missing but exact or regex lookup can answer the task, use {exact}.\n- Creating, rebuilding, or dropping a persistent index requires an explicit user request or authorization; never do so silently.{recovery}\n{GUIDANCE_END}"
     )
 }
 
@@ -2097,7 +2149,10 @@ fn is_qoder_ide_stdio_args(value: &Value) -> bool {
         && args.get(2).and_then(Value::as_str) == Some("--stdio")
         && (args.len() == 3
             || (args.get(3).and_then(Value::as_str) == Some("--mcp-toolset")
-                && matches!(args.get(4).and_then(Value::as_str), Some("agent" | "full"))))
+                && matches!(
+                    args.get(4).and_then(Value::as_str),
+                    Some("agent" | "agent-paths" | "full")
+                )))
 }
 
 fn is_stdio_args(value: &Value) -> bool {
@@ -2112,7 +2167,10 @@ fn is_stdio_args(value: &Value) -> bool {
         && args.get(1).and_then(Value::as_str) == Some("--stdio")
         && (args.len() == 2
             || (args.get(2).and_then(Value::as_str) == Some("--mcp-toolset")
-                && matches!(args.get(3).and_then(Value::as_str), Some("agent" | "full"))))
+                && matches!(
+                    args.get(3).and_then(Value::as_str),
+                    Some("agent" | "agent-paths" | "full")
+                )))
 }
 
 fn read_json_object(path: &Path) -> Result<Map<String, Value>, InstallError> {
@@ -2892,12 +2950,25 @@ fn update_qoder_cli(path: &Path, options: &AgentOptions) -> Result<(), InstallEr
     if current_managed {
         owned.extend(qoder_owned_permissions(current.unwrap_or(&Value::Null)));
     }
-    for permission in [
-        SEARCH_PERMISSION,
-        RG_PERMISSION,
-        CALLERS_PERMISSION,
-        CALLEES_PERMISSION,
-    ] {
+    let permissions: &[&str] = if options.toolset == Some(McpToolset::AgentPaths) {
+        &[SEARCH_PERMISSION, PATH_PERMISSION]
+    } else {
+        &[
+            SEARCH_PERMISSION,
+            RG_PERMISSION,
+            CALLERS_PERMISSION,
+            CALLEES_PERMISSION,
+        ]
+    };
+    let obsolete: Vec<_> = owned
+        .iter()
+        .filter(|p| !permissions.contains(&p.as_str()))
+        .cloned()
+        .collect();
+    for permission in &obsolete {
+        owned.remove(permission);
+    }
+    for &permission in permissions {
         if !allow.iter().any(|value| value == permission) {
             owned.insert(permission.to_owned());
         }
@@ -2917,12 +2988,15 @@ fn update_qoder_cli(path: &Path, options: &AgentOptions) -> Result<(), InstallEr
     } else {
         Vec::new()
     };
-    for tool in [
-        "zvec_grep_search",
-        "zvec_grep_rg",
-        "zvec_grep_callers",
-        "zvec_grep_callees",
-    ] {
+    always.retain(|tool| {
+        !obsolete
+            .iter()
+            .any(|p| p.strip_prefix("mcp__zvec_grep__") == Some(tool))
+    });
+    for tool in permissions
+        .iter()
+        .filter_map(|p| p.strip_prefix("mcp__zvec_grep__"))
+    {
         if !always.iter().any(|value| value == tool) {
             always.push(tool.to_owned());
         }
@@ -2943,15 +3017,17 @@ fn update_qoder_cli(path: &Path, options: &AgentOptions) -> Result<(), InstallEr
         server["headers"] = json!({"Authorization":format!("Bearer ${{{token}}}")});
     }
     let mut next = jsonc_set_path(&source, &["mcpServers", "zvec_grep"], &server)?;
-    let missing = [
-        SEARCH_PERMISSION,
-        RG_PERMISSION,
-        CALLERS_PERMISSION,
-        CALLEES_PERMISSION,
-    ]
-    .into_iter()
-    .filter(|permission| !allow.iter().any(|value| value == permission))
-    .collect::<Vec<_>>();
+    for permission in &obsolete {
+        next =
+            crate::jsonc::remove_first_array_string(&next, &["permissions", "allow"], permission)
+                .map_err(|error| InstallError::Message(error.to_string()))?
+                .0;
+    }
+    let missing = permissions
+        .iter()
+        .copied()
+        .filter(|permission| !allow.iter().any(|value| value == permission))
+        .collect::<Vec<_>>();
     let has_allow_array = root
         .get("permissions")
         .and_then(Value::as_object)
@@ -3034,6 +3110,7 @@ fn qoder_owned_permissions(server: &Value) -> BTreeSet<String> {
         .split(',')
         .filter_map(|tool| match tool {
             "zvec_grep_search" => Some(SEARCH_PERMISSION.to_owned()),
+            "zvec_grep_traverse_calls" => Some(PATH_PERMISSION.to_owned()),
             "zvec_grep_rg" => Some(RG_PERMISSION.to_owned()),
             "zvec_grep_callers" => Some(CALLERS_PERMISSION.to_owned()),
             "zvec_grep_callees" => Some(CALLEES_PERMISSION.to_owned()),
@@ -3045,6 +3122,7 @@ fn qoder_owned_permissions(server: &Value) -> BTreeSet<String> {
 fn qoder_description(owned: &BTreeSet<String>) -> String {
     let tools = [
         (SEARCH_PERMISSION, "zvec_grep_search"),
+        (PATH_PERMISSION, "zvec_grep_traverse_calls"),
         (RG_PERMISSION, "zvec_grep_rg"),
         (CALLERS_PERMISSION, "zvec_grep_callers"),
         (CALLEES_PERMISSION, "zvec_grep_callees"),
@@ -3459,7 +3537,7 @@ mod tests {
 
     #[test]
     fn grok_guidance_includes_host_notes_preamble() {
-        let block = guidance_block("zvec_grep__", false, grok_host_notes());
+        let block = guidance_block(None, "zvec_grep__", false, &grok_host_notes(None));
         assert!(block.contains("### Grok Build host notes"));
         assert!(block.contains("zvec_grep__zvec_grep_search"));
         assert!(
@@ -3467,7 +3545,7 @@ mod tests {
         );
         assert!(block.contains("zg --auth grant"));
         assert!(block.contains("Choose the evidence source before the retrieval mode."));
-        let plain = guidance_block("", false, "");
+        let plain = guidance_block(None, "", false, "");
         assert!(!plain.contains("Grok Build host notes"));
         assert!(
             plain.starts_with(
@@ -3711,13 +3789,54 @@ mod tests {
     }
 
     #[test]
+    fn agent_paths_install_guidance_and_owned_permissions_follow_the_toolset() {
+        let toolset = Some(McpToolset::AgentPaths);
+        let guide = guidance_block(toolset, "zvec_grep__", false, &grok_host_notes(toolset));
+        assert!(guide.contains("zvec_grep__zvec_grep_traverse_calls"));
+        assert!(!guide.contains("zvec_grep_callers"));
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("qoder.json");
+        let mut options = AgentOptions {
+            launcher: None,
+            force: false,
+            transport: McpInstallTransport::Stdio,
+            toolset: None,
+            timeout_seconds: 600,
+            token_env: None,
+        };
+        update_qoder_cli(&path, &options).unwrap();
+        options.toolset = toolset;
+        update_qoder_cli(&path, &options).unwrap();
+        let installed = read_json_object(&path).unwrap();
+        assert_eq!(
+            installed["mcpServers"]["zvec_grep"]["alwaysAllow"],
+            json!(["zvec_grep_search", "zvec_grep_traverse_calls"])
+        );
+        let allow = qoder_allow_rules(&path, &installed).unwrap();
+        assert!(allow.contains(&PATH_PERMISSION.to_owned()));
+        assert!(!allow.contains(&CALLERS_PERMISSION.to_owned()));
+        options.toolset = None;
+        update_qoder_cli(&path, &options).unwrap();
+        assert!(
+            !qoder_allow_rules(&path, &read_json_object(&path).unwrap())
+                .unwrap()
+                .contains(&PATH_PERMISSION.to_owned())
+        );
+    }
+
+    #[test]
     fn managed_stdio_shapes_are_recognized() {
         assert_eq!(stdio_args(None), ["--server", "--stdio"]);
         assert_eq!(
             stdio_args(Some(McpToolset::Full)),
             ["--server", "--stdio", "--mcp-toolset", "full"]
         );
-        for toolset in [None, Some(McpToolset::Agent), Some(McpToolset::Full)] {
+        for toolset in [
+            None,
+            Some(McpToolset::Agent),
+            Some(McpToolset::AgentPaths),
+            Some(McpToolset::Full),
+        ] {
             assert!(is_managed_json_server(
                 &json!({"command":"zg","args":stdio_args(toolset)})
             ));

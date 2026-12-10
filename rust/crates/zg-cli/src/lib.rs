@@ -355,6 +355,7 @@ pub enum ClientMode {
 pub enum McpToolset {
     #[default]
     Agent,
+    AgentPaths,
     Full,
 }
 
@@ -917,7 +918,7 @@ pub enum CliError {
     MissingServerAction,
     #[error("--stdio cannot be combined with a server action")]
     StdioWithServerAction,
-    #[error("ZVEC_GREP_MCP_TOOLSET must be agent or full")]
+    #[error("ZVEC_GREP_MCP_TOOLSET must be agent, agent-paths or full")]
     InvalidToolsetEnvironment,
     #[error("ZVEC_GREP_MODE must be direct, server, or auto")]
     InvalidModeEnvironment,

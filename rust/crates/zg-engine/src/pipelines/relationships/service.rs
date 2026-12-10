@@ -4,7 +4,9 @@ use std::path::Path;
 
 use crate::{
     EngineError, EngineResult,
-    api::relationships::{Direction, RelationshipOptions, RelationshipResult},
+    api::relationships::{
+        CallPathOptions, CallPathResult, Direction, RelationshipOptions, RelationshipResult,
+    },
     domain::IndexDescriptor,
     pipelines::{
         indexing::service::WorkspaceIndexService,
@@ -27,6 +29,61 @@ pub(crate) async fn query(
     direction: Direction,
 ) -> EngineResult<RelationshipResult> {
     let (name, scope) = normalize(options)?;
+    with_store(indexing, options, read_sessions, move |store, request| {
+        query_symbols(store, &name, scope.as_deref(), request, direction)
+    })
+    .await
+}
+
+pub(crate) async fn traverse(
+    indexing: &WorkspaceIndexService,
+    paths: CallPathOptions,
+    read_sessions: Option<&ReadSessionCache>,
+) -> EngineResult<CallPathResult> {
+    if !paths.root.is_absolute() {
+        return Err(EngineError::invalid_argument(
+            "root must be an absolute workspace path",
+        ));
+    }
+    if paths.direction == Direction::Both {
+        return Err(EngineError::invalid_argument("choose callers or callees"));
+    }
+    if let Some(file) = &paths.file
+        && (file.as_os_str().is_empty()
+            || file
+                .components()
+                .any(|part| !matches!(part, std::path::Component::Normal(_))))
+    {
+        return Err(EngineError::invalid_argument(
+            "file must be an exact workspace-relative path",
+        ));
+    }
+    let options = RelationshipOptions {
+        root: Some(paths.root),
+        symbol: paths.symbol,
+        signal: paths.signal,
+        ..RelationshipOptions::default()
+    };
+    let (name, scope) = normalize(&options)?;
+    with_store(indexing, &options, read_sessions, move |store, request| {
+        super::pipeline::paths::query(
+            store,
+            &name,
+            scope.as_deref(),
+            request,
+            paths.file.as_deref(),
+            paths.direction,
+        )
+    })
+    .await
+}
+
+async fn with_store<T: Send + 'static>(
+    indexing: &WorkspaceIndexService,
+    options: &RelationshipOptions,
+    read_sessions: Option<&ReadSessionCache>,
+    operation: impl FnOnce(&IndexStore, &RelationshipOptions) -> EngineResult<T> + Send + 'static,
+) -> EngineResult<T> {
     let wait = LockWait::new(options.signal.as_ref(), options.lock_timeout_ms)?;
     wait.check_cancelled()?;
     let requested = resolve_directory(options.root.as_deref())?;
@@ -63,8 +120,7 @@ pub(crate) async fn query(
     // caller must not release them while native reads are still running.
     let result = tokio::task::spawn_blocking(move || {
         let run = |storage: &IndexStore| {
-            query_symbols(storage, &name, scope.as_deref(), &request, direction)
-                .map_err(|error| workspace_error(error, &source_root))
+            operation(storage, &request).map_err(|error| workspace_error(error, &source_root))
         };
         let _lock = match source {
             ReadSource::Writer { lease, .. } => return run(&lease.session.storage),

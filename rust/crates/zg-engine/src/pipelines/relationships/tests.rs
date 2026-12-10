@@ -29,6 +29,7 @@ use super::service;
 use fixture::*;
 
 mod admission;
+mod call_paths;
 mod fixture;
 mod kinds;
 mod lookup;

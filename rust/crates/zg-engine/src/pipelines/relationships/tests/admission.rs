@@ -393,8 +393,18 @@ async fn disabled_workspaces_reject_old_graphs_before_read_admission() {
             ..fixture.options("run")
         };
         for result in [
-            engine.callers(options.clone()).await,
-            engine.callees(options).await,
+            engine.callers(options.clone()).await.map(|_| ()),
+            engine.callees(options).await.map(|_| ()),
+            engine
+                .traverse_calls(crate::api::relationships::CallPathOptions {
+                    root: nested.clone(),
+                    symbol: "run".into(),
+                    direction: Direction::In,
+                    file: None,
+                    signal: None,
+                })
+                .await
+                .map(|_| ()),
         ] {
             let error = result.expect_err("disabled even with an old readable graph");
             assert_eq!(error.code(), EngineError::UNSUPPORTED, "{state}");
