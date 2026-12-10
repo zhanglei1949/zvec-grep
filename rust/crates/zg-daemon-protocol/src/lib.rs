@@ -9,7 +9,7 @@ use zg_engine::api::{
     context::{ContextOptions, ContextResult},
     index::{IndexOptions, IndexResult, progress::IndexProgress},
     info::{InfoOptions, InfoResult},
-    relationships::{RelationshipOptions, RelationshipResult},
+    relationships::{LocateOptions, LocateResult, RelationshipOptions, RelationshipResult},
 };
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -17,6 +17,7 @@ use zg_engine::api::{
 pub enum DaemonCommand {
     IndexSetup(zg_engine::api::index::setup::IndexSetupOptions),
     Context(ContextOptions),
+    Locate(LocateOptions),
     Callers(RelationshipOptions),
     Callees(RelationshipOptions),
     Index(IndexOptions),
@@ -47,6 +48,7 @@ pub enum IndexStreamEvent {
 pub enum DaemonReply {
     IndexSetup(zg_engine::api::index::setup::IndexSetup),
     Context(Box<DaemonContextReply>),
+    Locate(LocateResult),
     Callers(RelationshipResult),
     Callees(RelationshipResult),
     Index(Box<IndexResult>),
@@ -89,6 +91,27 @@ pub struct ErrorReply {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(unix)]
+    #[test]
+    fn locate_command_preserves_native_file_paths() {
+        use std::{ffi::OsString, os::unix::ffi::OsStringExt, path::PathBuf};
+        use zg_engine::api::relationships::LocateOptions;
+
+        let command = super::DaemonCommand::Locate(LocateOptions {
+            root: "/workspace".into(),
+            symbol: "Store.save".into(),
+            file: Some(PathBuf::from(OsString::from_vec(
+                b"store-\xff.java".to_vec(),
+            ))),
+            signal: None,
+        });
+        let bytes = serde_json::to_vec(&command).unwrap();
+        assert_eq!(
+            serde_json::from_slice::<super::DaemonCommand>(&bytes).unwrap(),
+            command
+        );
+    }
+
     use zg_engine::EngineError;
     use zg_engine::api::{
         context::ContextOptions,

@@ -105,6 +105,15 @@ impl EngineService {
         .await
     }
 
+    pub(crate) async fn locate(
+        &self,
+        options: crate::api::relationships::LocateOptions,
+    ) -> crate::EngineResult<crate::api::relationships::LocateResult> {
+        self.ensure_open()?;
+        relationships::service::locate(&self.indexing, options, self.read_session_cache().as_ref())
+            .await
+    }
+
     pub(crate) async fn traverse_calls(
         &self,
         options: crate::api::relationships::CallPathOptions,

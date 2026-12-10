@@ -152,6 +152,17 @@ impl ZvecGrep {
             .map_err(|error| error.report_here())
     }
 
+    /// Locate an indexed symbol even when graph indexing is disabled.
+    pub async fn locate(
+        &self,
+        options: api::relationships::LocateOptions,
+    ) -> EngineResult<api::relationships::LocateResult> {
+        self.service
+            .locate(options)
+            .await
+            .map_err(|error| error.report_here())
+    }
+
     /// Trace up to two levels of persisted calls on one workspace snapshot.
     pub async fn traverse_calls(
         &self,

@@ -33,6 +33,10 @@ fn main_help_aliases_have_one_stable_surface() {
 #[test]
 fn command_help_and_topic_aliases_are_identical() {
     assert_eq!(stdout(&["--index", "--help"]), stdout(&["--help", "index"]));
+    assert_eq!(
+        stdout(&["--locate", "--help"]),
+        stdout(&["--help", "locate"])
+    );
     assert_eq!(stdout(&["-h", "search"]), stdout(&["--help", "search"]));
     assert_eq!(
         stdout(&["--help", "environment"]),
@@ -46,6 +50,7 @@ fn every_documented_help_topic_is_available() {
         "search",
         "callers",
         "callees",
+        "locate",
         "index",
         "status",
         "config",

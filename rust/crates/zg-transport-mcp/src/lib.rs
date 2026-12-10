@@ -66,7 +66,7 @@ use zg_engine::{
 
 mod call_paths;
 use call_paths::CallPathInput;
-use zg_engine::api::relationships::{CallPathOptions, CallPathResult};
+use zg_engine::api::relationships::{CallPathOptions, CallPathResult, LocateOptions, LocateResult};
 
 pub const PATH_TOOL_NAME: &str = "zvec_grep_traverse_calls";
 macro_rules! path_routing {
@@ -77,12 +77,13 @@ macro_rules! path_routing {
 
 pub const AGENT_TOOL_NAME: &str = "zvec_grep_search";
 pub const AGENT_TOOL_NAMES: [&str; 3] = ["zvec_grep_callees", "zvec_grep_callers", AGENT_TOOL_NAME];
-pub const FULL_TOOL_NAMES: [&str; 8] = [
+pub const FULL_TOOL_NAMES: [&str; 9] = [
     "zvec_grep_callees",
     "zvec_grep_callers",
     "zvec_grep_index",
     "zvec_grep_index_drop",
     "zvec_grep_index_status",
+    "zvec_grep_locate",
     "zvec_grep_rg",
     "zvec_grep_search",
     "zvec_grep_server_status",
@@ -286,6 +287,14 @@ pub trait IndexOperationProvider: Send + Sync {
         request: ContextOptions,
     ) -> Result<ContextResult, EngineError> {
         engine.context(request).await
+    }
+
+    async fn locate(
+        &self,
+        engine: &ZvecGrep,
+        request: LocateOptions,
+    ) -> Result<LocateResult, EngineError> {
+        engine.locate(request).await
     }
 
     async fn traverse_calls(
@@ -504,6 +513,48 @@ impl ZvecGrepMcpServer {
 
 #[tool_router]
 impl ZvecGrepMcpServer {
+    #[tool(
+        name = "zvec_grep_locate",
+        description = "Find the definition and enclosing symbol for a known code symbol. Also shows direct base, derived, and explicit implementation types when available. Use a qualified name or file for disambiguation. Definition lookup works with an existing index even when graph indexing is disabled.",
+        annotations(
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
+    )]
+    async fn locate(
+        &self,
+        Parameters(input): Parameters<LocateInput>,
+        context: RequestContext<RoleServer>,
+    ) -> Result<CallToolResult, ErrorData> {
+        let root = absolute_root(&input.root).map_err(|s| ErrorData::invalid_params(s, None))?;
+        let result = request::run(&context, |_, signal| async move {
+            self.index_operations
+                .locate(
+                    &self.engine,
+                    LocateOptions {
+                        root,
+                        symbol: input.symbol,
+                        file: input.file.map(PathBuf::from),
+                        signal: Some(signal),
+                    },
+                )
+                .await
+        })
+        .await;
+        Ok(match result {
+            Ok(locations) => {
+                let mut output = Vec::new();
+                zg_cli::write_locate(&mut output, &locations).expect("rendering to a byte buffer");
+                CallToolResult::success(vec![ContentBlock::text(
+                    String::from_utf8_lossy(&output).into_owned(),
+                )])
+            }
+            Err(err) => error_result(&err),
+        })
+    }
+
     #[tool(
         name = "zvec_grep_traverse_calls",
         description = "Trace calls around a known code symbol. Use callers to find who calls it, or callees to find what it calls. Results show direct calls first, then up to one more hop, with source locations and available call-site lines. Use file to disambiguate a symbol. An empty result means the index has no resolved calls in that direction.",
@@ -1033,6 +1084,18 @@ pub enum GlobListInput {
 // Advertise optional scalars and lists using a single schema type. Some tool
 // parsers stringify values for nullable unions. Omit unused fields. Only the
 // index limits that use null to clear a saved setting stay nullable.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct LocateInput {
+    /// Absolute workspace root.
+    root: String,
+    /// Exact indexed symbol name, Class.method, Class::method or ::top_level.
+    symbol: String,
+    /// Exact repository-relative definition file. Only limits the starting symbol.
+    #[schemars(extend("type" = "string"))]
+    file: Option<String>,
+}
+
 #[derive(Clone, Debug, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RelationshipInput {
@@ -3260,7 +3323,7 @@ mod tests {
             let arguments = match tool.name.as_ref() {
                 "zvec_grep_search" => serde_json::json!({"root": test_root(), "query": "needle"}),
                 "zvec_grep_rg" => serde_json::json!({"root": test_root(), "command": "rg needle"}),
-                "zvec_grep_callers" | "zvec_grep_callees" => {
+                "zvec_grep_callers" | "zvec_grep_callees" | "zvec_grep_locate" => {
                     serde_json::json!({"root": test_root(), "symbol": "run"})
                 }
                 "zvec_grep_server_status" => serde_json::json!({}),

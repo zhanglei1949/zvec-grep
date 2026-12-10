@@ -61,7 +61,7 @@ use zg_engine::api::{
         options::{Device, EmbeddingModelSpec, GlobRule, ScanRulesUpdate},
     },
     info::InfoOptions,
-    relationships::RelationshipOptions,
+    relationships::{LocateOptions, RelationshipOptions},
 };
 
 pub use authorization::{
@@ -83,7 +83,7 @@ pub use path_lookup::{write_path_lookup_result, write_path_lookup_with_terminals
 pub use render::{
     HelpTopicError, help_text, print_help, write_context_result, write_context_status,
     write_context_status_with_options, write_context_with_options, write_file_paths,
-    write_index_incompatible_error, write_relationships, write_warning,
+    write_index_incompatible_error, write_locate, write_relationships, write_warning,
 };
 
 #[derive(Debug, Parser)]
@@ -107,6 +107,8 @@ pub enum CommandLine {
     Callers(RelationshipArgs),
     /// Show persisted outgoing call sites for a symbol.
     Callees(RelationshipArgs),
+    /// Locate a symbol and its direct type relationships.
+    Locate(LocateArgs),
     /// Build, rebuild, or drop the workspace index.
     Index(IndexArgs),
     /// Show workspace and index status.
@@ -697,6 +699,21 @@ pub struct RelationshipArgs {
     pub home: Option<PathBuf>,
 }
 
+#[derive(Debug, Args)]
+pub struct LocateArgs {
+    /// Exact or scope-qualified symbol name.
+    pub symbol: String,
+    /// Workspace root; defaults to the current directory.
+    pub root: Option<PathBuf>,
+    /// Exact repository-relative file containing the starting symbol.
+    #[arg(long)]
+    pub file: Option<PathBuf>,
+    #[arg(long, env = "ZVEC_GREP_MODE", default_value = "auto")]
+    pub mode: ClientMode,
+    #[arg(long, env = "ZVEC_GREP_HOME")]
+    pub home: Option<PathBuf>,
+}
+
 pub use zg_engine::api::relationships::Direction;
 
 #[derive(Debug, Args)]
@@ -824,6 +841,11 @@ pub enum CliPlan {
     Files {
         request: Box<FilesOptions>,
         null: bool,
+    },
+    Locate {
+        mode: ClientMode,
+        home: Option<PathBuf>,
+        request: LocateOptions,
     },
     Relationships {
         direction: Direction,
@@ -1074,6 +1096,20 @@ impl Cli {
         match command {
             CommandLine::Callers(args) => relationship_plan(args, &current_dir, Direction::In),
             CommandLine::Callees(args) => relationship_plan(args, &current_dir, Direction::Out),
+            CommandLine::Locate(args) => {
+                let request = LocateOptions {
+                    root: resolve_from(&current_dir, args.root.as_deref()),
+                    symbol: args.symbol,
+                    file: args.file,
+                    signal: None,
+                };
+                request.validate()?;
+                Ok(CliPlan::Locate {
+                    mode: args.mode,
+                    home: args.home,
+                    request,
+                })
+            }
             CommandLine::Query(args) => query_plan(args, current_dir),
             CommandLine::Index(args) => index_plan(args, &current_dir),
             CommandLine::Status(args) => Ok(CliPlan::Status {
@@ -1115,6 +1151,7 @@ impl Cli {
 fn action_for_flag(value: &OsStr) -> Option<&'static str> {
     match value.to_str()? {
         "--index" => Some("index"),
+        "--locate" => Some("locate"),
         "--callers" => Some("callers"),
         "--callees" => Some("callees"),
         "--status" => Some("status"),

@@ -1,5 +1,7 @@
 #[path = "server_lifecycle/http_models.rs"]
 mod http_models;
+#[path = "server_lifecycle/locate.rs"]
+mod locate;
 #[path = "server_lifecycle/mcp_parity.rs"]
 mod mcp_parity;
 #[path = "server_lifecycle/relationships.rs"]

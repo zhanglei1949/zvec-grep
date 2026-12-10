@@ -5,7 +5,8 @@ use std::path::Path;
 use crate::{
     EngineError, EngineResult,
     api::relationships::{
-        CallPathOptions, CallPathResult, Direction, RelationshipOptions, RelationshipResult,
+        CallPathOptions, CallPathResult, Direction, LocateOptions, LocateResult,
+        RelationshipOptions, RelationshipResult,
     },
     domain::IndexDescriptor,
     pipelines::{
@@ -29,9 +30,13 @@ pub(crate) async fn query(
     direction: Direction,
 ) -> EngineResult<RelationshipResult> {
     let (name, scope) = normalize(options)?;
-    with_store(indexing, options, read_sessions, move |store, request| {
-        query_symbols(store, &name, scope.as_deref(), request, direction)
-    })
+    with_store(
+        indexing,
+        options,
+        read_sessions,
+        true,
+        move |store, request| query_symbols(store, &name, scope.as_deref(), request, direction),
+    )
     .await
 }
 
@@ -65,16 +70,46 @@ pub(crate) async fn traverse(
         ..RelationshipOptions::default()
     };
     let (name, scope) = normalize(&options)?;
-    with_store(indexing, &options, read_sessions, move |store, request| {
-        super::pipeline::paths::query(
-            store,
-            &name,
-            scope.as_deref(),
-            request,
-            paths.file.as_deref(),
-            paths.direction,
-        )
-    })
+    with_store(
+        indexing,
+        &options,
+        read_sessions,
+        true,
+        move |store, request| {
+            super::pipeline::paths::query(
+                store,
+                &name,
+                scope.as_deref(),
+                request,
+                paths.file.as_deref(),
+                paths.direction,
+            )
+        },
+    )
+    .await
+}
+
+pub(crate) async fn locate(
+    indexing: &WorkspaceIndexService,
+    request: LocateOptions,
+    read_sessions: Option<&ReadSessionCache>,
+) -> EngineResult<LocateResult> {
+    request.validate()?;
+    let options = RelationshipOptions {
+        root: Some(request.root),
+        symbol: request.symbol,
+        signal: request.signal,
+        ..RelationshipOptions::default()
+    };
+    with_store(
+        indexing,
+        &options,
+        read_sessions,
+        false,
+        move |store, request_options| {
+            super::pipeline::locate::query(store, request_options, request.file.as_deref())
+        },
+    )
     .await
 }
 
@@ -82,6 +117,7 @@ async fn with_store<T: Send + 'static>(
     indexing: &WorkspaceIndexService,
     options: &RelationshipOptions,
     read_sessions: Option<&ReadSessionCache>,
+    graph_required: bool,
     operation: impl FnOnce(&IndexStore, &RelationshipOptions) -> EngineResult<T> + Send + 'static,
 ) -> EngineResult<T> {
     let wait = LockWait::new(options.signal.as_ref(), options.lock_timeout_ms)?;
@@ -94,10 +130,11 @@ async fn with_store<T: Send + 'static>(
     }
     // Reject disabled workspaces before waiting for a reader or borrowing a writer.
     // Storage still uses the current configuration after admission, since a rebuild may intervene.
-    if !workspace
-        .index()
-        .descriptor()
-        .is_some_and(IndexDescriptor::graph)
+    if graph_required
+        && !workspace
+            .index()
+            .descriptor()
+            .is_some_and(IndexDescriptor::graph)
     {
         return Err(workspace_error(
             EngineError::unsupported("graph support is disabled")

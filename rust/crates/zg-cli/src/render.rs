@@ -1,7 +1,9 @@
 mod compact;
 mod context;
+mod locate;
 mod relationships;
 
+pub use locate::write_locate;
 pub use relationships::write_relationships;
 
 #[cfg(test)]
@@ -389,6 +391,7 @@ pub fn help_text(topic: Option<&str>) -> Result<String, HelpTopicError> {
         None => return Ok(main_help()),
         Some("search") => SEARCH_HELP,
         Some("callers" | "callees") => RELATIONSHIP_HELP,
+        Some("locate") => LOCATE_HELP,
         Some("index") => INDEX_HELP,
         Some("status") => STATUS_HELP,
         Some("config") => CONFIG_HELP,
@@ -433,6 +436,7 @@ Search:
   --rg           Run managed ripgrep
 
 Relationships:
+  zg --locate <symbol> [root] [--file <path>]
   --callers      Show incoming call sites for a symbol
   --callees      Show outgoing call sites for a symbol
 
@@ -476,6 +480,16 @@ Run zg --help environment for all variables, scopes, aliases, and precedence.
 Run zg --help search or zg --help <topic> for specific help.
 Use zg -h/--help for this page and zg -v/--version for the version."#;
 
+const LOCATE_HELP: &str = r"Usage:
+  zg --locate <symbol> [root] [--file <path>] [options]
+
+Options:
+  --file <path>                    Exact repository-relative definition file
+  --mode <direct|server|auto>       Select the execution mode (default: auto)
+
+Show definition locations and direct indexed type relationships for an exact
+symbol. Class.method, Class::method and ::top_level are accepted.
+Definitions are available in an existing index with or without graph indexing.";
 const RELATIONSHIP_HELP: &str = r"Usage:
   zg --callers <symbol> [root] [options]
   zg --callees <symbol> [root] [options]

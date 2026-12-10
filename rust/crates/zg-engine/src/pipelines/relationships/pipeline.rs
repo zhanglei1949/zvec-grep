@@ -1,5 +1,6 @@
 //! Match canonical symbols, read selected edges, and assemble bounded result groups.
 
+pub(super) mod locate;
 pub(super) mod paths;
 
 use std::{
@@ -176,13 +177,14 @@ fn check_cancelled(signal: Option<&CancellationToken>) -> EngineResult<()> {
 /// The name is the symbol, not the statement: an in-class prototype and the
 /// out-of-class body written in one file are one implementation, and reporting
 /// them apart would answer one implementation twice.
+fn is_declaration(stored: &StoredEntity) -> bool {
+    matches!(
+        stored.entity.metadata(),
+        Some(EntityMetadata::Code(metadata)) if metadata.is_declaration
+    )
+}
+
 fn prefer_definitions(definitions: Vec<StoredEntity>) -> Vec<StoredEntity> {
-    let is_declaration = |stored: &StoredEntity| {
-        matches!(
-            stored.entity.metadata(),
-            Some(EntityMetadata::Code(metadata)) if metadata.is_declaration
-        )
-    };
     let has_body = definitions.iter().any(|stored| !is_declaration(stored));
     definitions
         .into_iter()

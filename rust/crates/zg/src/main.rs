@@ -279,6 +279,7 @@ fn may_initialize_metal(plan: &CliPlan) -> bool {
         )
         | CliPlan::Files { .. }
         | CliPlan::Relationships { .. }
+        | CliPlan::Locate { .. }
         | CliPlan::Status { .. }
         | CliPlan::Auth(_)
         | CliPlan::Config(_)
@@ -312,6 +313,11 @@ fn install_darwin_metal_residency_mitigation() -> io::Result<()> {
 async fn execute_plan(plan: CliPlan) -> Result<ExitCode, Box<dyn Error>> {
     match plan {
         CliPlan::Files { request, null } => return Ok(execute_files(*request, null).await),
+        CliPlan::Locate {
+            mode,
+            home,
+            request,
+        } => execute_locate(mode, home.as_deref(), request).await,
         CliPlan::Relationships {
             direction,
             color,
@@ -609,6 +615,27 @@ async fn start_installed_server(outcome: &InstallOutcome) -> Result<DaemonStatus
     };
     let executable = std::env::current_exe()?;
     Ok(zg_daemon::start_server(&executable, &config).await?)
+}
+
+async fn execute_locate(
+    mode: ClientMode,
+    home: Option<&Path>,
+    request: zg_engine::api::relationships::LocateOptions,
+) -> Result<(), Box<dyn Error>> {
+    let result = if use_server(mode, home).await? {
+        let home = zg_daemon::resolve_home(home.map(Path::to_owned))?;
+        match zg_daemon::execute_command(&home, DaemonCommand::Locate(request)).await? {
+            DaemonReply::Locate(result) => result,
+            _ => return Err(protocol_mismatch("locate")),
+        }
+    } else {
+        let engine = ZvecGrep::new();
+        let result = engine.locate(request).await;
+        engine.close();
+        result?
+    };
+    zg_cli::write_locate(zg_cli::stdout(), &result)?;
+    Ok(())
 }
 
 async fn execute_relationships(

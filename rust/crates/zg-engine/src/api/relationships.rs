@@ -159,6 +159,28 @@ mod native_path {
             EncodedPath::Native(native) => native.into(),
         })
     }
+    pub(super) mod optional {
+        use super::*;
+
+        #[derive(Serialize)]
+        struct PathRef<'a>(#[serde(serialize_with = "super::serialize")] &'a Path);
+
+        #[derive(Deserialize)]
+        struct OwnedPath(#[serde(deserialize_with = "super::deserialize")] PathBuf);
+
+        pub(in super::super) fn serialize<S: Serializer>(
+            path: &Option<PathBuf>,
+            serializer: S,
+        ) -> Result<S::Ok, S::Error> {
+            path.as_deref().map(PathRef).serialize(serializer)
+        }
+
+        pub(in super::super) fn deserialize<'de, D: Deserializer<'de>>(
+            deserializer: D,
+        ) -> Result<Option<PathBuf>, D::Error> {
+            Ok(Option::<OwnedPath>::deserialize(deserializer)?.map(|path| path.0))
+        }
+    }
 }
 
 /// Read-only, bounded navigation from one indexed symbol.
@@ -169,6 +191,75 @@ pub struct CallPathOptions {
     pub file: Option<PathBuf>,
     pub direction: Direction,
     pub signal: Option<tokio_util::sync::CancellationToken>,
+}
+
+/// Locate an indexed symbol and its direct type relationships.
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+pub struct LocateOptions {
+    #[serde(with = "native_path")]
+    pub root: PathBuf,
+    pub symbol: String,
+    #[serde(default, with = "native_path::optional")]
+    pub file: Option<PathBuf>,
+    #[serde(skip)]
+    pub signal: Option<tokio_util::sync::CancellationToken>,
+}
+
+impl LocateOptions {
+    /// Validate the symbol and workspace paths before opening the index.
+    ///
+    /// # Errors
+    /// Returns an invalid argument error for an empty or malformed symbol or path.
+    pub fn validate(&self) -> crate::EngineResult<()> {
+        if !self.root.is_absolute() {
+            return Err(crate::EngineError::invalid_argument(
+                "root must be an absolute workspace path",
+            ));
+        }
+        if let Some(file) = &self.file
+            && (file.as_os_str().is_empty()
+                || file
+                    .components()
+                    .any(|part| !matches!(part, std::path::Component::Normal(_))))
+        {
+            return Err(crate::EngineError::invalid_argument(
+                "file must be an exact workspace-relative path",
+            ));
+        }
+        RelationshipOptions {
+            symbol: self.symbol.clone(),
+            ..RelationshipOptions::default()
+        }
+        .validate()
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+pub enum LocateResult {
+    Missing(Vec<SymbolDefinition>),
+    Ambiguous {
+        locations: Vec<SymbolLocation>,
+        truncated: bool,
+    },
+    Found {
+        locations: Vec<SymbolLocation>,
+        /// Absent when the graph is unavailable. Definitions still come from the symbol index.
+        relationships: Option<LocateRelationships>,
+    },
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+pub struct SymbolLocation {
+    pub definition: SymbolDefinition,
+    pub declaration: bool,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+pub struct LocateRelationships {
+    pub owner: Option<SymbolDefinition>,
+    /// Present for types. An empty list means no resolved direct type relationships.
+    pub types: Option<Vec<RelationshipEdge>>,
+    pub truncated: bool,
 }
 
 #[derive(Debug)]
