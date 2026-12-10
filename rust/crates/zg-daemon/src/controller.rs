@@ -214,6 +214,7 @@ impl InstallationDaemon {
             }
             config.token_file.clone_from(&guard.token_file);
             config.mcp_toolset = Some(match record.mcp_toolset.as_str() {
+                "agent-paths" => crate::McpToolset::AgentPaths,
                 "full" => crate::McpToolset::Full,
                 _ => crate::McpToolset::Agent,
             });

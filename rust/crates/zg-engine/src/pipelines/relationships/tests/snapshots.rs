@@ -334,3 +334,42 @@ fn cancellation_stops_sqlite_traversal_and_hydration_and_releases_the_snapshot()
         store.close().expect("close store");
     }
 }
+
+#[test]
+fn call_path_both_hops_precede_an_index_replacement() {
+    use crate::api::relationships::CallPathResult;
+    use crate::pipelines::relationships::pipeline::paths;
+    let f = Fixture::new();
+    let a = &f.add_symbols("entry.rs", &[("entry", None, 7, "fn entry() { mid(); }")])[0];
+    let b = &f.add_symbols("mid.rs", &[("mid", None, 7, "fn mid() { end(); }")])[0];
+    let c = &f.add_symbols("end.rs", &[("end", None, 7, "fn end() {}")])[0];
+    for (source, target) in [(a, b), (b, c)] {
+        insert_call(
+            &f,
+            source.file_id().get(),
+            source.id().as_str(),
+            target.id().as_str(),
+        );
+    }
+    let store = f.open_store();
+    let update = |count| {
+        if count == 1 {
+            write_symbols(&store, "mid.rs", &[("renamed", None, 7, "fn renamed() {}")]);
+        }
+    };
+    let observed = ObservedStore::new(&store, &update, &|_| {});
+    let options = f.options("entry");
+    let read = || paths::query(&observed, "entry", None, &options, None, Direction::Out).unwrap();
+    let CallPathResult::Found {
+        direct, further, ..
+    } = read()
+    else {
+        panic!()
+    };
+    assert_eq!(observed.snapshots.get(), 1);
+    assert_eq!((direct.len(), further.len()), (1, 1));
+    assert_eq!(further[0].snippet.as_deref(), Some("fn mid() { end(); }"));
+    assert!(
+        matches!(read(),CallPathResult::Found{direct,further,..} if direct.is_empty() && further.is_empty())
+    );
+}

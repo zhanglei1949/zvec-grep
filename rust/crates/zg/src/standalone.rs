@@ -95,6 +95,7 @@ impl Restart {
         let mut config = ServerConfig::new(self.listen.parse()?, self.home.clone());
         config.mcp_toolset = Some(match self.toolset.as_str() {
             "agent" => zg_daemon::McpToolset::Agent,
+            "agent-paths" => zg_daemon::McpToolset::AgentPaths,
             "full" => zg_daemon::McpToolset::Full,
             _ => return Err(io::Error::other("invalid saved daemon toolset").into()),
         });

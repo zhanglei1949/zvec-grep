@@ -28,6 +28,7 @@ fn is_managed(server: &Value) -> bool {
 pub(super) fn install(options: &AgentOptions) -> Result<AgentInstallResult, InstallError> {
     let path = config_path();
     let body = guidance_body(
+        options.toolset,
         "",
         false,
         "\nUse the tool names below with `call_mcp_tool` on the `zvec_grep` server when tools are lazy-loaded.\n",

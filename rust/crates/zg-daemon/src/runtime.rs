@@ -187,6 +187,10 @@ fn build_mcp_server(
         McpToolset::Agent => {
             ZvecGrepMcpServer::agent_with_index_operations(Arc::clone(engine), index_operations)
         }
+        McpToolset::AgentPaths => ZvecGrepMcpServer::agent_paths_with_index_operations(
+            Arc::clone(engine),
+            index_operations,
+        ),
         McpToolset::Full => ZvecGrepMcpServer::full_with_index_operations(
             Arc::clone(engine),
             status,
