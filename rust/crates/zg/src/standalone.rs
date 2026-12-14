@@ -96,6 +96,8 @@ impl Restart {
         config.mcp_toolset = Some(match self.toolset.as_str() {
             "agent" => zg_daemon::McpToolset::Agent,
             "agent-paths" => zg_daemon::McpToolset::AgentPaths,
+            "agent-explore" => zg_daemon::McpToolset::AgentExplore,
+            "agent-locate" => zg_daemon::McpToolset::AgentLocate,
             "full" => zg_daemon::McpToolset::Full,
             _ => return Err(io::Error::other("invalid saved daemon toolset").into()),
         });

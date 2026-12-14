@@ -61,46 +61,55 @@ pub(in crate::pipelines::relationships) fn query(
                 suggestions.iter().filter_map(describe).collect(),
             ));
         };
-        let signal = options.signal.as_ref();
-        let id = stored.entity.id().clone();
-        let (first, mut truncated) = neighbors(view, &id, direction, signal)?;
-        let mut branches = Vec::new();
-        let mut direct = Vec::new();
-        for (peer, edge) in first {
-            if peer != id && edge.caller.is_some() && edge.callee.is_some() {
-                if branches.len() < BRANCHES {
-                    let (items, omitted) = neighbors(view, &peer, direction, signal)?;
-                    truncated |= omitted;
-                    branches.push(
-                        items
-                            .into_iter()
-                            .map(|(_, edge)| edge)
-                            .collect::<VecDeque<_>>(),
-                    );
-                } else {
-                    truncated = true;
-                }
-            }
-            direct.push(edge);
-        }
-        let mut further = Vec::new();
-        while further.len() < EXTENSIONS && branches.iter().any(|q| !q.is_empty()) {
-            for queue in &mut branches {
-                if let Some(edge) = queue.pop_front() {
-                    further.push(edge);
-                }
-                if further.len() == EXTENSIONS {
-                    break;
-                }
+        expand(view, &stored, root, direction, options.signal.as_ref())
+    })
+}
+
+pub(super) fn expand(
+    view: &ReadView<'_>,
+    stored: &StoredEntity,
+    root: SymbolDefinition,
+    direction: Direction,
+    signal: Option<&CancellationToken>,
+) -> EngineResult<CallPathResult> {
+    let id = stored.entity.id().clone();
+    let (first, mut truncated) = neighbors(view, &id, direction, signal)?;
+    let mut branches = Vec::new();
+    let mut direct = Vec::new();
+    for (peer, edge) in first {
+        if peer != id && edge.caller.is_some() && edge.callee.is_some() {
+            if branches.len() < BRANCHES {
+                let (items, omitted) = neighbors(view, &peer, direction, signal)?;
+                truncated |= omitted;
+                branches.push(
+                    items
+                        .into_iter()
+                        .map(|(_, edge)| edge)
+                        .collect::<VecDeque<_>>(),
+                );
+            } else {
+                truncated = true;
             }
         }
-        truncated |= branches.iter().any(|q| !q.is_empty());
-        Ok(CallPathResult::Found {
-            root,
-            direct,
-            further,
-            truncated,
-        })
+        direct.push(edge);
+    }
+    let mut further = Vec::new();
+    while further.len() < EXTENSIONS && branches.iter().any(|q| !q.is_empty()) {
+        for queue in &mut branches {
+            if let Some(edge) = queue.pop_front() {
+                further.push(edge);
+            }
+            if further.len() == EXTENSIONS {
+                break;
+            }
+        }
+    }
+    truncated |= branches.iter().any(|q| !q.is_empty());
+    Ok(CallPathResult::Found {
+        root,
+        direct,
+        further,
+        truncated,
     })
 }
 
@@ -174,7 +183,11 @@ fn neighbors(
     Ok((edges, truncated))
 }
 
-fn source_line(stored: &StoredEntity, line: usize, column: Option<usize>) -> Option<String> {
+pub(super) fn source_line(
+    stored: &StoredEntity,
+    line: usize,
+    column: Option<usize>,
+) -> Option<String> {
     let Range::Text(range) = stored.entity.source_range() else {
         return None;
     };

@@ -426,7 +426,24 @@ async fn disabled_workspaces_reject_old_graphs_before_read_admission() {
             );
             assert!(!nested.join(".zvec-grep").exists());
         }
+        // Explore still needs index admission to read source, unlike graph-only tools.
         drop(writer);
+        let result = engine
+            .explore_symbol(
+                crate::api::relationships::LocateOptions {
+                    root: nested.clone(),
+                    symbol: "invoke".into(),
+                    ..Default::default()
+                },
+                crate::api::relationships::ExploreRelation::Overview,
+            )
+            .await
+            .unwrap();
+        let crate::api::relationships::ExploreResult::Found(group, context) = result else {
+            panic!("expected indexed source without a graph");
+        };
+        assert!(context.graph_unavailable && group.edges.is_empty());
+        assert_eq!(context.source.as_deref(), Some("fn invoke() { run(); }"));
     }
     assert!(
         !fixture.graph_path.exists(),

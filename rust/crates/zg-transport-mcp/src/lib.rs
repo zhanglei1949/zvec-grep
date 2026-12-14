@@ -58,15 +58,25 @@ use zg_engine::{
             result::{IndexCompatibility, InfoSource, WorkspaceIndexPolicy},
         },
         relationships::{
-            Direction, MAX_RELATIONSHIP_EDGES, MAX_RELATIONSHIP_SYMBOL_CHARS, MAX_SYMBOL_MATCHES,
-            RelationshipOptions, RelationshipResult,
+            Direction, MAX_LOCATE_SYMBOLS, MAX_RELATIONSHIP_EDGES, MAX_RELATIONSHIP_SYMBOL_CHARS,
+            MAX_SYMBOL_MATCHES, RelationshipOptions, RelationshipResult,
         },
     },
 };
 
 mod call_paths;
+mod explore_symbol;
 use call_paths::CallPathInput;
+use explore_symbol::ExploreInput;
 use zg_engine::api::relationships::{CallPathOptions, CallPathResult, LocateOptions, LocateResult};
+use zg_engine::api::relationships::{ExploreRelation, ExploreResult};
+
+pub const EXPLORE_TOOL_NAME: &str = "zvec_grep_explore_symbol";
+macro_rules! explore_routing {
+    () => {
+        "- Use zvec_grep_locate for lightweight definition lookups. Use zvec_grep_explore_symbol to read implementations and relationships for up to three known symbols or file:line locations together. Omit relation for an overview. Read any omitted lines when needed."
+    };
+}
 
 pub const PATH_TOOL_NAME: &str = "zvec_grep_traverse_calls";
 macro_rules! path_routing {
@@ -131,6 +141,21 @@ pub const AGENT_INSTRUCTIONS: &str = agent_instructions!(
     "- For workspaces indexed with graph support, use zvec_grep_callers or zvec_grep_callees for known symbols. Empty results do not prove absence. Enable graph indexing only with user authorization: zg --index --graph (add --rebuild for an existing index)."
 );
 const PATH_INSTRUCTIONS: &str = agent_instructions!(path_routing!());
+const LOCATE_INSTRUCTIONS: &str = concat!(
+    "Use zvec-grep for workspace evidence.\n",
+    workspace_evidence_rules!(),
+    "- Use zvec_grep_search to discover code. Use zvec_grep_locate for indexed source and relationships. Pass symbol for one name or file:line position, or symbols as a JSON array for multiple targets. Use native grep for literal occurrences. Read surrounding source when needed. Pass an absolute workspace root visible to the daemon.\n",
+    "- Create, rebuild or drop an index only with explicit user authorization.",
+);
+const EXPLORE_INSTRUCTIONS: &str = concat!(
+    "Use zvec-grep for workspace evidence.\n",
+    workspace_evidence_rules!(),
+    "- Use zvec_grep_search for semantic discovery when the relevant symbol is unknown. Use native Grep or rg for literal occurrences.\n",
+    explore_routing!(),
+    "\n",
+    "- Use sufficient returned evidence directly. Pass an absolute workspace root visible to the daemon.\n",
+    "- Search can offer index setup. Create, rebuild, or drop an index only with explicit user authorization. Respect declined or cancelled setup.",
+);
 
 pub const FULL_INSTRUCTIONS: &str = concat!(
     "Use zvec-grep with these workspace retrieval and lifecycle rules:\n",
@@ -193,6 +218,10 @@ pub enum McpToolset {
     Agent,
     #[serde(rename = "agent-paths")]
     AgentPaths,
+    #[serde(rename = "agent-explore")]
+    AgentExplore,
+    #[serde(rename = "agent-locate")]
+    AgentLocate,
     Full,
 }
 
@@ -201,6 +230,8 @@ impl fmt::Display for McpToolset {
         formatter.write_str(match self {
             Self::Agent => "agent",
             Self::AgentPaths => "agent-paths",
+            Self::AgentLocate => "agent-locate",
+            Self::AgentExplore => "agent-explore",
             Self::Full => "full",
         })
     }
@@ -305,6 +336,24 @@ pub trait IndexOperationProvider: Send + Sync {
         engine.traverse_calls(options).await
     }
 
+    async fn explore_symbol(
+        &self,
+        engine: &ZvecGrep,
+        request: LocateOptions,
+        relation: ExploreRelation,
+    ) -> Result<ExploreResult, EngineError> {
+        engine.explore_symbol(request, relation).await
+    }
+
+    async fn locate_v4(
+        &self,
+        engine: &ZvecGrep,
+        request: LocateOptions,
+        relation: ExploreRelation,
+    ) -> Result<ExploreResult, EngineError> {
+        engine.locate_v4(request, relation).await
+    }
+
     async fn relationships(
         &self,
         engine: &ZvecGrep,
@@ -384,6 +433,32 @@ impl ZvecGrepMcpServer {
     }
 
     #[must_use]
+    pub fn agent_explore_direct(engine: Arc<ZvecGrep>) -> Self {
+        Self::build(engine, McpToolset::AgentExplore, None)
+    }
+
+    #[must_use]
+    pub fn agent_explore_with_index_operations(
+        engine: Arc<ZvecGrep>,
+        operations: Arc<dyn IndexOperationProvider>,
+    ) -> Self {
+        Self::build_with_index_operations(engine, McpToolset::AgentExplore, None, operations)
+    }
+
+    #[must_use]
+    pub fn agent_locate_direct(engine: Arc<ZvecGrep>) -> Self {
+        Self::build(engine, McpToolset::AgentLocate, None)
+    }
+
+    #[must_use]
+    pub fn agent_locate_with_index_operations(
+        engine: Arc<ZvecGrep>,
+        operations: Arc<dyn IndexOperationProvider>,
+    ) -> Self {
+        Self::build_with_index_operations(engine, McpToolset::AgentLocate, None, operations)
+    }
+
+    #[must_use]
     pub fn agent_with_index_operations(
         engine: Arc<ZvecGrep>,
         index_operations: Arc<dyn IndexOperationProvider>,
@@ -448,6 +523,31 @@ impl ZvecGrepMcpServer {
                 }
             }
         }
+        // The merged schema and handler replace Locate only in this experiment.
+        let mut merged = router.map.remove("locate_v4").expect("merged locate route");
+        if toolset == McpToolset::AgentLocate {
+            merged.attr.name = "zvec_grep_locate".into();
+            router.add_route(merged);
+            let search = router.map.get_mut(AGENT_TOOL_NAME).expect("search route");
+            search.attr.description = search.attr.description.as_ref().map(|description| {
+                description
+                    .replace(
+                        "Use native Grep or rg instead when exact lookup alone is sufficient.",
+                        "Use zvec_grep_locate for known symbol definitions and implementations. Use grep for literal text or all textual occurrences.",
+                    )
+                    .into()
+            });
+        }
+        if toolset != McpToolset::AgentExplore {
+            router.disable_route(EXPLORE_TOOL_NAME);
+        }
+        if matches!(toolset, McpToolset::AgentExplore | McpToolset::AgentLocate) {
+            for name in FULL_TOOL_NAMES {
+                if !matches!(name, AGENT_TOOL_NAME | "zvec_grep_locate") {
+                    router.disable_route(name);
+                }
+            }
+        }
         if toolset == McpToolset::Agent {
             for name in FULL_TOOL_NAMES {
                 if !AGENT_TOOL_NAMES.contains(&name) {
@@ -498,6 +598,8 @@ impl ZvecGrepMcpServer {
             (true, McpToolset::Agent) => CLAUDE_AGENT_INSTRUCTIONS,
             (true, McpToolset::Full) => CLAUDE_FULL_INSTRUCTIONS,
             (true, McpToolset::AgentPaths) => CLAUDE_PATH_INSTRUCTIONS,
+            (_, McpToolset::AgentLocate) => LOCATE_INSTRUCTIONS,
+            (_, McpToolset::AgentExplore) => EXPLORE_INSTRUCTIONS,
             (_, McpToolset::AgentPaths) => PATH_INSTRUCTIONS,
             (_, McpToolset::Agent) => AGENT_INSTRUCTIONS,
             (_, McpToolset::Full) => FULL_INSTRUCTIONS,
@@ -515,7 +617,7 @@ impl ZvecGrepMcpServer {
 impl ZvecGrepMcpServer {
     #[tool(
         name = "zvec_grep_locate",
-        description = "Find the definition and enclosing symbol for a known code symbol. Also shows direct base, derived, and explicit implementation types when available. Use a qualified name or file for disambiguation. Definition lookup works with an existing index even when graph indexing is disabled.",
+        description = "Look up known definitions and declarations, even without a graph index. Pass symbol for one name or symbols for a batch in input order. The default short preview includes available function signatures. Use preview=full for complete indexed source of each unambiguous match. Qualify ambiguous names or use file. When indexed, also shows owner, inheritance and implementation relationships.",
         annotations(
             read_only_hint = true,
             destructive_hint = false,
@@ -529,13 +631,28 @@ impl ZvecGrepMcpServer {
         context: RequestContext<RoleServer>,
     ) -> Result<CallToolResult, ErrorData> {
         let root = absolute_root(&input.root).map_err(|s| ErrorData::invalid_params(s, None))?;
+        let (symbol, additional_symbols) = match (input.symbol, input.symbols) {
+            (Some(name), None) => (name, Vec::new()),
+            (None, Some(names)) if !names.is_empty() => {
+                let mut names = names.into_iter();
+                (names.next().expect("non-empty symbols"), names.collect())
+            }
+            _ => {
+                return Err(ErrorData::invalid_params(
+                    "Pass either symbol or a non-empty symbols array",
+                    None,
+                ));
+            }
+        };
         let result = request::run(&context, |_, signal| async move {
             self.index_operations
                 .locate(
                     &self.engine,
                     LocateOptions {
                         root,
-                        symbol: input.symbol,
+                        symbol,
+                        additional_symbols,
+                        full_source: input.preview == SearchPreview::Full,
                         file: input.file.map(PathBuf::from),
                         signal: Some(signal),
                     },
@@ -556,8 +673,102 @@ impl ZvecGrepMcpServer {
     }
 
     #[tool(
+        name = "locate_v4",
+        description = "Find definitions and read implementations of known symbols in one call. Use this when you know a function, method, or class name and want its source or definition location. Pass symbol for one target or symbols for multiple targets. Function bodies are included by default. Optionally inspect callers, callees, or type relationships with relation. Use file to disambiguate names.",
+        annotations(
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
+    )]
+    async fn locate_v4(
+        &self,
+        Parameters(input): Parameters<explore_symbol::merged::Input>,
+        context: RequestContext<RoleServer>,
+    ) -> Result<CallToolResult, ErrorData> {
+        let root = absolute_root(&input.root).map_err(|s| ErrorData::invalid_params(s, None))?;
+        let (symbol, additional_symbols) =
+            explore_symbol::merged::targets(input.symbol, input.symbols)?;
+        let relation = input.relation.into();
+        let output = request::run(&context, |_, signal| async move {
+            let result = self
+                .index_operations
+                .locate_v4(
+                    &self.engine,
+                    LocateOptions {
+                        root,
+                        symbol,
+                        additional_symbols,
+                        file: input.file.map(PathBuf::from),
+                        signal: Some(signal),
+                        ..Default::default()
+                    },
+                    relation,
+                )
+                .await?;
+            Ok(explore_symbol::merged::render(
+                &result,
+                relation,
+                input.preview,
+            ))
+        })
+        .await;
+        Ok(match output {
+            Ok(text) => CallToolResult::success(vec![ContentBlock::text(text)]),
+            Err(err) => error_result(&err),
+        })
+    }
+
+    #[tool(
+        name = "zvec_grep_explore_symbol",
+        description = "Read indexed source and inspect relationships for one to three known symbols or file:line locations. Pass a single string or an array to read implementations together. Omit relation for a one-hop overview. Choose callers or callees for up to two hops with call sites. Only resolved calls are followed. Unresolved targets are labeled separately. A declaration may lead to its unique implementation. Long source is truncated with line ranges.",
+        annotations(
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
+    )]
+    async fn explore_symbol(
+        &self,
+        Parameters(input): Parameters<ExploreInput>,
+        context: RequestContext<RoleServer>,
+    ) -> Result<CallToolResult, ErrorData> {
+        let root = absolute_root(&input.root).map_err(|s| ErrorData::invalid_params(s, None))?;
+        let (symbol, additional_symbols) = input
+            .symbol
+            .split()
+            .ok_or_else(|| ErrorData::invalid_params("Pass one to three symbols", None))?;
+        let output = request::run(&context, |_, signal| async move {
+            let relation = input.relation.into();
+            let result = self
+                .index_operations
+                .explore_symbol(
+                    &self.engine,
+                    LocateOptions {
+                        root,
+                        symbol,
+                        additional_symbols,
+                        file: input.file.map(PathBuf::from),
+                        signal: Some(signal),
+                        ..Default::default()
+                    },
+                    relation,
+                )
+                .await?;
+            Ok(explore_symbol::render(&result, relation))
+        })
+        .await;
+        Ok(match output {
+            Ok(text) => CallToolResult::success(vec![ContentBlock::text(text)]),
+            Err(err) => error_result(&err),
+        })
+    }
+
+    #[tool(
         name = "zvec_grep_traverse_calls",
-        description = "Trace calls around a known code symbol. Use callers to find who calls it, or callees to find what it calls. Results show direct calls first, then up to one more hop, with source locations and available call-site lines. Use file to disambiguate a symbol. An empty result means the index has no resolved calls in that direction.",
+        description = "Trace resolved calls for a known symbol in a graph-enabled index. Use callers to find who calls it or callees to find what it calls. Results show direct calls first, then up to one more hop in the same direction. Arrows always point from caller to callee. Call-site locations and source lines are included when available. Use a qualified name or an exact repository-relative definition file to disambiguate the starting symbol. Check the source if the index has no resolved calls in the requested direction.",
         annotations(
             read_only_hint = true,
             destructive_hint = false,
@@ -892,8 +1103,11 @@ impl ZvecGrepMcpServer {
 
 // Check the original field name before rmcp and the consent handler deserialize
 // the request. Both paths should give the caller the same actionable error.
-fn list_argument_example(tool: &str, field: &str) -> Option<&'static str> {
+fn list_argument_example(toolset: McpToolset, tool: &str, field: &str) -> Option<&'static str> {
     match (tool, field) {
+        ("zvec_grep_locate", "symbols") if toolset == McpToolset::AgentLocate => {
+            Some(r#"["A.run", "B.run"]"#)
+        }
         (AGENT_TOOL_NAME, "queries" | "fts" | "vector") => Some(r#"["parse request"]"#),
         (AGENT_TOOL_NAME, "fileTypes" | "excludedFileTypes") => Some(r#"["ts"]"#),
         (AGENT_TOOL_NAME | "zvec_grep_index", "includedFormats" | "excludedFormats") => {
@@ -964,7 +1178,17 @@ impl ServerHandler for ZvecGrepMcpServer {
                         ));
                     }
                 }
-                if let Some(example) = list_argument_example(&request.name, field) {
+                if self.toolset == McpToolset::AgentLocate
+                    && request.name == "zvec_grep_locate"
+                    && field == "symbol"
+                    && !value.is_string()
+                {
+                    return Err(ErrorData::invalid_params(
+                        explore_symbol::merged::SINGLE_HINT,
+                        None,
+                    ));
+                }
+                if let Some(example) = list_argument_example(self.toolset, &request.name, field) {
                     if !value
                         .as_array()
                         .is_some_and(|items| items.iter().all(serde_json::Value::is_string))
@@ -1089,9 +1313,16 @@ pub enum GlobListInput {
 struct LocateInput {
     /// Absolute workspace root.
     root: String,
-    /// Exact indexed symbol name, Class.method, Class::method or ::top_level.
-    symbol: String,
-    /// Exact repository-relative definition file. Only limits the starting symbol.
+    /// Exact name, Class.method, Class::method or ::top_level. Use either symbol or symbols.
+    #[schemars(length(min = 1, max = MAX_RELATIONSHIP_SYMBOL_CHARS), extend("type" = "string"))]
+    symbol: Option<String>,
+    /// One to 32 exact or qualified names, in output order. Omit symbol when using this.
+    #[schemars(length(min = 1, max = MAX_LOCATE_SYMBOLS), extend("type" = "array"))]
+    symbols: Option<Vec<String>>,
+    /// short returns available function signatures. full includes the complete indexed entity.
+    #[serde(default)]
+    preview: SearchPreview,
+    /// Exact repository-relative definition file, shared by all requested names.
     #[schemars(extend("type" = "string"))]
     file: Option<String>,
 }
@@ -3313,6 +3544,42 @@ mod tests {
                 assert!(tool.output_schema.is_none(), "{} returns text", tool.name);
             }
         }
+    }
+
+    #[test]
+    fn locate_schema_advertises_batch_names_and_source_previews() {
+        let server =
+            ZvecGrepMcpServer::full_direct(Arc::new(ZvecGrep::new()), Arc::new(FixedStatus));
+        let tool = server
+            .listed_tools()
+            .into_iter()
+            .find(|tool| tool.name == "zvec_grep_locate")
+            .expect("locate");
+        let schema = serde_json::Value::Object((*tool.input_schema).clone());
+        let validator = jsonschema::validator_for(&schema).expect("valid locate schema");
+        for preview in ["short", "full"] {
+            assert_schema_validates(
+                &validator,
+                &serde_json::json!({
+                    "root":test_root(), "symbols":["A.run", "B::run"], "preview":preview
+                }),
+            );
+        }
+        for symbols in [
+            serde_json::json!([]),
+            serde_json::json!(["run", 1]),
+            serde_json::json!(vec!["run"; 33]),
+        ] {
+            assert!(
+                !validator.is_valid(&serde_json::json!({"root":test_root(), "symbols":symbols})),
+                "{schema}"
+            );
+        }
+        assert!(
+            !validator.is_valid(
+                &serde_json::json!({"root":test_root(), "symbol":"a", "preview":"detail"})
+            )
+        );
     }
 
     #[test]

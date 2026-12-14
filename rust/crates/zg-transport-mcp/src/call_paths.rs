@@ -1,7 +1,10 @@
 //! Readable evidence for a bounded traversal. Arrows always point to the callee.
 use schemars::JsonSchema;
 use serde::Deserialize;
-use std::fmt::Write;
+use std::{
+    collections::{HashMap, HashSet},
+    fmt::Write,
+};
 use zg_engine::api::relationships::{CallPathEdge, CallPathResult, Direction, SymbolDefinition};
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -38,16 +41,41 @@ fn definition(s: &SymbolDefinition) -> String {
     format!("{} ({}:{})", s.name, s.file_path.display(), s.start_line)
 }
 
-fn record(edge: &CallPathEdge) -> String {
-    let endpoint = |s: &Option<SymbolDefinition>| {
-        s.as_ref()
-            .map(definition)
-            .unwrap_or_else(|| "[definition unavailable]".into())
+fn short_name(name: &str) -> &str {
+    name.rsplit_once("::").map_or(name, |(_, name)| name)
+}
+
+fn record<'a>(
+    edge: &'a CallPathEdge,
+    names: &HashMap<&str, Option<&SymbolDefinition>>,
+    seen: &mut HashSet<&'a str>,
+    include_source: bool,
+) -> String {
+    let mut endpoint = |symbol: Option<&'a SymbolDefinition>| {
+        let Some(symbol) = symbol else {
+            return "[definition unavailable]".into();
+        };
+        let name = short_name(&symbol.name);
+        let same_file = symbol.file_path == edge.file;
+        let ambiguous = names.get(name).is_some_and(Option::is_none);
+        if !ambiguous && !seen.insert(symbol.name.as_str()) {
+            return if same_file { name } else { &symbol.name }.to_owned();
+        }
+        if same_file {
+            format!("{} (def :{})", symbol.name, symbol.start_line)
+        } else {
+            format!(
+                "{} (def {}:{})",
+                symbol.name,
+                symbol.file_path.display(),
+                symbol.start_line
+            )
+        }
     };
     let mut out = format!(
         "  {} → {}\n    {}",
-        endpoint(&edge.caller),
-        endpoint(&edge.callee),
+        endpoint(edge.caller.as_ref()),
+        endpoint(edge.callee.as_ref()),
         edge.file.display()
     );
     if let Some(line) = edge.line {
@@ -56,10 +84,12 @@ fn record(edge: &CallPathEdge) -> String {
             write!(out, ":{}", column.saturating_add(1)).unwrap();
         }
     }
-    if let Some(text) = &edge.snippet {
-        write!(out, "  {text}").unwrap();
-    } else {
-        out.push_str("  [indexed call line unavailable]");
+    if include_source {
+        if let Some(text) = &edge.snippet {
+            write!(out, "  {text}").unwrap();
+        } else {
+            out.push_str("  [indexed call line unavailable]");
+        }
     }
     if edge.additional_sites > 0 {
         write!(
@@ -75,6 +105,19 @@ fn record(edge: &CallPathEdge) -> String {
 const LIMIT: usize = 4000;
 const OMITTED: &str = "\nTruncated: traversal or display budget reached.";
 pub(super) fn render(result: &CallPathResult, direction: Direction) -> String {
+    let (records, truncated) = rows(result, direction);
+    bounded_rows(records, truncated)
+}
+
+pub(super) fn rows(result: &CallPathResult, direction: Direction) -> (Vec<String>, bool) {
+    rows_with_source(result, direction, |_| true)
+}
+
+pub(super) fn rows_with_source(
+    result: &CallPathResult,
+    direction: Direction,
+    include_source: impl Fn(&CallPathEdge) -> bool,
+) -> (Vec<String>, bool) {
     let mut records = Vec::new();
     let mut truncated = false;
     match result {
@@ -103,23 +146,39 @@ pub(super) fn render(result: &CallPathResult, direction: Direction) -> String {
             truncated: more,
         } => {
             truncated = *more;
-            records.push(format!("Start: {}", definition(root)));
+            let (direction_label, direct_label) = if direction == Direction::In {
+                ("Callers of", "Direct callers")
+            } else {
+                ("Callees of", "Direct callees")
+            };
+            records.push(format!(
+                "{direction_label} {} — {}:{}",
+                root.name,
+                root.file_path.display(),
+                root.start_line
+            ));
             if direct.is_empty() {
                 records.push("No resolved calls in this direction in the index.".into());
             }
-            for (label, edges) in [
-                (
-                    if direction == Direction::In {
-                        "Direct callers"
-                    } else {
-                        "Direct callees"
-                    },
-                    direct,
-                ),
-                ("One more hop", further),
-            ] {
+            // An ambiguous short name always retains its qualified name and location.
+            let mut names = HashMap::new();
+            for symbol in std::iter::once(root).chain(
+                direct
+                    .iter()
+                    .chain(further)
+                    .flat_map(|edge| [&edge.caller, &edge.callee].into_iter().flatten()),
+            ) {
+                let unique = names
+                    .entry(short_name(&symbol.name))
+                    .or_insert(Some(symbol));
+                if *unique != Some(symbol) {
+                    *unique = None;
+                }
+            }
+            let mut seen = HashSet::from([root.name.as_str()]);
+            for (label, edges) in [(direct_label, direct), ("Second hop", further)] {
                 for (i, edge) in edges.iter().enumerate() {
-                    let row = record(edge);
+                    let row = record(edge, &names, &mut seen, include_source(edge));
                     records.push(if i == 0 {
                         format!("{label}\n{row}")
                     } else {
@@ -129,6 +188,10 @@ pub(super) fn render(result: &CallPathResult, direction: Direction) -> String {
             }
         }
     }
+    (records, truncated)
+}
+
+pub(super) fn bounded_rows(records: Vec<String>, mut truncated: bool) -> String {
     let mut output = String::new();
     let mut size = 0;
     for row in records {
@@ -224,6 +287,53 @@ mod tests {
     }
 
     #[test]
+    fn render_preserves_cross_file_positions_and_additional_call_sites() {
+        let symbol = |name: &str, file: &str, line| SymbolDefinition {
+            name: name.into(),
+            file_path: file.into(),
+            start_line: line,
+            end_line: line,
+        };
+        let start = symbol("A::start", "a.py", 3);
+        let next = symbol("B::run", "b.py", 5);
+        let leaf = symbol("B::leaf", "b.py", 8);
+        let result = CallPathResult::Found {
+            root: start.clone(),
+            direct: vec![CallPathEdge {
+                caller: Some(start),
+                callee: Some(next.clone()),
+                file: "a.py".into(),
+                line: Some(4),
+                column: Some(1),
+                snippet: Some("worker.run()".into()),
+                additional_sites: 2,
+            }],
+            further: vec![CallPathEdge {
+                caller: Some(next),
+                callee: Some(leaf),
+                file: "b.py".into(),
+                line: Some(6),
+                column: None,
+                snippet: Some("self.leaf()".into()),
+                additional_sites: 0,
+            }],
+            truncated: false,
+        };
+        assert_eq!(
+            render(&result, Direction::Out),
+            concat!(
+                "Callees of A::start — a.py:3\n",
+                "Direct callees\n",
+                "  start → B::run (def b.py:5)\n",
+                "    a.py:4:2  worker.run()  (+2 other indexed call site(s) seen)\n",
+                "Second hop\n",
+                "  run → B::leaf (def :8)\n",
+                "    b.py:6  self.leaf()",
+            )
+        );
+    }
+
+    #[test]
     fn render_bounds_unicode_and_keeps_complete_edge_records() {
         let location = SymbolDefinition {
             name: "符".repeat(34),
@@ -263,14 +373,23 @@ mod tests {
             &std::fs::read(std::env::var("ZG_CALL_PATH_CAPTURE").unwrap()).unwrap(),
         )
         .unwrap();
-        let server = ZvecGrepMcpServer::agent_paths_direct(Arc::new(ZvecGrep::new()));
+        let name = examples[0]["params"]["name"]
+            .as_str()
+            .unwrap_or(PATH_TOOL_NAME);
+        let engine = Arc::new(ZvecGrep::new());
+        let server = match name {
+            "zvec_grep_locate" => ZvecGrepMcpServer::agent_locate_direct(engine),
+            crate::EXPLORE_TOOL_NAME => ZvecGrepMcpServer::agent_explore_direct(engine),
+            PATH_TOOL_NAME => ZvecGrepMcpServer::agent_paths_direct(engine),
+            _ => panic!("unexpected capture tool: {name}"),
+        };
         let (a, b) = tokio::io::duplex(32_768);
         let task = tokio::spawn(async move { server.serve(a).await.unwrap().waiting().await });
         let client = ().serve(b).await.unwrap();
-        for example in examples {
+        for example in &examples {
             let actual =
                 client
-                    .call_tool(CallToolRequestParams::new(PATH_TOOL_NAME).with_arguments(
+                    .call_tool(CallToolRequestParams::new(name.to_owned()).with_arguments(
                         example["params"]["arguments"].as_object().unwrap().clone(),
                     ))
                     .await

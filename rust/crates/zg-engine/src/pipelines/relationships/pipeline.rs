@@ -1,5 +1,6 @@
 //! Match canonical symbols, read selected edges, and assemble bounded result groups.
 
+pub(super) mod explore;
 pub(super) mod locate;
 pub(super) mod paths;
 
@@ -200,6 +201,18 @@ fn collect_match(
     kinds: Option<&[GraphEdgeKind]>,
     signal: Option<&CancellationToken>,
 ) -> EngineResult<Option<SymbolRelationships>> {
+    collect_match_with(storage, stored, limit, direction, kinds, signal, |_, _| {})
+}
+
+fn collect_match_with(
+    storage: &ReadView<'_>,
+    stored: &StoredEntity,
+    limit: usize,
+    direction: Direction,
+    kinds: Option<&[GraphEdgeKind]>,
+    signal: Option<&CancellationToken>,
+    mut inspect: impl FnMut(&RelationshipEdge, Option<&StoredEntity>),
+) -> EngineResult<Option<SymbolRelationships>> {
     let id = stored.entity.id();
     let current = get_entities(storage, std::slice::from_ref(id))?
         .remove(id)
@@ -254,19 +267,30 @@ fn collect_match(
         edges: edges
             .into_iter()
             .zip(targets)
-            .map(|((edge, file_path), target)| RelationshipEdge {
-                kind: edge.kind,
-                direction: if edge.source == edge.target {
-                    Direction::Both
-                } else if edge.source == id.as_str() {
-                    Direction::Out
-                } else {
-                    Direction::In
-                },
-                file_path,
-                symbol: symbols.get(&target).cloned().flatten(),
-                line: edge.line,
-                column: edge.column,
+            .map(|((edge, file_path), target)| {
+                let relationship = RelationshipEdge {
+                    kind: edge.kind,
+                    direction: if edge.source == edge.target {
+                        Direction::Both
+                    } else if edge.source == id.as_str() {
+                        Direction::Out
+                    } else {
+                        Direction::In
+                    },
+                    file_path,
+                    symbol: symbols.get(&target).cloned().flatten(),
+                    line: edge.line,
+                    column: edge.column,
+                };
+                inspect(
+                    &relationship,
+                    if target == *id {
+                        Some(stored)
+                    } else {
+                        endpoints.get(&target)
+                    },
+                );
+                relationship
             })
             .collect(),
     }))

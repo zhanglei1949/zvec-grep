@@ -107,7 +107,55 @@ pub(crate) async fn locate(
         read_sessions,
         false,
         move |store, request_options| {
-            super::pipeline::locate::query(store, request_options, request.file.as_deref())
+            super::pipeline::locate::query(
+                store,
+                request_options,
+                request.file.as_deref(),
+                &request.additional_symbols,
+                request.full_source,
+            )
+        },
+    )
+    .await
+}
+
+pub(crate) async fn explore_symbol(
+    indexing: &WorkspaceIndexService,
+    request: LocateOptions,
+    relation: crate::api::relationships::ExploreRelation,
+    merged: bool,
+    read_sessions: Option<&ReadSessionCache>,
+) -> EngineResult<crate::api::relationships::ExploreResult> {
+    request.validate()?;
+    if !merged
+        && (request.additional_symbols.len() >= crate::api::relationships::MAX_EXPLORE_SYMBOLS
+            || (!request.additional_symbols.is_empty() && request.file.is_some())
+            || request.full_source)
+    {
+        return Err(crate::EngineError::invalid_argument(
+            "Explore accepts 1–3 targets, file only for a single target, and no preview option",
+        ));
+    }
+    let options = RelationshipOptions {
+        root: Some(request.root),
+        symbol: request.symbol,
+        signal: request.signal,
+        ..RelationshipOptions::default()
+    };
+    with_store(
+        indexing,
+        &options,
+        read_sessions,
+        false,
+        move |store, options| {
+            super::pipeline::explore::query(
+                store,
+                options,
+                request.file.as_deref(),
+                &request.additional_symbols,
+                relation,
+                merged,
+            )
         },
     )
     .await

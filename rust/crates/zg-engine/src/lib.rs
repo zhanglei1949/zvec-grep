@@ -163,6 +163,30 @@ impl ZvecGrep {
             .map_err(|error| error.report_here())
     }
 
+    /// Explore a symbol by indexed name or by workspace-relative file:line.
+    pub async fn explore_symbol(
+        &self,
+        options: api::relationships::LocateOptions,
+        relation: api::relationships::ExploreRelation,
+    ) -> EngineResult<api::relationships::ExploreResult> {
+        self.service
+            .explore_symbol(options, relation, false)
+            .await
+            .map_err(|error| error.report_here())
+    }
+
+    /// Query up to 32 names or positions together for the experimental Locate surface.
+    pub async fn locate_v4(
+        &self,
+        options: api::relationships::LocateOptions,
+        relation: api::relationships::ExploreRelation,
+    ) -> EngineResult<api::relationships::ExploreResult> {
+        self.service
+            .explore_symbol(options, relation, true)
+            .await
+            .map_err(|error| error.report_here())
+    }
+
     /// Trace up to two levels of persisted calls on one workspace snapshot.
     pub async fn traverse_calls(
         &self,

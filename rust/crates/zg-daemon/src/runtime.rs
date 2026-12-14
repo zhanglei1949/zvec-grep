@@ -191,6 +191,14 @@ fn build_mcp_server(
             Arc::clone(engine),
             index_operations,
         ),
+        McpToolset::AgentExplore => ZvecGrepMcpServer::agent_explore_with_index_operations(
+            Arc::clone(engine),
+            index_operations,
+        ),
+        McpToolset::AgentLocate => ZvecGrepMcpServer::agent_locate_with_index_operations(
+            Arc::clone(engine),
+            index_operations,
+        ),
         McpToolset::Full => ZvecGrepMcpServer::full_with_index_operations(
             Arc::clone(engine),
             status,

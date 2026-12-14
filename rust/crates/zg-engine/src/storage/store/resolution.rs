@@ -364,7 +364,7 @@ impl SymbolIndex {
 /// `requires(...)` — are not the parameter list, and a list this function
 /// cannot place returns `None`, so an entity without that evidence never
 /// stands in for one that has it.
-fn parameter_evidence(signature: Option<&str>) -> Option<String> {
+pub(crate) fn parameter_evidence(signature: Option<&str>) -> Option<String> {
     let signature = signature?;
     let (start, end) = outer_parameter_group(signature)?;
     let mut parameters = Vec::new();
@@ -395,7 +395,7 @@ fn parameter_evidence(signature: Option<&str>) -> Option<String> {
 /// parameter or a template argument in the prefix cannot shadow it; a
 /// signature whose only groups are qualifiers yields `None`, leaving the
 /// declaration unpaired rather than guessed.
-fn outer_parameter_group(signature: &str) -> Option<(usize, usize)> {
+pub(crate) fn outer_parameter_group(signature: &str) -> Option<(usize, usize)> {
     let mut group = None;
     let mut depth = 0usize;
     let mut start = 0usize;
@@ -893,6 +893,8 @@ fn declares_parameters(preceding: &str, body: &str) -> bool {
     let Some(word) = preceding.split_whitespace().last() else {
         return false;
     };
+    // Qualifiers may directly follow ')' or '&', e.g. f()const&noexcept(true).
+    let word = word.rsplit([')', '&']).next().unwrap_or(word);
     if matches!(
         word,
         "noexcept"

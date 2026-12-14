@@ -114,6 +114,23 @@ impl EngineService {
             .await
     }
 
+    pub(crate) async fn explore_symbol(
+        &self,
+        options: crate::api::relationships::LocateOptions,
+        relation: crate::api::relationships::ExploreRelation,
+        merged: bool,
+    ) -> crate::EngineResult<crate::api::relationships::ExploreResult> {
+        self.ensure_open()?;
+        relationships::service::explore_symbol(
+            &self.indexing,
+            options,
+            relation,
+            merged,
+            self.read_session_cache().as_ref(),
+        )
+        .await
+    }
+
     pub(crate) async fn traverse_calls(
         &self,
         options: crate::api::relationships::CallPathOptions,

@@ -462,7 +462,11 @@ fn known_stdio_args(args: &[Value]) -> bool {
             return false;
         };
         match flag.as_str() {
-            Some("--mcp-toolset") if matches!(value, "agent" | "agent-paths" | "full") => {}
+            Some("--mcp-toolset")
+                if matches!(
+                    value,
+                    "agent" | "agent-paths" | "agent-explore" | "agent-locate" | "full"
+                ) => {}
             Some("--listen" | "--home" | "--token-file") => {}
             _ => return false,
         }

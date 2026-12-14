@@ -1192,7 +1192,7 @@ fn prefer_definitions<T: Borrow<NameIndexEntry>>(hits: Vec<T>) -> Vec<T> {
 /// Whether one qualified name's declaration and definition describe the same
 /// symbol: compatible arities, and — for symbols that take parameters — the
 /// same parameter list.
-fn same_symbol(
+pub(crate) fn same_symbol(
     declaration_arity: Option<u32>,
     declaration_parameters: Option<&str>,
     definition_arity: Option<u32>,

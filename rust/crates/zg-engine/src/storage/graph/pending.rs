@@ -11,6 +11,22 @@ pub(super) const MAX_PENDING_PAGE_SIZE: usize = 1024;
 const SELECT_REF: &str = "SELECT id, file_id, source, reference_name, receiver_name, kind, arity, line, col, metadata, candidates, language, name_tail FROM edges";
 
 impl SqliteGraphStorage {
+    /// Outgoing unresolved calls owned by one exact entity, never inferred incoming edges.
+    pub(crate) fn pending_calls_for_symbol(
+        &self,
+        source: &str,
+        file_id: u32,
+        limit: usize,
+    ) -> Result<Vec<StoredPendingRef>> {
+        let mut statement = self.connection.prepare_cached(&format!(
+            "{SELECT_REF} WHERE source = ?1 AND file_id = ?2 AND kind = 'calls'
+             AND status = 'pending' AND target IS NULL AND reference_name IS NOT NULL
+             AND line > 0 AND col >= 0 ORDER BY id LIMIT ?3"
+        ))?;
+        let rows = statement.query_map(params![source, file_id, limit], ref_from_row)?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
     /// Fetch current pending rows for writeback validation, without scanning the queue.
     pub(crate) fn get_pending_refs(&self, ids: &[i64]) -> Result<Vec<StoredPendingRef>> {
         let mut refs = Vec::new();

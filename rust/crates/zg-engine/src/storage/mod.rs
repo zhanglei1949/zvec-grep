@@ -12,7 +12,10 @@ mod store;
 pub(crate) mod types;
 mod zvec;
 
-pub(crate) use store::{IndexStore, IndexedSourceFile, ReadView, ResolutionSnapshot};
+pub(crate) use store::{
+    IndexStore, IndexedSourceFile, ReadView, ResolutionSnapshot, outer_parameter_group,
+    parameter_evidence,
+};
 pub(crate) use zvec::validate_fts;
 
 #[cfg(test)]

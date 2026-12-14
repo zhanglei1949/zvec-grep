@@ -373,3 +373,52 @@ fn call_path_both_hops_precede_an_index_replacement() {
         matches!(read(),CallPathResult::Found{direct,further,..} if direct.is_empty() && further.is_empty())
     );
 }
+
+#[test]
+fn explore_batch_reads_sources_edges_and_aliases_in_one_snapshot() {
+    use crate::{
+        api::relationships::{ExploreRelation, ExploreResult},
+        pipelines::relationships::pipeline::explore,
+    };
+    let f = Fixture::new();
+    let store = f.open_store();
+    let update = |_| {
+        write_symbols(
+            &store,
+            "a.rs",
+            &[("invoke", None, 20, "fn invoke() { changed(); }")],
+        );
+    };
+    let observed = ObservedStore::new(&store, &update, &|_| {});
+    let result = explore::query(
+        &observed,
+        &f.options("invoke"),
+        None,
+        &["a.rs:20".into(), "red::run".into()],
+        ExploreRelation::Overview,
+        false,
+    )
+    .unwrap();
+    assert_eq!(observed.snapshots.get(), 1);
+    let ExploreResult::Batch(items) = result else {
+        panic!("expected batch")
+    };
+    assert_eq!(items.len(), 3);
+    assert!(matches!(&items[0].1, ExploreResult::Found(group,ctx)
+        if !group.edges.is_empty() && ctx.source.as_deref()==Some("fn invoke() { run(); }")));
+    assert!(matches!(&items[1].1, ExploreResult::Duplicate(1)));
+    assert!(matches!(&items[2].1, ExploreResult::Found(_,ctx)
+        if ctx.source.as_deref()==Some("fn run() {}")));
+    let next = explore::query(
+        &store,
+        &f.options("invoke"),
+        None,
+        &[],
+        ExploreRelation::Overview,
+        false,
+    )
+    .unwrap();
+    assert!(matches!(next, ExploreResult::Found(_,ctx)
+        if ctx.source.as_deref()==Some("fn invoke() { changed(); }")));
+    store.close().unwrap();
+}

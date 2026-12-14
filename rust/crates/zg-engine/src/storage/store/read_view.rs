@@ -143,6 +143,20 @@ impl ReadView<'_> {
             .map_err(|error| EngineError::from_report(error.clone()))
     }
 
+    pub(crate) fn pending_calls(
+        &self,
+        id: &EntityId,
+        file: FileId,
+        limit: usize,
+    ) -> EngineResult<Vec<crate::storage::graph::StoredPendingRef>> {
+        self.state
+            .graph
+            .as_ref()
+            .map_err(|error| EngineError::from_report(error.clone()))?
+            .pending_calls_for_symbol(id.as_str(), file.get(), limit)
+            .map_err(graph_error)
+    }
+
     pub(crate) fn neighborhood<T>(
         &self,
         id: &str,

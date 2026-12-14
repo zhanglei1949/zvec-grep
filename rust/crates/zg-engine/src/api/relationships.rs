@@ -193,12 +193,21 @@ pub struct CallPathOptions {
     pub signal: Option<tokio_util::sync::CancellationToken>,
 }
 
-/// Locate an indexed symbol and its direct type relationships.
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+/// Maximum number of symbols in a single locate snapshot.
+pub const MAX_LOCATE_SYMBOLS: usize = 32;
+
+/// Locate one or more indexed symbols and their direct type relationships.
+#[derive(Clone, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
 pub struct LocateOptions {
     #[serde(with = "native_path")]
     pub root: PathBuf,
     pub symbol: String,
+    /// Further targets in request order. Explore accepts at most three targets in total.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub additional_symbols: Vec<String>,
+    /// Include the full indexed entity in place of the function signature.
+    #[serde(default)]
+    pub full_source: bool,
     #[serde(default, with = "native_path::optional")]
     pub file: Option<PathBuf>,
     #[serde(skip)]
@@ -226,16 +235,32 @@ impl LocateOptions {
                 "file must be an exact workspace-relative path",
             ));
         }
-        RelationshipOptions {
-            symbol: self.symbol.clone(),
-            ..RelationshipOptions::default()
+        if self.additional_symbols.len() >= MAX_LOCATE_SYMBOLS {
+            return Err(crate::EngineError::invalid_argument(format!(
+                "locate accepts at most {MAX_LOCATE_SYMBOLS} symbols",
+            )));
         }
-        .validate()
+        for symbol in std::iter::once(&self.symbol).chain(&self.additional_symbols) {
+            RelationshipOptions {
+                symbol: symbol.clone(),
+                ..RelationshipOptions::default()
+            }
+            .validate()?;
+        }
+        Ok(())
     }
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+pub enum LocatePreview {
+    Signature(String),
+    Source(String),
+    SourceUnavailable,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub enum LocateResult {
+    Batch(Vec<(String, LocateResult)>),
     Missing(Vec<SymbolDefinition>),
     Ambiguous {
         locations: Vec<SymbolLocation>,
@@ -243,6 +268,8 @@ pub enum LocateResult {
     },
     Found {
         locations: Vec<SymbolLocation>,
+        #[serde(default)]
+        preview: Option<LocatePreview>,
         /// Absent when the graph is unavailable. Definitions still come from the symbol index.
         relationships: Option<LocateRelationships>,
     },
@@ -260,6 +287,82 @@ pub struct LocateRelationships {
     /// Present for types. An empty list means no resolved direct type relationships.
     pub types: Option<Vec<RelationshipEdge>>,
     pub truncated: bool,
+}
+
+/// One-hop overview, focused call paths, or direct structural relationships.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ExploreRelation {
+    Overview,
+    Callers,
+    Callees,
+    Members,
+    Supertypes,
+    Subtypes,
+}
+
+pub const MAX_EXPLORE_SYMBOLS: usize = 3;
+pub const EXPLORE_CHAR_LIMIT: usize = 16_000;
+
+#[derive(Debug)]
+pub enum ExploreResult {
+    /// Non-nested, in request order. A duplicate refers to a one-based slot.
+    Batch(Vec<(String, ExploreResult)>),
+    Duplicate(usize),
+    NoEnclosingSymbol,
+    Calls(CallPathResult, ExploreContext),
+    /// No single compatible implementation could be established.
+    Declaration {
+        source: Option<String>,
+        signature: Option<String>,
+        declaration: SymbolDefinition,
+        implementations: Vec<SymbolDefinition>,
+        truncated: bool,
+    },
+    Missing(Vec<SymbolDefinition>),
+    Ambiguous {
+        locations: Vec<SymbolLocation>,
+        truncated: bool,
+    },
+    Found(SymbolRelationships, ExploreContext),
+}
+
+/// Additional evidence for the selected root only. None of these hints are traversed.
+#[derive(Debug, Default)]
+pub struct ExploreContext {
+    pub is_container: bool,
+    pub signature: Option<String>,
+    pub declarations: Vec<SymbolDefinition>,
+    /// Contiguous indexed source prefix, bounded before leaving the read snapshot.
+    pub source: Option<String>,
+    pub graph_unavailable: bool,
+    /// One entry per displayed direct relationship, in the same order.
+    pub details: Vec<ExploreDetail>,
+    pub declaration: Option<SymbolDefinition>,
+    pub pending: Vec<UnresolvedCall>,
+    pub truncated: bool,
+}
+
+#[derive(Debug, Default)]
+pub struct ExploreDetail {
+    pub(crate) peer: Option<crate::domain::EntityId>,
+    /// One-based cross-reference when the peer is another requested target.
+    pub target_slot: Option<usize>,
+    pub signature: Option<String>,
+    pub snippet: Option<String>,
+    pub other_lines: Vec<usize>,
+    /// Additional validated call sites for a shared caller, in the same snapshot.
+    pub other_sites: Vec<(usize, String)>,
+    pub shared_caller: bool,
+}
+
+#[derive(Debug)]
+pub struct UnresolvedCall {
+    pub line: usize,
+    /// Zero-based byte column in the indexed source.
+    pub column: usize,
+    pub source: String,
+    /// Exact name matches for inspection, not verified dispatch targets.
+    pub candidates: Vec<SymbolDefinition>,
 }
 
 #[derive(Debug)]

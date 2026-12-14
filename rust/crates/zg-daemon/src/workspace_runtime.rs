@@ -1107,6 +1107,32 @@ impl IndexOperationProvider for WorkspaceRuntimeManager {
         engine.traverse_calls(request).await
     }
 
+    async fn explore_symbol(
+        &self,
+        engine: &ZvecGrep,
+        mut request: zg_engine::api::relationships::LocateOptions,
+        relation: zg_engine::api::relationships::ExploreRelation,
+    ) -> Result<zg_engine::api::relationships::ExploreResult, EngineError> {
+        if request.signal.is_none() {
+            request.signal = Some(self.inner.shutdown.child_token());
+        }
+        let _activity = self.existing_activity(Some(&request.root))?;
+        engine.explore_symbol(request, relation).await
+    }
+
+    async fn locate_v4(
+        &self,
+        engine: &ZvecGrep,
+        mut request: zg_engine::api::relationships::LocateOptions,
+        relation: zg_engine::api::relationships::ExploreRelation,
+    ) -> Result<zg_engine::api::relationships::ExploreResult, EngineError> {
+        if request.signal.is_none() {
+            request.signal = Some(self.inner.shutdown.child_token());
+        }
+        let _activity = self.existing_activity(Some(&request.root))?;
+        engine.locate_v4(request, relation).await
+    }
+
     async fn relationships(
         &self,
         engine: &ZvecGrep,

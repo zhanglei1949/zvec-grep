@@ -103,7 +103,7 @@ mod tests {
             file: Some(PathBuf::from(OsString::from_vec(
                 b"store-\xff.java".to_vec(),
             ))),
-            signal: None,
+            ..Default::default()
         });
         let bytes = serde_json::to_vec(&command).unwrap();
         assert_eq!(

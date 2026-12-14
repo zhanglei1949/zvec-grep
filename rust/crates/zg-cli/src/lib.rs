@@ -358,6 +358,8 @@ pub enum McpToolset {
     #[default]
     Agent,
     AgentPaths,
+    AgentExplore,
+    AgentLocate,
     Full,
 }
 
@@ -703,6 +705,12 @@ pub struct RelationshipArgs {
 pub struct LocateArgs {
     /// Exact or scope-qualified symbol name.
     pub symbol: String,
+    /// Additional symbols in output order.
+    #[arg(long = "symbol", value_name = "SYMBOL")]
+    pub additional_symbols: Vec<String>,
+    /// Show function signatures or complete indexed source.
+    #[arg(long, value_parser = ["short", "full"], default_value = "short")]
+    pub preview: String,
     /// Workspace root; defaults to the current directory.
     pub root: Option<PathBuf>,
     /// Exact repository-relative file containing the starting symbol.
@@ -965,7 +973,9 @@ pub enum CliError {
     MissingServerAction,
     #[error("--stdio cannot be combined with a server action")]
     StdioWithServerAction,
-    #[error("ZVEC_GREP_MCP_TOOLSET must be agent, agent-paths or full")]
+    #[error(
+        "ZVEC_GREP_MCP_TOOLSET must be agent, agent-paths, agent-explore, agent-locate or full"
+    )]
     InvalidToolsetEnvironment,
     #[error("ZVEC_GREP_MODE must be direct, server, or auto")]
     InvalidModeEnvironment,
@@ -1100,6 +1110,8 @@ impl Cli {
                 let request = LocateOptions {
                     root: resolve_from(&current_dir, args.root.as_deref()),
                     symbol: args.symbol,
+                    additional_symbols: args.additional_symbols,
+                    full_source: args.preview == "full",
                     file: args.file,
                     signal: None,
                 };
@@ -1248,6 +1260,7 @@ fn management_option_with_value(text: &str) -> bool {
             | "--fts-extra-params"
             | "--endpoint"
             | "--embedding-concurrency"
+            | "--symbol"
             | "--listen"
             | "--token-file"
             | "--mcp-toolset"

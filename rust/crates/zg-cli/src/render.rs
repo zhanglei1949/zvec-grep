@@ -436,7 +436,7 @@ Search:
   --rg           Run managed ripgrep
 
 Relationships:
-  zg --locate <symbol> [root] [--file <path>]
+  zg --locate <symbol> [root] [--symbol <name>]... [--file <path>] [--preview short|full]
   --callers      Show incoming call sites for a symbol
   --callees      Show outgoing call sites for a symbol
 
@@ -481,10 +481,12 @@ Run zg --help search or zg --help <topic> for specific help.
 Use zg -h/--help for this page and zg -v/--version for the version."#;
 
 const LOCATE_HELP: &str = r"Usage:
-  zg --locate <symbol> [root] [--file <path>] [options]
+  zg --locate <symbol> [root] [--symbol <name>]... [options]
 
 Options:
-  --file <path>                    Exact repository-relative definition file
+  --symbol <name>                  Add another symbol (repeatable, up to 32 total)
+  --preview <short|full>           Function signatures (default) or full indexed source
+  --file <path>                    Exact repository-relative definition file for all symbols
   --mode <direct|server|auto>       Select the execution mode (default: auto)
 
 Show definition locations and direct indexed type relationships for an exact
@@ -851,11 +853,11 @@ Environment used by auth grant:
   ZVEC_GREP_ENDPOINT                Remote Embedding endpoint fallback";
 
 const SERVER_HELP: &str = r"Usage:
-  zg --server --stdio [--token-file <path>] [--mcp-toolset <agent|agent-paths|full>]
-  zg --server on [--listen 127.0.0.1:7999] [--token-file <path>] [--mcp-toolset <agent|agent-paths|full>]
+  zg --server --stdio [--token-file <path>] [--mcp-toolset <agent|agent-paths|agent-explore|agent-locate|full>]
+  zg --server on [--listen 127.0.0.1:7999] [--token-file <path>] [--mcp-toolset <agent|agent-paths|agent-explore|agent-locate|full>]
   zg --server off [--token-file <path>]
   zg --server status [--check-ready]
-  zg --server run [--listen 127.0.0.1:7999] [--token-file <path>] [--mcp-toolset <agent|agent-paths|full>]
+  zg --server run [--listen 127.0.0.1:7999] [--token-file <path>] [--mcp-toolset <agent|agent-paths|agent-explore|agent-locate|full>]
 
 --stdio is the MCP client bootstrap transport. It safely starts or reuses the
 shared daemon, proxies MCP over stdin/stdout, and leaves the daemon running
@@ -865,6 +867,8 @@ The server listens on loopback. Authentication is disabled by default; pass a
 token file or set ZVEC_GREP_SERVER_TOKEN to require Bearer authentication.
 The public MCP endpoint defaults to the agent toolset (indexed search and callers/callees).
 Use --mcp-toolset agent-paths for indexed search and one-to-two-hop call paths.
+Use --mcp-toolset agent-explore for indexed search, definition lookup, and symbol relationships.
+Use --mcp-toolset agent-locate for search and unified symbol lookup with source and relationships.
 Use --mcp-toolset full, or ZVEC_GREP_MCP_TOOLSET=full, to expose managed rg and
 the four index and status tools. CLI managed rg, index, and status commands
 continue to use the daemon's internal administration endpoint.
@@ -875,18 +879,18 @@ Environment:
   ZVEC_GREP_SERVER_URL         MCP server URL used by CLI clients
   ZVEC_GREP_SERVER_TOKEN       Server/client Bearer token
   ZVEC_GREP_SERVER_TOKEN_FILE  File containing the Server/client Bearer token
-  ZVEC_GREP_MCP_TOOLSET        Server MCP surface: agent, agent-paths, or full
+  ZVEC_GREP_MCP_TOOLSET        Server MCP surface: agent, agent-paths, agent-explore, agent-locate, or full
 
 See zg --help environment for daemon startup scope.";
 
 const INSTALL_HELP: &str = r"Usage:
-  zg --install [--target codex|claude|qwen|qoder|opencode|cursor|copilot|vscode|grok|pi|antigravity|all|auto] [--mcp-transport stdio|http] [--mcp-toolset agent|agent-paths|full] [--yes] [--force]
+  zg --install [--target codex|claude|qwen|qoder|opencode|cursor|copilot|vscode|grok|pi|antigravity|all|auto] [--mcp-transport stdio|http] [--mcp-toolset agent|agent-paths|agent-explore|agent-locate|full] [--yes] [--force]
   zg --install --upgrade-installed [--dry-run]
 
 Options:
   --target <agent>                  codex, claude, qwen, qoder, opencode, cursor, copilot, vscode, grok, pi, antigravity, auto, or all; repeatable
   --mcp-transport <stdio|http>      MCP connection mode (default: stdio)
-  --mcp-toolset <agent|agent-paths|full>        Daemon MCP toolset (default: agent)
+  --mcp-toolset <agent|agent-paths|agent-explore|agent-locate|full>        Daemon MCP toolset (default: agent)
   --mcp-tool-timeout <seconds>      MCP tool timeout where supported (default: 600)
   --mcp-token-env <name>            HTTP mode Bearer token environment variable
   --yes                             Install detected agents without prompting
@@ -1087,7 +1091,7 @@ Client and Server:
   ZVEC_GREP_SERVER_URL         MCP server URL used by CLI clients
   ZVEC_GREP_SERVER_TOKEN       Server/client Bearer token
   ZVEC_GREP_SERVER_TOKEN_FILE  File containing the Server/client Bearer token
-  ZVEC_GREP_MCP_TOOLSET        Server MCP surface: agent, agent-paths, or full
+  ZVEC_GREP_MCP_TOOLSET        Server MCP surface: agent, agent-paths, agent-explore, agent-locate, or full
 
 Embedding:
   ZVEC_GREP_EMBEDDING    Default model for new indexes and auth grant

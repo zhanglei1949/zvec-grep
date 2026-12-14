@@ -204,7 +204,7 @@ fn write_manual_switch(
     }
     if matches!(
         external.mcp_toolset.as_str(),
-        "agent" | "agent-paths" | "full"
+        "agent" | "agent-paths" | "agent-explore" | "agent-locate" | "full"
     ) {
         start.extend(["--mcp-toolset", &external.mcp_toolset]);
     }

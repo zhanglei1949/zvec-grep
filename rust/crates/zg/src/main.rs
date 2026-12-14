@@ -600,15 +600,19 @@ async fn start_installed_server(outcome: &InstallOutcome) -> Result<DaemonStatus
     config.mcp_toolset = match outcome.mcp_toolset {
         Some(McpToolset::Agent) => Some(DaemonMcpToolset::Agent),
         Some(McpToolset::AgentPaths) => Some(DaemonMcpToolset::AgentPaths),
+        Some(McpToolset::AgentExplore) => Some(DaemonMcpToolset::AgentExplore),
+        Some(McpToolset::AgentLocate) => Some(DaemonMcpToolset::AgentLocate),
         Some(McpToolset::Full) => Some(DaemonMcpToolset::Full),
         None => std::env::var_os("ZVEC_GREP_MCP_TOOLSET")
             .map(|environment| match environment.to_string_lossy().as_ref() {
                 "agent" => Ok(DaemonMcpToolset::Agent),
                 "agent-paths" => Ok(DaemonMcpToolset::AgentPaths),
+                "agent-explore" => Ok(DaemonMcpToolset::AgentExplore),
+                "agent-locate" => Ok(DaemonMcpToolset::AgentLocate),
                 "full" => Ok(DaemonMcpToolset::Full),
                 _ => Err(io::Error::new(
                     io::ErrorKind::InvalidInput,
-                    "ZVEC_GREP_MCP_TOOLSET must be agent, agent-paths or full",
+                    "ZVEC_GREP_MCP_TOOLSET must be agent, agent-paths, agent-explore, agent-locate or full",
                 )),
             })
             .transpose()?,
@@ -1527,6 +1531,8 @@ fn server_config(args: ServerStartArgs) -> Result<ServerConfig, Box<dyn Error>> 
     config.mcp_toolset = args.mcp_toolset.map(|toolset| match toolset {
         McpToolset::Agent => DaemonMcpToolset::Agent,
         McpToolset::AgentPaths => DaemonMcpToolset::AgentPaths,
+        McpToolset::AgentExplore => DaemonMcpToolset::AgentExplore,
+        McpToolset::AgentLocate => DaemonMcpToolset::AgentLocate,
         McpToolset::Full => DaemonMcpToolset::Full,
     });
     Ok(config)
