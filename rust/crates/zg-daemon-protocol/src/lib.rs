@@ -9,7 +9,7 @@ use zg_engine::api::{
     context::{ContextOptions, ContextResult},
     index::{IndexOptions, IndexResult, progress::IndexProgress},
     info::{DropResult, InfoOptions, InfoResult},
-    relationships::{RelationshipOptions, RelationshipResult},
+    relationships::{DefinitionMatch, RelationshipOptions, RelationshipResult},
 };
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -17,6 +17,7 @@ use zg_engine::api::{
 pub enum DaemonCommand {
     IndexSetup(zg_engine::api::index::setup::IndexSetupOptions),
     Context(ContextOptions),
+    FindDefinition(RelationshipOptions),
     Callers(RelationshipOptions),
     Callees(RelationshipOptions),
     Index(IndexOptions),
@@ -47,6 +48,7 @@ pub enum IndexStreamEvent {
 pub enum DaemonReply {
     IndexSetup(zg_engine::api::index::setup::IndexSetup),
     Context(Box<DaemonContextReply>),
+    FindDefinition(Vec<DefinitionMatch>),
     Callers(RelationshipResult),
     Callees(RelationshipResult),
     Index(Box<IndexResult>),

@@ -284,6 +284,7 @@ fn may_initialize_metal(plan: &CliPlan) -> bool {
             ServerPlan::Stdio(_) | ServerPlan::On(_) | ServerPlan::Off(_) | ServerPlan::Status(_),
         )
         | CliPlan::Files { .. }
+        | CliPlan::FindDefinition { .. }
         | CliPlan::Relationships { .. }
         | CliPlan::Status { .. }
         | CliPlan::Auth(_)
@@ -318,6 +319,34 @@ fn install_darwin_metal_residency_mitigation() -> io::Result<()> {
 async fn execute_plan(plan: CliPlan) -> Result<ExitCode, Box<dyn Error>> {
     match plan {
         CliPlan::Files { request, null } => return Ok(execute_files(*request, null).await),
+        CliPlan::FindDefinition {
+            color,
+            mode,
+            home,
+            request,
+        } => {
+            let matches = if use_server(mode, home.as_deref()).await? {
+                let home = zg_daemon::resolve_home(home)?;
+                match zg_daemon::execute_command(&home, DaemonCommand::FindDefinition(request))
+                    .await?
+                {
+                    DaemonReply::FindDefinition(matches) => matches,
+                    _ => return Err(protocol_mismatch("find_definition")),
+                }
+            } else {
+                let engine = ZvecGrep::new();
+                let result = engine.find_definition(request).await;
+                engine.close();
+                result?
+            };
+            zg_cli::write_definitions(
+                zg_cli::stdout(),
+                &matches,
+                color,
+                zg_cli::stdout_supports_ansi(),
+            )?;
+            Ok(())
+        }
         CliPlan::Relationships {
             direction,
             color,

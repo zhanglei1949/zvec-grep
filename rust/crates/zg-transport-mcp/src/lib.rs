@@ -35,7 +35,7 @@ use rmcp::{
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use zg_cli::{ParsedRgArgs, files_options, output_path, parse_rg_args};
+use zg_cli::{ParsedRgArgs, files_options, output_path, parse_mcp_rg_args};
 use zg_engine::{
     EngineError, ErrorReport, ErrorSite, ZvecGrep,
     api::{
@@ -58,17 +58,23 @@ use zg_engine::{
             result::{IndexCompatibility, InfoSource, WorkspaceIndexPolicy},
         },
         relationships::{
-            Direction, MAX_RELATIONSHIP_EDGES, MAX_RELATIONSHIP_SYMBOL_CHARS, MAX_SYMBOL_MATCHES,
-            RelationshipOptions, RelationshipResult,
+            DefinitionMatch, Direction, MAX_RELATIONSHIP_EDGES, MAX_RELATIONSHIP_SYMBOL_CHARS,
+            MAX_SYMBOL_MATCHES, RelationshipOptions, RelationshipResult,
         },
     },
 };
 
 pub const AGENT_TOOL_NAME: &str = "zvec_grep_search";
-pub const AGENT_TOOL_NAMES: [&str; 3] = ["zvec_grep_callees", "zvec_grep_callers", AGENT_TOOL_NAME];
-pub const FULL_TOOL_NAMES: [&str; 8] = [
+pub const AGENT_TOOL_NAMES: [&str; 4] = [
     "zvec_grep_callees",
     "zvec_grep_callers",
+    "zvec_grep_find_definition",
+    AGENT_TOOL_NAME,
+];
+pub const FULL_TOOL_NAMES: [&str; 9] = [
+    "zvec_grep_callees",
+    "zvec_grep_callers",
+    "zvec_grep_find_definition",
     "zvec_grep_index",
     "zvec_grep_index_drop",
     "zvec_grep_index_status",
@@ -259,6 +265,14 @@ pub trait IndexOperationProvider: Send + Sync {
         engine.context(request).await
     }
 
+    async fn find_definition(
+        &self,
+        engine: &ZvecGrep,
+        request: RelationshipOptions,
+    ) -> Result<Vec<DefinitionMatch>, EngineError> {
+        engine.find_definition(request).await
+    }
+
     async fn relationships(
         &self,
         engine: &ZvecGrep,
@@ -443,6 +457,44 @@ impl ZvecGrepMcpServer {
 
 #[tool_router]
 impl ZvecGrepMcpServer {
+    #[tool(
+        name = "zvec_grep_find_definition",
+        description = "Find exact indexed symbol locations and signatures. Use name, scope::name, scope.name or ::name (top-level). Narrow more than ten matches with scope or globs. Does not refresh the index or require a graph.",
+        annotations(
+            title = "Find symbol definitions",
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
+    )]
+    async fn find_definition(
+        &self,
+        Parameters(input): Parameters<DefinitionInput>,
+        context: RequestContext<RoleServer>,
+    ) -> Result<CallToolResult, ErrorData> {
+        let mut request = input
+            .into_request(None)
+            .map_err(|message| ErrorData::invalid_params(message, None))?;
+        let result = request::run(&context, |_, signal| async move {
+            request.signal = Some(signal);
+            self.index_operations
+                .find_definition(&self.engine, request)
+                .await
+        })
+        .await;
+        let matches = match result {
+            Ok(matches) => matches,
+            Err(error) => return Ok(error_result(&error)),
+        };
+        let mut bytes = Vec::new();
+        zg_cli::write_definitions(&mut bytes, &matches, zg_cli::ColorMode::Never, false)
+            .expect("writing definitions to a byte buffer cannot fail");
+        Ok(CallToolResult::success(vec![ContentBlock::text(
+            String::from_utf8(bytes).expect("definition output is UTF-8"),
+        )]))
+    }
+
     #[tool(
         name = "zvec_grep_callers",
         description = "Incoming call sites for a symbol. Shows caller definitions and call-site locations in the caller files.",
@@ -630,7 +682,7 @@ impl ZvecGrepMcpServer {
 
     #[tool(
         name = "zvec_grep_rg",
-        description = "Run exhaustive ripgrep across workspace material without an index. Pass a command starting with `rg`; it is parsed as arguments and never executed by a shell. Results are exhaustive unless a trailing `| head -N` explicitly bounds them.",
+        description = "Run exhaustive ripgrep across workspace material without an index. Pass a command starting with `rg`; it is parsed as arguments and never executed by a shell. Use `-l` or `--files-with-matches` to return matching paths once each. A trailing `| head -N` limits lines or matching paths.",
         annotations(
             title = "Search with managed ripgrep",
             read_only_hint = true,
@@ -663,6 +715,16 @@ impl ZvecGrepMcpServer {
                 },
             );
         }
+        let matching_files_limit = if parsed.files_with_matches {
+            let limit = request.limit.take();
+            let options = &mut request.rg_options;
+            options.max_count = Some(options.max_count.map_or(1, |count| count.min(1)));
+            options.before_context = 0;
+            options.after_context = 0;
+            limit
+        } else {
+            None
+        };
         Ok(
             match request::run(&context, |progress, signal| {
                 request.on_progress = progress;
@@ -671,6 +733,12 @@ impl ZvecGrepMcpServer {
             })
             .await
             {
+                Ok(reply) if parsed.files_with_matches => {
+                    CallToolResult::success(vec![ContentBlock::text(rg_format::matching_files(
+                        &reply,
+                        matching_files_limit,
+                    ))])
+                }
                 Ok(reply) => context_result_to_tool_result(&reply),
                 Err(error) => error_result(&error),
             },
@@ -792,7 +860,11 @@ impl ServerHandler for ZvecGrepMcpServer {
                 }
                 if matches!(
                     request.name.as_ref(),
-                    AGENT_TOOL_NAME | "zvec_grep_callers" | "zvec_grep_callees" | "zvec_grep_index"
+                    AGENT_TOOL_NAME
+                        | "zvec_grep_callers"
+                        | "zvec_grep_callees"
+                        | "zvec_grep_find_definition"
+                        | "zvec_grep_index"
                 ) {
                     if field == "insensitiveGlobs" {
                         return Err(ErrorData::invalid_params(
@@ -932,6 +1004,21 @@ pub enum GlobListInput {
 // Advertise optional scalars and lists using a single schema type. Some tool
 // parsers stringify values for nullable unions. Omit unused fields. Only the
 // index limits that use null to clear a saved setting stay nullable.
+#[derive(Clone, Debug, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct DefinitionInput {
+    /// Absolute workspace root visible to the daemon.
+    #[schemars(length(min = 1, max = 1024))]
+    pub root: String,
+    /// Exact or qualified symbol name.
+    #[schemars(length(min = 1, max = MAX_RELATIONSHIP_SYMBOL_CHARS))]
+    pub symbol: String,
+    /// Ordered workspace-relative glob rules.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(with = "GlobListInput")]
+    pub globs: Option<GlobListInput>,
+}
+
 #[derive(Clone, Debug, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RelationshipInput {
@@ -1640,17 +1727,29 @@ fn normalize_filter_names<T>(
 
 impl RelationshipInput {
     fn into_request(self) -> Result<RelationshipOptions, String> {
+        let mut request = DefinitionInput {
+            root: self.root,
+            symbol: self.symbol,
+            globs: self.globs,
+        }
+        .into_request(self.limit)?;
+        request.kinds = Some(vec![zg_engine::api::relationships::GraphEdgeKind::Calls]);
+        Ok(request)
+    }
+}
+
+impl DefinitionInput {
+    fn into_request(self, limit: Option<usize>) -> Result<RelationshipOptions, String> {
         let root = absolute_root(&self.root)?;
         let request = RelationshipOptions {
             root: Some(root),
             symbol: self.symbol,
-            kinds: Some(vec![zg_engine::api::relationships::GraphEdgeKind::Calls]),
             globs: self
                 .globs
                 .map(normalize_globs)
                 .transpose()?
                 .unwrap_or_default(),
-            limit: self.limit,
+            limit,
             ..RelationshipOptions::default()
         };
         request
@@ -1910,7 +2009,7 @@ impl RgInput {
         let root = absolute_root(&self.root)?;
         validate_text("command", &self.command, 1, MAX_QUERY_CHARS)?;
         let (args, limit) = parse_rg_command(&self.command)?;
-        let mut parsed = parse_rg_args(&args, true).map_err(|error| error.to_string())?;
+        let mut parsed = parse_mcp_rg_args(&args).map_err(|error| error.to_string())?;
         let request = &mut parsed.request;
         if request.follow {
             return Err(
@@ -3199,7 +3298,7 @@ mod tests {
             let arguments = match tool.name.as_ref() {
                 "zvec_grep_search" => serde_json::json!({"root": test_root(), "query": "needle"}),
                 "zvec_grep_rg" => serde_json::json!({"root": test_root(), "command": "rg needle"}),
-                "zvec_grep_callers" | "zvec_grep_callees" => {
+                "zvec_grep_callers" | "zvec_grep_callees" | "zvec_grep_find_definition" => {
                     serde_json::json!({"root": test_root(), "symbol": "run"})
                 }
                 "zvec_grep_server_status" => serde_json::json!({}),
@@ -3397,7 +3496,7 @@ mod tests {
     }
 
     #[test]
-    fn full_server_exposes_all_eight_tools() {
+    fn full_server_exposes_all_tools() {
         let server =
             ZvecGrepMcpServer::full_direct(Arc::new(ZvecGrep::new()), Arc::new(FixedStatus));
         let names = server
@@ -4266,6 +4365,9 @@ mod tests {
             "rg --files --ignore-file ../secret".to_owned(),
             format!("rg --files '{}'", outside.display()),
             "rg --files --json".to_owned(),
+            "rg --files -l needle".to_owned(),
+            "rg --files-with-matches".to_owned(),
+            "rg -l -f ../outside-patterns".to_owned(),
             "rg --files=true".to_owned(),
             "rg --null needle".to_owned(),
             "rg --files | head -0".to_owned(),

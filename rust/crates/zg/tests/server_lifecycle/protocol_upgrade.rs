@@ -305,7 +305,12 @@ fn stdio_bootstrap_replaces_a_legacy_daemon_before_mcp_connects() -> Result<(), 
     names.sort_unstable();
     assert_eq!(
         names,
-        ["zvec_grep_callees", "zvec_grep_callers", "zvec_grep_search"]
+        [
+            "zvec_grep_callees",
+            "zvec_grep_callers",
+            "zvec_grep_find_definition",
+            "zvec_grep_search"
+        ]
     );
     let current = instance_record(home.path())?;
     assert_eq!(current["daemonProtocolVersion"], 3);

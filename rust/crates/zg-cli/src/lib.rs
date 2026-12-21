@@ -78,13 +78,14 @@ pub use install::{
     write_integration_upgrade_summary,
 };
 pub use managed_rg::{
-    ManagedRgArgumentError, ParsedRgArgs, files_options, parse_managed_rg_args, parse_rg_args,
+    ManagedRgArgumentError, ParsedRgArgs, files_options, parse_managed_rg_args, parse_mcp_rg_args,
+    parse_rg_args,
 };
 pub use path_lookup::{write_path_lookup_result, write_path_lookup_with_terminals};
 pub use render::{
     HelpTopicError, help_text, print_help, write_context_result, write_context_status,
-    write_context_status_with_options, write_context_with_options, write_file_paths,
-    write_index_incompatible_error, write_relationships, write_warning,
+    write_context_status_with_options, write_context_with_options, write_definitions,
+    write_file_paths, write_index_incompatible_error, write_relationships, write_warning,
 };
 
 #[derive(Debug, Parser)]
@@ -104,6 +105,8 @@ pub struct Cli {
 pub enum CommandLine {
     /// Search indexed context or run managed ripgrep.
     Query(QueryArgs),
+    /// Look up indexed definitions without reading call relationships.
+    FindDefinition(RelationshipArgs),
     /// Show persisted incoming call sites for a symbol.
     Callers(RelationshipArgs),
     /// Show persisted outgoing call sites for a symbol.
@@ -842,6 +845,12 @@ pub enum CliPlan {
         request: Box<FilesOptions>,
         null: bool,
     },
+    FindDefinition {
+        color: ColorMode,
+        mode: ClientMode,
+        home: Option<PathBuf>,
+        request: RelationshipOptions,
+    },
     Relationships {
         direction: Direction,
         color: ColorMode,
@@ -983,7 +992,11 @@ impl Cli {
             Some(CommandLine::Index(args)) => (args.debug, args.color),
             Some(CommandLine::Status(args)) => (args.debug, args.color),
             Some(CommandLine::Auth(args)) => (false, args.color),
-            Some(CommandLine::Callers(args) | CommandLine::Callees(args)) => (false, args.color),
+            Some(
+                CommandLine::Callers(args)
+                | CommandLine::Callees(args)
+                | CommandLine::FindDefinition(args),
+            ) => (false, args.color),
             _ => (false, None),
         };
         OutputOptions {
@@ -1051,7 +1064,11 @@ impl Cli {
                 args.literal_value_count = literal_value_count;
             }
             (
-                Some(CommandLine::Callers(args) | CommandLine::Callees(args)),
+                Some(
+                    CommandLine::Callers(args)
+                    | CommandLine::Callees(args)
+                    | CommandLine::FindDefinition(args),
+                ),
                 Some((_, submatches)),
             ) => {
                 args.glob_rules = ordered_glob_rules(submatches);
@@ -1091,6 +1108,27 @@ impl Cli {
             return Ok(CliPlan::Help(None));
         };
         match command {
+            CommandLine::FindDefinition(args) => {
+                if args.limit.is_some() {
+                    return Err(zg_engine::EngineError::invalid_argument(
+                        "--limit only applies to call sites",
+                    )
+                    .into());
+                }
+                let request = RelationshipOptions {
+                    root: Some(resolve_from(&current_dir, args.root.as_deref())),
+                    symbol: args.symbol,
+                    globs: args.glob_rules,
+                    ..RelationshipOptions::default()
+                };
+                request.validate()?;
+                Ok(CliPlan::FindDefinition {
+                    color: args.color.unwrap_or_default(),
+                    mode: args.mode,
+                    home: args.home,
+                    request,
+                })
+            }
             CommandLine::Callers(args) => relationship_plan(args, &current_dir, Direction::In),
             CommandLine::Callees(args) => relationship_plan(args, &current_dir, Direction::Out),
             CommandLine::Query(args) => query_plan(args, current_dir),
@@ -1134,6 +1172,7 @@ impl Cli {
 fn action_for_flag(value: &OsStr) -> Option<&'static str> {
     match value.to_str()? {
         "--index" => Some("index"),
+        "--find-definition" => Some("find-definition"),
         "--callers" => Some("callers"),
         "--callees" => Some("callees"),
         "--status" => Some("status"),

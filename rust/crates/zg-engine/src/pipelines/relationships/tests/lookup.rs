@@ -1,5 +1,32 @@
 use super::*;
 
+#[tokio::test]
+async fn find_definition_returns_only_exact_locations() {
+    let fixture = Fixture::new();
+    for name in ["red.run", "red::run"] {
+        let matches = fixture
+            .engine
+            .find_definition(fixture.options(name))
+            .await
+            .expect("qualified lookup");
+        assert_eq!(matches.len(), 1);
+        assert_eq!(matches[0].symbol.name, "red::run");
+        assert_eq!(matches[0].symbol.start_line, 2);
+        assert!(
+            serde_json::to_value(&matches[0])
+                .expect("match")
+                .get("edges")
+                .is_none()
+        );
+    }
+    let missing = fixture
+        .engine
+        .find_definition(fixture.options("green::run"))
+        .await
+        .expect("miss");
+    assert!(missing.is_empty());
+}
+
 #[test]
 fn invalid_queries_fail_validation() {
     for (symbol, limit) in [

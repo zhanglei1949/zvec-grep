@@ -93,6 +93,16 @@ pub struct SymbolDefinition {
     pub end_line: usize,
 }
 
+/// One exact indexed definition or, when no body is indexed, a declaration.
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DefinitionMatch {
+    #[serde(flatten)]
+    pub symbol: SymbolDefinition,
+    pub declaration: bool,
+    pub signature: Option<String>,
+}
+
 /// One resolved edge. `symbol` describes the opposite endpoint when available.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]

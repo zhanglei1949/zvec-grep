@@ -9,7 +9,7 @@ use crate::{
         context::{ContextOptions, ContextResult},
         index::{IndexOptions, IndexResult},
         info::{DropResult, InfoOptions, InfoResult},
-        relationships::{Direction, RelationshipOptions, RelationshipResult},
+        relationships::{DefinitionMatch, Direction, RelationshipOptions, RelationshipResult},
     },
     models::ModelRuntimeManager,
     pipelines::{
@@ -88,6 +88,19 @@ impl EngineService {
             )
             .await
         }
+    }
+
+    pub(crate) async fn find_definition(
+        &self,
+        options: RelationshipOptions,
+    ) -> Result<Vec<DefinitionMatch>, EngineError> {
+        self.ensure_open()?;
+        relationships::service::find_definition(
+            &self.indexing,
+            &options,
+            self.read_session_cache().as_ref(),
+        )
+        .await
     }
 
     pub(crate) async fn relationships(

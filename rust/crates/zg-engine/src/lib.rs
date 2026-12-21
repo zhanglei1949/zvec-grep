@@ -25,7 +25,9 @@ use api::{
     index::{IndexOptions, IndexResult},
     info::{DropResult, InfoOptions, InfoResult},
     paths::{PathLookupResult, PathsOptions, PathsResult},
-    relationships::{Direction, GraphEdgeKind, RelationshipOptions, RelationshipResult},
+    relationships::{
+        DefinitionMatch, Direction, GraphEdgeKind, RelationshipOptions, RelationshipResult,
+    },
 };
 
 pub use error::{EngineError, EngineResult, ErrorReport, ErrorSite};
@@ -118,6 +120,17 @@ impl ZvecGrep {
     ) -> EngineResult<api::index::embedding::EmbeddingSelection> {
         self.service
             .resolve_index_embedding(options)
+            .await
+            .map_err(|error| error.report_here())
+    }
+
+    /// Return exact indexed symbol locations and signatures without reading the graph.
+    pub async fn find_definition(
+        &self,
+        options: RelationshipOptions,
+    ) -> EngineResult<Vec<DefinitionMatch>> {
+        self.service
+            .find_definition(options)
             .await
             .map_err(|error| error.report_here())
     }

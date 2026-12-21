@@ -4,7 +4,7 @@ use std::path::Path;
 
 use crate::{
     EngineError, EngineResult,
-    api::relationships::{Direction, RelationshipOptions, RelationshipResult},
+    api::relationships::{DefinitionMatch, Direction, RelationshipOptions, RelationshipResult},
     domain::IndexDescriptor,
     pipelines::{
         indexing::service::WorkspaceIndexService,
@@ -18,7 +18,7 @@ use crate::{
     workspace::{find_nearest_workspace, lock::LockWait, manifest::read_workspace_manifest},
 };
 
-use super::pipeline::{normalize, query_symbols};
+use super::pipeline;
 
 pub(crate) async fn query(
     indexing: &WorkspaceIndexService,
@@ -26,7 +26,39 @@ pub(crate) async fn query(
     read_sessions: Option<&ReadSessionCache>,
     direction: Direction,
 ) -> EngineResult<RelationshipResult> {
-    let (name, scope) = normalize(options)?;
+    read_index(
+        indexing,
+        options,
+        read_sessions,
+        true,
+        move |storage, request| pipeline::query_symbols(storage, request, direction),
+    )
+    .await
+}
+
+pub(crate) async fn find_definition(
+    indexing: &WorkspaceIndexService,
+    options: &RelationshipOptions,
+    read_sessions: Option<&ReadSessionCache>,
+) -> EngineResult<Vec<DefinitionMatch>> {
+    read_index(
+        indexing,
+        options,
+        read_sessions,
+        false,
+        pipeline::definitions,
+    )
+    .await
+}
+
+async fn read_index<T: Send + 'static>(
+    indexing: &WorkspaceIndexService,
+    options: &RelationshipOptions,
+    read_sessions: Option<&ReadSessionCache>,
+    require_graph: bool,
+    query: impl Fn(&IndexStore, &RelationshipOptions) -> EngineResult<T> + Send + 'static,
+) -> EngineResult<T> {
+    options.validate()?;
     let wait = LockWait::new(options.signal.as_ref(), options.lock_timeout_ms)?;
     wait.check_cancelled()?;
     let requested = resolve_directory(options.root.as_deref())?;
@@ -37,10 +69,11 @@ pub(crate) async fn query(
     }
     // Reject disabled workspaces before waiting for a reader or borrowing a writer.
     // Storage still uses the current configuration after admission, since a rebuild may intervene.
-    if !workspace
-        .index()
-        .descriptor()
-        .is_some_and(IndexDescriptor::graph)
+    if require_graph
+        && !workspace
+            .index()
+            .descriptor()
+            .is_some_and(IndexDescriptor::graph)
     {
         return Err(workspace_error(
             EngineError::unsupported("graph support is disabled")
@@ -63,8 +96,7 @@ pub(crate) async fn query(
     // caller must not release them while native reads are still running.
     let result = tokio::task::spawn_blocking(move || {
         let run = |storage: &IndexStore| {
-            query_symbols(storage, &name, scope.as_deref(), &request, direction)
-                .map_err(|error| workspace_error(error, &source_root))
+            query(storage, &request).map_err(|error| workspace_error(error, &source_root))
         };
         let _lock = match source {
             ReadSource::Writer { lease, .. } => return run(&lease.session.storage),
