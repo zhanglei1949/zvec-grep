@@ -31,7 +31,7 @@ pub use controller::{
     DaemonStatus, ExternalDaemon, InstallationDaemon, server_status, start_server,
     stop_server_with_token,
 };
-pub use stdio::run_stdio_bridge;
+pub use stdio::{run_stdio_bridge, run_stdio_direct};
 use thiserror::Error;
 use zg_engine::ErrorReport;
 use zg_engine::ZvecGrep;

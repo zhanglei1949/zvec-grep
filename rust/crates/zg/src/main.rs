@@ -235,9 +235,12 @@ fn execute_plan_with_runtime(
     } else {
         Builder::new_multi_thread().enable_all().build()?
     };
-    let stdio_bridge = matches!(&plan, CliPlan::Server(ServerPlan::Stdio(_)));
+    let uses_stdio = matches!(
+        &plan,
+        CliPlan::Server(ServerPlan::Stdio(_) | ServerPlan::StdioDirect)
+    );
     let result = runtime.block_on(Box::pin(execute_plan(plan)));
-    if stdio_bridge {
+    if uses_stdio {
         // Tokio's blocking stdin read cannot be cancelled. Once the relay ends,
         // exit without waiting for a client that is itself waiting for our EOF.
         runtime.shutdown_background();
@@ -279,7 +282,7 @@ fn may_initialize_metal(plan: &CliPlan) -> bool {
             mode, operation, ..
         } => *mode != ClientMode::Server && matches!(operation, IndexOperation::Build(_)),
         // A launcher or stdio bridge starts a separate server-run process.
-        CliPlan::Server(ServerPlan::Run(_)) => true,
+        CliPlan::Server(ServerPlan::Run(_) | ServerPlan::StdioDirect) => true,
         CliPlan::Server(
             ServerPlan::Stdio(_) | ServerPlan::On(_) | ServerPlan::Off(_) | ServerPlan::Status(_),
         )
@@ -1476,6 +1479,7 @@ fn protocol_mismatch(expected: &str) -> Box<dyn Error> {
 
 async fn execute_server_plan(plan: ServerPlan) -> Result<(), Box<dyn Error>> {
     match plan {
+        ServerPlan::StdioDirect => zg_daemon::run_stdio_direct().await?,
         ServerPlan::Stdio(args) => {
             let config = server_config(args)?;
             let executable = std::env::current_exe()?;

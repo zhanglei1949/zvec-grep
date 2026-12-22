@@ -809,6 +809,8 @@ pub enum ServerAction {
     Status(ServerStatusArgs),
     #[command(hide = true)]
     Run(ServerStartArgs),
+    #[command(hide = true)]
+    StdioDirect,
 }
 
 #[derive(Clone, Debug, Args)]
@@ -919,6 +921,7 @@ pub enum IndexOperation {
 #[derive(Debug)]
 pub enum ServerPlan {
     Stdio(ServerStartArgs),
+    StdioDirect,
     On(ServerStartArgs),
     Off(ServerStopArgs),
     Status(ServerStatusArgs),
@@ -1926,6 +1929,7 @@ fn server_plan(args: ServerArgs) -> Result<ServerPlan, CliError> {
     let action = args.action.ok_or(CliError::MissingServerAction)?;
     let run = matches!(action, ServerAction::Run(_));
     match action {
+        ServerAction::StdioDirect => Ok(ServerPlan::StdioDirect),
         ServerAction::On(mut child) | ServerAction::Run(mut child) => {
             child.home = child.home.or(args.home);
             child.token_file = child.token_file.or(args.token_file);

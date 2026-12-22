@@ -1,8 +1,8 @@
-use std::{collections::VecDeque, path::Path, time::Duration};
+use std::{collections::VecDeque, path::Path, sync::Arc, time::Duration};
 
 use futures::{FutureExt, future::BoxFuture};
 use rmcp::{
-    RoleClient, RoleServer,
+    RoleClient, RoleServer, ServiceExt,
     transport::{
         Transport,
         async_rw::AsyncRwTransport,
@@ -12,6 +12,8 @@ use rmcp::{
     },
 };
 use tracing::warn;
+use zg_engine::ZvecGrep;
+use zg_transport_mcp::ZvecGrepMcpServer;
 
 use crate::{
     DaemonError, DaemonStatus, ServerConfig, http_client::LoopbackHttpClient, server_status,
@@ -19,6 +21,27 @@ use crate::{
 };
 
 const DAEMON_MONITOR_INTERVAL: Duration = Duration::from_secs(2);
+
+/// Serves the agent toolset on the owning process's pipes.
+///
+/// # Errors
+/// Returns MCP initialization or service task failures.
+pub async fn run_stdio_direct() -> Result<(), DaemonError> {
+    let engine = Arc::new(ZvecGrep::new());
+    let server = ZvecGrepMcpServer::agent_direct(Arc::clone(&engine));
+    let result = match server.serve(rmcp::transport::stdio()).await {
+        Ok(service) => service
+            .waiting()
+            .await
+            .map(|_| ())
+            .map_err(|error| DaemonError::McpBridge(format!("direct stdio MCP task: {error}"))),
+        Err(error) => Err(DaemonError::McpBridge(format!(
+            "initialize direct stdio MCP: {error}"
+        ))),
+    };
+    engine.close();
+    result
+}
 
 /// Starts or reuses the resident daemon, then transparently relays MCP between
 /// stdin/stdout and the daemon's Streamable HTTP endpoint.
