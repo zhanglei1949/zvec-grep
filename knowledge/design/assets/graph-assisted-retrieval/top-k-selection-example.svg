@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975.592 189.6" width="975.592" height="189.6" style="--bg:#ffffff;--fg:#1f2328;--line:#d1d9e0;--accent:#0969da;--muted:#59636e;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=PingFang%20SC:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'PingFang SC', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-2342647A" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#42647A" stroke="#42647A" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start-2342647A" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="#42647A" stroke="#42647A" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-23793CAE" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#793CAE" stroke="#793CAE" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start-23793CAE" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="#793CAE" stroke="#793CAE" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="base" data-to="dedup" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="240.049,56.35 270.049,56.35" fill="none" stroke="#42647A" stroke-width="1.8" marker-end="url(#arrowhead-2342647A)" />
+<polyline class="edge" data-from="dedup" data-to="complement" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="484.652,68.13333333333333 502.652,68.13333333333333 502.652,97.56666666666666 514.652,97.56666666666666" fill="none" stroke="#42647A" stroke-width="1.8" marker-end="url(#arrowhead-2342647A)" />
+<polyline class="edge" data-from="complement" data-to="result" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="719.622,109.35 749.622,109.35" fill="none" stroke="#42647A" stroke-width="1.8" marker-end="url(#arrowhead-2342647A)" />
+<polyline class="edge" data-from="source" data-to="dedup" data-style="dotted" data-arrow-start="false" data-arrow-end="true" points="246.049,141.6 258.049,141.6 258.049,68.13333333333333 270.049,68.13333333333333" fill="none" stroke="#793CAE" stroke-width="1.8" stroke-dasharray="4 4" marker-end="url(#arrowhead-23793CAE)" />
+<polyline class="edge" data-from="source" data-to="complement" data-style="dotted" data-arrow-start="false" data-arrow-end="true" points="246.049,141.6 258.049,141.6 258.049,109.35 514.652,109.35" fill="none" stroke="#793CAE" stroke-width="1.8" stroke-dasharray="4 4" marker-end="url(#arrowhead-23793CAE)" />
+<g class="node" data-id="base" data-label="初版 Top-K
+第 2 条包含 Parser 类
+第 9 条重复返回 Parser.read" data-shape="rectangle">
+  <rect x="21" y="21" width="219.049" height="70.7" rx="0" ry="0" fill="#EDF4FF" stroke="#8EA9CE" stroke-width="0.75" />
+  <text x="130.5245" y="56.35" text-anchor="middle" font-size="13" font-weight="500" fill="#163951"><tspan x="130.5245" dy="-12.350000000000001">初版 Top-K</tspan><tspan x="130.5245" dy="16.900000000000002">第 2 条包含 Parser 类</tspan><tspan x="130.5245" dy="16.900000000000002">第 9 条重复返回 Parser.read</tspan></text>
+</g>
+<g class="node" data-id="dedup" data-label="包含去重与补位
+第 9 条换成 Decoder.decode
+多看到解码实现" data-shape="rectangle">
+  <rect x="270.049" y="32.78333333333333" width="214.60299999999998" height="70.7" rx="0" ry="0" fill="#FFF4DF" stroke="#BD9650" stroke-width="0.75" />
+  <text x="377.35049999999995" y="68.13333333333333" text-anchor="middle" font-size="13" font-weight="500" fill="#563D1C"><tspan x="377.35049999999995" dy="-12.350000000000001">包含去重与补位</tspan><tspan x="377.35049999999995" dy="16.900000000000002">第 9 条换成 Decoder.decode</tspan><tspan x="377.35049999999995" dy="16.900000000000002">多看到解码实现</tspan></text>
+</g>
+<g class="node" data-id="complement" data-label="互补证据换位
+再换一条可让位的结果
+补上此前缺失的配置校验" data-shape="rectangle">
+  <rect x="514.652" y="74" width="204.96999999999997" height="70.7" rx="0" ry="0" fill="#FFF4DF" stroke="#BD9650" stroke-width="0.75" />
+  <text x="617.1370000000001" y="109.35" text-anchor="middle" font-size="13" font-weight="500" fill="#563D1C"><tspan x="617.1370000000001" dy="-12.350000000000001">互补证据换位</tspan><tspan x="617.1370000000001" dy="16.900000000000002">再换一条可让位的结果</tspan><tspan x="617.1370000000001" dy="16.900000000000002">补上此前缺失的配置校验</tspan></text>
+</g>
+<g class="node" data-id="result" data-label="调整后的 Top-K
+本例保留原有查询词覆盖
+总渲染字节不增加" data-shape="rectangle">
+  <rect x="749.622" y="74" width="204.96999999999997" height="70.7" rx="0" ry="0" fill="#E8F5EE" stroke="#76A88C" stroke-width="0.75" />
+  <text x="852.107" y="109.35" text-anchor="middle" font-size="13" font-weight="500" fill="#174734"><tspan x="852.107" dy="-12.350000000000001">调整后的 Top-K</tspan><tspan x="852.107" dy="16.900000000000002">本例保留原有查询词覆盖</tspan><tspan x="852.107" dy="16.900000000000002">总渲染字节不增加</tspan></text>
+</g>
+<g class="node" data-id="source" data-label="普通静态前 20
+两步共用的候选来源" data-shape="rectangle">
+  <rect x="70.71900000000002" y="114.69999999999999" width="175.32999999999998" height="53.800000000000004" rx="0" ry="0" fill="#EDF4FF" stroke="#8EA9CE" stroke-width="0.75" />
+  <text x="158.38400000000001" y="141.6" text-anchor="middle" font-size="13" font-weight="500" fill="#163951"><tspan x="158.38400000000001" dy="-3.9000000000000012">普通静态前 20</tspan><tspan x="158.38400000000001" dy="16.900000000000002">两步共用的候选来源</tspan></text>
+</g>
+</svg>

@@ -1,0 +1,77 @@
+{
+  "executed_at": "2026-10-21T13:35:55.829067+00:00",
+  "root": "/path/to/local-user/code/github/zvec-grep/knowledge",
+  "checks": [
+    {
+      "name": "unit-integration",
+      "exit_code": 0,
+      "duration_seconds": 39.893,
+      "log": ".artifacts/migration/unit-integration.log"
+    },
+    {
+      "name": "phase2-example",
+      "exit_code": 0,
+      "duration_seconds": 0.399,
+      "log": ".artifacts/migration/phase2-example.log"
+    },
+    {
+      "name": "phase3-example",
+      "exit_code": 0,
+      "duration_seconds": 1.318,
+      "log": ".artifacts/migration/phase3-example.log"
+    },
+    {
+      "name": "phase3-gate",
+      "exit_code": 0,
+      "duration_seconds": 0.992,
+      "log": ".artifacts/migration/phase3-gate.log"
+    },
+    {
+      "name": "sdk-crash",
+      "exit_code": 0,
+      "duration_seconds": 6.478,
+      "log": ".artifacts/migration/sdk-crash.log"
+    },
+    {
+      "name": "ruff-check",
+      "exit_code": 0,
+      "duration_seconds": 0.558,
+      "log": ".artifacts/migration/ruff-check.log"
+    },
+    {
+      "name": "ruff-format",
+      "exit_code": 0,
+      "duration_seconds": 0.13,
+      "log": ".artifacts/migration/ruff-format.log"
+    },
+    {
+      "name": "pip-check",
+      "exit_code": 0,
+      "duration_seconds": 0.231,
+      "log": ".artifacts/migration/pip-check.log"
+    },
+    {
+      "name": "git-diff-check",
+      "exit_code": 0,
+      "duration_seconds": 0.072,
+      "log": ".artifacts/migration/git-diff-check.log"
+    },
+    {
+      "name": "git-cached-check",
+      "exit_code": 0,
+      "duration_seconds": 0.041,
+      "log": ".artifacts/migration/git-cached-check.log"
+    },
+    {
+      "name": "eslint-config-syntax",
+      "exit_code": 0,
+      "duration_seconds": 0.454,
+      "log": ".artifacts/migration/eslint-config-syntax.log"
+    }
+  ],
+  "all_passed": true,
+  "native_rebuilt": false,
+  "native_cpp_suites_rerun": false,
+  "typescript_rust_runtime_modified": false,
+  "npm_checks_available": false
+}

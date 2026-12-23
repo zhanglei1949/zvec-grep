@@ -1,0 +1,9 @@
+{
+  "tests_run": 138,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "skipped_tests": [],
+  "sdk": "/path/to/local-user/code/github/zvec-grep/knowledge/zknowledge/__init__.py",
+  "python": "/path/to/local-user/code/github/zvec-grep/knowledge/.venv/bin/python"
+}

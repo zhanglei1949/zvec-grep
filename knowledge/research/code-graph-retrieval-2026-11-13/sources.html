@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>代码图谱检索源码索引</title><style>
+:root { color-scheme: light; --ink: #172b42; --muted: #53647a; --line: #dbe3ed; --accent: #155e9b; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #f6f8fb; color: var(--ink); font: 16px/1.85 -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.layout { max-width: 1510px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 36px; padding: 36px; }
+nav { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow-y: auto; font-size: 14px; line-height: 1.65; padding: 18px 0; }
+nav strong { display: block; font-size: 16px; margin-bottom: 14px; }
+nav a { display: block; padding: 6px 0; text-decoration: none; color: var(--muted); }
+nav a:hover { color: var(--accent); }
+.switch { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
+main { min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 36px 42px; }
+h1 { margin: 0 0 22px; font-size: 31px; line-height: 1.4; letter-spacing: .01em; }
+h2 { font-size: 23px; margin: 48px 0 18px; padding-top: 14px; border-top: 2px solid #e6edf5; scroll-margin-top: 22px; }
+h3 { font-size: 18px; margin: 30px 0 10px; scroll-margin-top: 22px; }
+p { margin: 14px 0; }
+table { border-collapse: collapse; width: 100%; margin: 20px 0 26px; font-size: 14px; line-height: 1.65; }
+th, td { padding: 11px 12px; border: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+th { text-align: left; background: #edf4fa; font-weight: 600; }
+tr:nth-child(even) td { background: #fafcff; }
+img { display: block; width: 100%; height: auto; margin: 24px 0 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+code { font: .9em/1.6 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; background: #edf2f7; padding: 2px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { padding: 18px 22px; overflow-x: auto; background: #f0f5fa; border: 1px solid var(--line); border-radius: 8px; line-height: 1.6; }
+pre code { padding: 0; background: transparent; white-space: pre; }
+li { margin: 6px 0; }
+.foot { margin: 42px 0 0; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+@media (max-width: 1050px) { .layout { grid-template-columns: 1fr; padding: 20px; gap: 16px; } nav { position: static; max-height: none; display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0; } nav strong { width: 100%; margin: 0; } .switch { border: 0; margin: 0; padding: 0; display: flex; gap: 14px; } main { padding: 26px; } }
+@media (max-width: 600px) { body { font-size: 15px; } .layout { padding: 12px; } main { padding: 20px 16px; } h1 { font-size: 25px; } table { font-size: 12px; } th, td { padding: 7px; } }
+@media print { .layout { display: block; padding: 0; } nav { display: none; } main { border: 0; padding: 0; } h2 { break-after: avoid; } img, table { break-inside: avoid; } }
+</style></head>
+<body><div class="layout"><nav aria-label="文档目录"><strong>代码图谱检索调研</strong><a href="#版本">版本</a><a href="#codegraph">CodeGraph</a><a href="#graphify">graphify</a><a href="#gitnexus">GitNexus</a><a href="#codebase-memory-mcp">codebase-memory-mcp</a><a href="#locagent">LocAgent</a><a href="#zg">zg</a><div class="switch"><a href="index.html">调研正文</a><a href="sources.html">源码索引</a><a href="SOURCES.md">Markdown 原文</a></div></nav><main><h1 id="代码图谱检索源码索引">代码图谱检索源码索引</h1>
+<p>定位基于下列固定快照。行号是该快照的行号，GitHub 链接固定到提交；本地路径不承担版本固定。行范围为闭区间。</p>
+<h2 id="版本">版本</h2>
+<table>
+<thead>
+<tr>
+<th>系统</th>
+<th>固定提交</th>
+<th>本地源码位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CodeGraph</td>
+<td><code>f72c9d2efb14454ff4f9fd7b8460abd82f19a287</code></td>
+<td><code>/path/to/local-user/code/alibaba/dev/codegraph</code></td>
+</tr>
+<tr>
+<td>graphify</td>
+<td><code>33362d969292b57eda82f3fbd9eb5f3f5bc9bbc2</code></td>
+<td><code>/path/to/local-user/code/alibaba/dev/graphify</code></td>
+</tr>
+<tr>
+<td>GitNexus</td>
+<td><code>d9d5775cdd2ad1633035f74f7fdf9b0d553bbb2f</code></td>
+<td>指定版本的临时稀疏 checkout；后续使用固定链接</td>
+</tr>
+<tr>
+<td>codebase-memory-mcp</td>
+<td><code>ff812bfdf07b24b94a6210ed7d6bc27d6c5b8ebd</code></td>
+<td>指定版本的临时稀疏 checkout；后续使用固定链接</td>
+</tr>
+<tr>
+<td>LocAgent</td>
+<td><code>4935b557326c154bad8e8dcf3747cc8d32d1f387</code></td>
+<td>指定版本的临时稀疏 checkout；后续使用固定链接</td>
+</tr>
+<tr>
+<td>zg 当前 main</td>
+<td><code>08120405e7c324eb0ae54dc95fa0c2fa0bd49954</code></td>
+<td><code>/path/to/local-user/code/github/zvec-grep</code></td>
+</tr>
+<tr>
+<td>zg 先前图功能分支</td>
+<td><code>3f01d0b1350ada0354ab285bf2403a500727a333</code></td>
+<td>Git 历史对象；不对应当前工作树</td>
+</tr>
+</tbody>
+</table>
+<p>CodeGraph 和 graphify 的未跟踪 <code>.zvec-grep/</code> 缓存不参与源码证据。zg 工作树原有未跟踪的 knowledge 构建记录与 rust/thirdparty 内容不参与上述版本的实现判断。</p>
+<h2 id="codegraph">CodeGraph</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>文件与行号</th>
+<th>符号与支持的结论</th>
+<th>固定源码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CG1</td>
+<td><code>src/context/index.ts:65–181</code>；<code>src/search/query-utils.ts:230–307</code></td>
+<td><code>extractSymbolsFromQuery</code>、<code>extractSearchTerms</code>，符号提取、复合名拆词与词干</td>
+<td><a href="https://github.com/colbymchenry/codegraph/blob/f72c9d2efb14454ff4f9fd7b8460abd82f19a287/src/context/index.ts#L65-L181">符号提取</a> · <a href="https://github.com/colbymchenry/codegraph/blob/f72c9d2efb14454ff4f9fd7b8460abd82f19a287/src/search/query-utils.ts#L230-L307">查询分词</a></td>
+</tr>
+<tr>
+<td>CG2</td>
+<td><code>src/db/queries.ts:1875–1940,2238–2326</code></td>
+<td><code>searchNodes</code>、<code>searchNodesFTS</code>，FTS、LIKE、模糊回退与字段权重</td>
+<td><a href="https://github.com/colbymchenry/codegraph/blob/f72c9d2efb14454ff4f9fd7b8460abd82f19a287/src/db/queries.ts#L1875-L1940">搜索渠道</a> · <a href="https://github.com/colbymchenry/codegraph/blob/f72c9d2efb14454ff4f9fd7b8460abd82f19a287/src/db/queries.ts#L2238-L2326">FTS</a></td>
+</tr>
+<tr>
+<td>CG3</td>
+<td><code>src/index.ts:3242–3263</code>；<code>src/context/index.ts:498–565,1080–1305</code></td>
+<td>名称分词词表补充、种子合并与双向 BFS；按入口与文件控制候选</td>
+<td><a href="https://github.com/colbymchenry/codegraph/blob/f72c9d2efb14454ff4f9fd7b8460abd82f19a287/src/index.ts#L3242-L3263">词表种子</a> · <a href="https://github.com/colbymchenry/codegraph/blob/f72c9d2efb14454ff4f9fd7b8460abd82f19a287/src/context/index.ts#L1215-L1305">图扩展</a></td>
+</tr>
+<tr>
+<td>CG4</td>
+<td><code>src/mcp/tools.ts:4343–4397,4552–4557</code></td>
+<td><code>computeGraphRelevance</code>，边集合、无向邻接、α=0.25、25 轮；explore 的参数</td>
+<td><a href="https://github.com/colbymchenry/codegraph/blob/f72c9d2efb14454ff4f9fd7b8460abd82f19a287/src/mcp/tools.ts#L4343-L4397">RWR</a> · <a href="https://github.com/colbymchenry/codegraph/blob/f72c9d2efb14454ff4f9fd7b8460abd82f19a287/src/mcp/tools.ts#L4552-L4557">入口参数</a></td>
+</tr>
+<tr>
+<td>CG5</td>
+<td><code>src/mcp/tools.ts:5200–5425</code></td>
+<td>节点质量汇总到文件、命名对象保护、相关性过滤与文件排序</td>
+<td><a href="https://github.com/colbymchenry/codegraph/blob/f72c9d2efb14454ff4f9fd7b8460abd82f19a287/src/mcp/tools.ts#L5200-L5425">文件排名</a></td>
+</tr>
+<tr>
+<td>CG6</td>
+<td><code>src/mcp/tools.ts:3705–3760</code>；<code>src/graph/named-symbol-flow.ts:121–168</code></td>
+<td>命名符号路径和调用点；普通 explore 路径最多一个连续未命名桥接节点</td>
+<td><a href="https://github.com/colbymchenry/codegraph/blob/f72c9d2efb14454ff4f9fd7b8460abd82f19a287/src/mcp/tools.ts#L3705-L3760">路径渲染</a> · <a href="https://github.com/colbymchenry/codegraph/blob/f72c9d2efb14454ff4f9fd7b8460abd82f19a287/src/graph/named-symbol-flow.ts#L121-L168">路径约束</a></td>
+</tr>
+<tr>
+<td>CG7</td>
+<td><code>src/mcp/tools.ts:5508–5585,6806–6845</code></td>
+<td><code>bodyFocusLines</code> 与源码区间，围绕锚点和调用行组织内容</td>
+<td><a href="https://github.com/colbymchenry/codegraph/blob/f72c9d2efb14454ff4f9fd7b8460abd82f19a287/src/mcp/tools.ts#L5508-L5585">关注行</a> · <a href="https://github.com/colbymchenry/codegraph/blob/f72c9d2efb14454ff4f9fd7b8460abd82f19a287/src/mcp/tools.ts#L6806-L6845">代码区间</a></td>
+</tr>
+</tbody>
+</table>
+<p>本地入口：<a href="file:///path/to/local-user/code/alibaba/dev/codegraph/src/context/index.ts#L498">ContextBuilder</a>、<a href="file:///path/to/local-user/code/alibaba/dev/codegraph/src/mcp/tools.ts#L4409">explore</a>、<a href="file:///path/to/local-user/code/alibaba/dev/codegraph/src/mcp/tools.ts#L4343">RWR</a>。</p>
+<h2 id="graphify">graphify</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>文件与行号</th>
+<th>符号与支持的结论</th>
+<th>固定源码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GF1</td>
+<td><code>graphify/skills/codex/references/query.md:23–80</code></td>
+<td>技能要求从实际词表选择最多 12 个 token；CLI 缺少同义和跨语言语义转换</td>
+<td><a href="https://github.com/Graphify-Labs/graphify/blob/33362d969292b57eda82f3fbd9eb5f3f5bc9bbc2/graphify/skills/codex/references/query.md#L23-L80">Agent 查询改写</a></td>
+</tr>
+<tr>
+<td>GF2</td>
+<td><code>graphify/serve.py:272–323,472–639</code></td>
+<td><code>_query_terms</code>、<code>_compute_idf</code>、<code>_score_query</code>，词法层级与覆盖率</td>
+<td><a href="https://github.com/Graphify-Labs/graphify/blob/33362d969292b57eda82f3fbd9eb5f3f5bc9bbc2/graphify/serve.py#L272-L323">查询词与 IDF</a> · <a href="https://github.com/Graphify-Labs/graphify/blob/33362d969292b57eda82f3fbd9eb5f3f5bc9bbc2/graphify/serve.py#L472-L639">评分</a></td>
+</tr>
+<tr>
+<td>GF3</td>
+<td><code>graphify/serve.py:666–755</code></td>
+<td><code>_pick_seeds</code>，得分窗口和逐词代表种子</td>
+<td><a href="https://github.com/Graphify-Labs/graphify/blob/33362d969292b57eda82f3fbd9eb5f3f5bc9bbc2/graphify/serve.py#L666-L755">种子选择</a></td>
+</tr>
+<tr>
+<td>GF4</td>
+<td><code>graphify/serve.py:934–990,1197–1256</code></td>
+<td>BFS/DFS、hub 阈值、查询深度与上下文过滤的主调用链</td>
+<td><a href="https://github.com/Graphify-Labs/graphify/blob/33362d969292b57eda82f3fbd9eb5f3f5bc9bbc2/graphify/serve.py#L934-L990">遍历</a> · <a href="https://github.com/Graphify-Labs/graphify/blob/33362d969292b57eda82f3fbd9eb5f3f5bc9bbc2/graphify/serve.py#L1197-L1256">查询入口</a></td>
+</tr>
+<tr>
+<td>GF5</td>
+<td><code>graphify/serve.py:992–1155</code></td>
+<td><code>_subgraph_to_text</code>，种子优先、源码与关系位置、输出预算分支</td>
+<td><a href="https://github.com/Graphify-Labs/graphify/blob/33362d969292b57eda82f3fbd9eb5f3f5bc9bbc2/graphify/serve.py#L992-L1155">结果渲染</a></td>
+</tr>
+</tbody>
+</table>
+<p>本地入口：<a href="file:///path/to/local-user/code/alibaba/dev/graphify/graphify/serve.py#L1197">主查询</a>、<a href="file:///path/to/local-user/code/alibaba/dev/graphify/graphify/skills/codex/references/query.md#L23">技能改写</a>。</p>
+<h2 id="gitnexus">GitNexus</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>文件与行号</th>
+<th>符号与支持的结论</th>
+<th>固定源码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GN1</td>
+<td><code>gitnexus/src/mcp/local/local-backend.ts:3700–3848</code></td>
+<td><code>_queryImpl</code>，双路召回、按 nodeId 合并、主入口 RRF</td>
+<td><a href="https://github.com/abhigyanpatwari/GitNexus/blob/d9d5775cdd2ad1633035f74f7fdf9b0d553bbb2f/gitnexus/src/mcp/local/local-backend.ts#L3700-L3848">主查询</a></td>
+</tr>
+<tr>
+<td>GN2</td>
+<td><code>gitnexus/src/core/search/bm25-index.ts:226–261</code>；<code>gitnexus/src/core/search/fts-schema.ts:24–60</code></td>
+<td>按文件累计最佳 3 个符号命中；全文索引字段</td>
+<td><a href="https://github.com/abhigyanpatwari/GitNexus/blob/d9d5775cdd2ad1633035f74f7fdf9b0d553bbb2f/gitnexus/src/core/search/bm25-index.ts#L226-L261">FTS 聚合</a> · <a href="https://github.com/abhigyanpatwari/GitNexus/blob/d9d5775cdd2ad1633035f74f7fdf9b0d553bbb2f/gitnexus/src/core/search/fts-schema.ts#L24-L60">索引字段</a></td>
+</tr>
+<tr>
+<td>GN3</td>
+<td><code>gitnexus/src/mcp/local/local-backend.ts:4490–4555,4683–4735,4850–4893</code></td>
+<td><code>bm25Search</code>、<code>semanticSearch</code>，符号恢复与最佳 chunk 的位置</td>
+<td><a href="https://github.com/abhigyanpatwari/GitNexus/blob/d9d5775cdd2ad1633035f74f7fdf9b0d553bbb2f/gitnexus/src/mcp/local/local-backend.ts#L4490-L4555">词法符号恢复</a> · <a href="https://github.com/abhigyanpatwari/GitNexus/blob/d9d5775cdd2ad1633035f74f7fdf9b0d553bbb2f/gitnexus/src/mcp/local/local-backend.ts#L4683-L4735">向量检索</a></td>
+</tr>
+<tr>
+<td>GN4</td>
+<td><code>gitnexus/src/mcp/local/local-backend.ts:3888–3945,3970–4024,4118–4128</code></td>
+<td>STEP_IN_PROCESS、MEMBER_OF 与 priority 的实际公式</td>
+<td><a href="https://github.com/abhigyanpatwari/GitNexus/blob/d9d5775cdd2ad1633035f74f7fdf9b0d553bbb2f/gitnexus/src/mcp/local/local-backend.ts#L3888-L3945">图成员查询</a> · <a href="https://github.com/abhigyanpatwari/GitNexus/blob/d9d5775cdd2ad1633035f74f7fdf9b0d553bbb2f/gitnexus/src/mcp/local/local-backend.ts#L4118-L4128">流程排名</a></td>
+</tr>
+<tr>
+<td>GN5</td>
+<td><code>gitnexus/src/mcp/local/local-backend.ts:3742–3751,4207–4288</code></td>
+<td>内容开关、可选链补充、返回三类对象、字符预算</td>
+<td><a href="https://github.com/abhigyanpatwari/GitNexus/blob/d9d5775cdd2ad1633035f74f7fdf9b0d553bbb2f/gitnexus/src/mcp/local/local-backend.ts#L3742-L3751">默认内容策略</a> · <a href="https://github.com/abhigyanpatwari/GitNexus/blob/d9d5775cdd2ad1633035f74f7fdf9b0d553bbb2f/gitnexus/src/mcp/local/local-backend.ts#L4207-L4288">结果与源码</a></td>
+</tr>
+<tr>
+<td>GN6</td>
+<td><code>gitnexus/src/mcp/local/query-process-attaches.ts:51–103</code></td>
+<td>每个流程挂接命中，保留多流程归属，去重内容</td>
+<td><a href="https://github.com/abhigyanpatwari/GitNexus/blob/d9d5775cdd2ad1633035f74f7fdf9b0d553bbb2f/gitnexus/src/mcp/local/query-process-attaches.ts#L51-L103">process_symbols 组装</a></td>
+</tr>
+<tr>
+<td>GN7</td>
+<td><code>gitnexus/src/core/ingestion/process-processor.ts:144–221,349–380</code>；<code>gitnexus/src/core/embeddings/text-generator.ts:118–166</code></td>
+<td>离线流程检测；代码 embedding 的名称、注释和位置头部</td>
+<td><a href="https://github.com/abhigyanpatwari/GitNexus/blob/d9d5775cdd2ad1633035f74f7fdf9b0d553bbb2f/gitnexus/src/core/ingestion/process-processor.ts#L144-L221">静态流程</a> · <a href="https://github.com/abhigyanpatwari/GitNexus/blob/d9d5775cdd2ad1633035f74f7fdf9b0d553bbb2f/gitnexus/src/core/embeddings/text-generator.ts#L118-L166">embedding 文本</a></td>
+</tr>
+<tr>
+<td>GN8</td>
+<td><code>gitnexus-web/src/core/llm/agent.ts:71–112,384–405</code></td>
+<td>调查循环提示与 <code>createReactAgent</code> 装配</td>
+<td><a href="https://github.com/abhigyanpatwari/GitNexus/blob/d9d5775cdd2ad1633035f74f7fdf9b0d553bbb2f/gitnexus-web/src/core/llm/agent.ts#L71-L112">规划与工具策略</a> · <a href="https://github.com/abhigyanpatwari/GitNexus/blob/d9d5775cdd2ad1633035f74f7fdf9b0d553bbb2f/gitnexus-web/src/core/llm/agent.ts#L384-L405">Agent 创建</a></td>
+</tr>
+<tr>
+<td>GN9</td>
+<td><code>gitnexus-web/src/core/llm/tools.ts:62–89,244–280,430–449</code></td>
+<td>search、Cypher、read 的执行位置</td>
+<td><a href="https://github.com/abhigyanpatwari/GitNexus/blob/d9d5775cdd2ad1633035f74f7fdf9b0d553bbb2f/gitnexus-web/src/core/llm/tools.ts#L62-L89">search</a> · <a href="https://github.com/abhigyanpatwari/GitNexus/blob/d9d5775cdd2ad1633035f74f7fdf9b0d553bbb2f/gitnexus-web/src/core/llm/tools.ts#L244-L280">Cypher</a> · <a href="https://github.com/abhigyanpatwari/GitNexus/blob/d9d5775cdd2ad1633035f74f7fdf9b0d553bbb2f/gitnexus-web/src/core/llm/tools.ts#L430-L449">read</a></td>
+</tr>
+<tr>
+<td>GN10</td>
+<td><code>gitnexus-web/src/core/llm/tools.ts:250–276</code></td>
+<td>QUERY_VECTOR 分支直接返回 semantic search，没有继续执行余下 Cypher</td>
+<td><a href="https://github.com/abhigyanpatwari/GitNexus/blob/d9d5775cdd2ad1633035f74f7fdf9b0d553bbb2f/gitnexus-web/src/core/llm/tools.ts#L250-L276">分支边界</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="codebase-memory-mcp">codebase-memory-mcp</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>文件与行号</th>
+<th>符号与支持的结论</th>
+<th>固定源码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CB1</td>
+<td><code>src/pipeline/pass_semantic_edges.c:405–494</code></td>
+<td><code>tokenize_call_neighbors</code>、<code>tokenize_node</code>，caller/callee 名称进入分词</td>
+<td><a href="https://github.com/DeusData/codebase-memory-mcp/blob/ff812bfdf07b24b94a6210ed7d6bc27d6c5b8ebd/src/pipeline/pass_semantic_edges.c#L405-L494">调用上下文</a></td>
+</tr>
+<tr>
+<td>CB2</td>
+<td><code>src/pipeline/pass_semantic_edges.c:691–749,1253–1277,1389–1415</code>；<code>src/semantic/semantic.c:439–467</code></td>
+<td>IDF 加权词向量、节点和词向量的量化存储、预训练 token 与随机回退</td>
+<td><a href="https://github.com/DeusData/codebase-memory-mcp/blob/ff812bfdf07b24b94a6210ed7d6bc27d6c5b8ebd/src/pipeline/pass_semantic_edges.c#L691-L749">节点表示</a> · <a href="https://github.com/DeusData/codebase-memory-mcp/blob/ff812bfdf07b24b94a6210ed7d6bc27d6c5b8ebd/src/semantic/semantic.c#L439-L467">词向量来源</a></td>
+</tr>
+<tr>
+<td>CB3</td>
+<td><code>src/mcp/mcp.c:5488–5573,5633–5679</code></td>
+<td>入口参数、FTS/语义互斥、关键词数组与独立结果集合</td>
+<td><a href="https://github.com/DeusData/codebase-memory-mcp/blob/ff812bfdf07b24b94a6210ed7d6bc27d6c5b8ebd/src/mcp/mcp.c#L5550-L5573">互斥检查</a> · <a href="https://github.com/DeusData/codebase-memory-mcp/blob/ff812bfdf07b24b94a6210ed7d6bc27d6c5b8ebd/src/mcp/mcp.c#L5633-L5679">语义模式</a></td>
+</tr>
+<tr>
+<td>CB4</td>
+<td><code>src/store/store.c:12704–12740,12773–12836,12916–13034</code></td>
+<td>token_vectors 查找、随机回退、最小余弦、自适应候选与 top-k</td>
+<td><a href="https://github.com/DeusData/codebase-memory-mcp/blob/ff812bfdf07b24b94a6210ed7d6bc27d6c5b8ebd/src/store/store.c#L12773-L12836">关键词与评分</a> · <a href="https://github.com/DeusData/codebase-memory-mcp/blob/ff812bfdf07b24b94a6210ed7d6bc27d6c5b8ebd/src/store/store.c#L12916-L13034">候选扩容</a></td>
+</tr>
+<tr>
+<td>CB5</td>
+<td><code>src/mcp/mcp.c:5368–5379</code></td>
+<td>语义结果列为 qn、label、file、score</td>
+<td><a href="https://github.com/DeusData/codebase-memory-mcp/blob/ff812bfdf07b24b94a6210ed7d6bc27d6c5b8ebd/src/mcp/mcp.c#L5368-L5379">语义返回</a></td>
+</tr>
+<tr>
+<td>CB6</td>
+<td><code>src/mcp/mcp.c:655–674,15044–15139</code></td>
+<td><code>get_code_snippet</code>、源码/大纲模式、限定名与重载解析</td>
+<td><a href="https://github.com/DeusData/codebase-memory-mcp/blob/ff812bfdf07b24b94a6210ed7d6bc27d6c5b8ebd/src/mcp/mcp.c#L655-L674">接口</a> · <a href="https://github.com/DeusData/codebase-memory-mcp/blob/ff812bfdf07b24b94a6210ed7d6bc27d6c5b8ebd/src/mcp/mcp.c#L15044-L15139">身份解析</a></td>
+</tr>
+<tr>
+<td>CB7</td>
+<td><code>src/mcp/mcp.c:4494–4571</code>；<code>src/pipeline/pass_semantic_edges.c:906–930</code></td>
+<td>BM25 排序与名称类型加权；离线候选对调用多信号评分</td>
+<td><a href="https://github.com/DeusData/codebase-memory-mcp/blob/ff812bfdf07b24b94a6210ed7d6bc27d6c5b8ebd/src/mcp/mcp.c#L4494-L4571">BM25</a> · <a href="https://github.com/DeusData/codebase-memory-mcp/blob/ff812bfdf07b24b94a6210ed7d6bc27d6c5b8ebd/src/pipeline/pass_semantic_edges.c#L906-L930">离线评分</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="locagent">LocAgent</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>文件与行号</th>
+<th>符号与支持的结论</th>
+<th>固定源码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LA1</td>
+<td><code>util/prompts/pipelines/auto_search_prompt.py:1–39,63–69</code></td>
+<td>问题分解、模块线索、调用流程分析、最终位置输出与继续搜索提示</td>
+<td><a href="https://github.com/gersteinlab/LocAgent/blob/4935b557326c154bad8e8dcf3747cc8d32d1f387/util/prompts/pipelines/auto_search_prompt.py#L1-L39">定位任务</a></td>
+</tr>
+<tr>
+<td>LA2</td>
+<td><code>plugins/location_tools/repo_ops/repo_ops.py:287–412,490–525,571–587</code></td>
+<td><code>search_entity</code>、<code>search_code_snippets</code>，实体搜索与内容回退</td>
+<td><a href="https://github.com/gersteinlab/LocAgent/blob/4935b557326c154bad8e8dcf3747cc8d32d1f387/plugins/location_tools/repo_ops/repo_ops.py#L287-L412">实体搜索</a> · <a href="https://github.com/gersteinlab/LocAgent/blob/4935b557326c154bad8e8dcf3747cc8d32d1f387/plugins/location_tools/repo_ops/repo_ops.py#L490-L525">统一搜索</a></td>
+</tr>
+<tr>
+<td>LA3</td>
+<td><code>plugins/location_tools/repo_ops/repo_ops.py:969–1065</code></td>
+<td><code>explore_tree_structure</code> 的方向、深度、类型过滤与依赖树输出</td>
+<td><a href="https://github.com/gersteinlab/LocAgent/blob/4935b557326c154bad8e8dcf3747cc8d32d1f387/plugins/location_tools/repo_ops/repo_ops.py#L969-L1065">图探索</a></td>
+</tr>
+<tr>
+<td>LA4</td>
+<td><code>plugins/location_tools/repo_ops/repo_ops.py:689–710</code></td>
+<td><code>get_entity_contents</code>，按实体 ID 读取完整内容</td>
+<td><a href="https://github.com/gersteinlab/LocAgent/blob/4935b557326c154bad8e8dcf3747cc8d32d1f387/plugins/location_tools/repo_ops/repo_ops.py#L689-L710">读取实体</a></td>
+</tr>
+<tr>
+<td>LA5</td>
+<td><code>plugins/location_tools/retriever/bm25_retriever.py:72–110,123–163</code></td>
+<td>源码分块 BM25 与实体 ID BM25；Python 和测试过滤边界</td>
+<td><a href="https://github.com/gersteinlab/LocAgent/blob/4935b557326c154bad8e8dcf3747cc8d32d1f387/plugins/location_tools/retriever/bm25_retriever.py#L72-L110">内容索引</a> · <a href="https://github.com/gersteinlab/LocAgent/blob/4935b557326c154bad8e8dcf3747cc8d32d1f387/plugins/location_tools/retriever/bm25_retriever.py#L123-L163">实体索引</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="zg">zg</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>版本与文件行号</th>
+<th>符号与支持的结论</th>
+<th>固定源码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ZG1</td>
+<td>当前 main；<code>rust/crates/zg-engine/src/pipelines/indexed_search/pipeline.rs:205–245</code></td>
+<td>主链路的候选召回、RRF、规则排序与返回</td>
+<td><a href="https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/pipelines/indexed_search/pipeline.rs#L205-L245">主搜索</a></td>
+</tr>
+<tr>
+<td>ZG2</td>
+<td>当前 main；<code>rust/crates/zg-engine/src/pipelines/indexed_search/service.rs:119–139,201–236</code></td>
+<td>查询存储与上下文构造，打开图存储不等于执行图扩展</td>
+<td><a href="https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/pipelines/indexed_search/service.rs#L119-L139">主查询服务</a></td>
+</tr>
+<tr>
+<td>ZG3</td>
+<td>当前 main；<code>rust/crates/zg-transport-mcp/src/lib.rs:372–438</code></td>
+<td>独立 <code>relationship_query</code>、callers、callees 工具入口</td>
+<td><a href="https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-transport-mcp/src/lib.rs#L372-L438">关系查询入口</a></td>
+</tr>
+<tr>
+<td>ZG4</td>
+<td>先前图分支；<code>rust/crates/zg-knowledge/src/query/explore/augment.rs:35–118</code></td>
+<td>augment 的种子扩展与 <code>hits: hits.clone()</code></td>
+<td><a href="https://github.com/zhanglei1949/zvec-grep/blob/3f01d0b1350ada0354ab285bf2403a500727a333/rust/crates/zg-knowledge/src/query/explore/augment.rs#L35-L118">该分支增强实现</a></td>
+</tr>
+<tr>
+<td>ZG5</td>
+<td>先前图分支；<code>rust/crates/zg-engine/src/pipelines/indexed_search/service.rs:292–345</code></td>
+<td>constrain 先解析 scope，再通过 scoped_storage 检索</td>
+<td><a href="https://github.com/zhanglei1949/zvec-grep/blob/3f01d0b1350ada0354ab285bf2403a500727a333/rust/crates/zg-engine/src/pipelines/indexed_search/service.rs#L292-L345">该分支范围约束</a></td>
+</tr>
+</tbody>
+</table>
+<p>本地当前入口：<a href="file:///path/to/local-user/code/github/zvec-grep/rust/crates/zg-engine/src/pipelines/indexed_search/pipeline.rs#L205">搜索流水线</a>、<a href="file:///path/to/local-user/code/github/zvec-grep/rust/crates/zg-transport-mcp/src/lib.rs#L403">关系工具</a>。历史分支对象可在仓库内用 <code>git show 3f01d0b1:&lt;文件路径&gt;</code> 检查；历史链接的远端可见性取决于该提交是否仍在远端可访问历史中。</p>
+<p class="foot">本地文档 · 2026 年 11 月 13 日 · 流程图可通过正文链接打开交互版本</p></main></div></body></html>

@@ -1,0 +1,100 @@
+[
+  {
+    "commit": "44740e5e5cdd2b80321a4f0ed4254213d058b9f6",
+    "params": {
+      "name": "zvec_grep_traverse_calls",
+      "arguments": {
+        "root": "/path/to/local-artifacts/zg-ppr-BzVRY5/replay-swe-corpus/pylint-dev__pylint",
+        "symbol": "VariablesChecker._ignore_class_scope",
+        "direction": "callers"
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Start: VariablesChecker::_ignore_class_scope (pylint/checkers/variables.py:2560)\nDirect callers\n  VariablesChecker::_should_node_be_skipped (pylint/checkers/variables.py:1746) → VariablesChecker::_ignore_class_scope (pylint/checkers/variables.py:2560)\n    pylint/checkers/variables.py:1763:40  not is_start_index and self._ignore_class_scope(node)\nOne more hop\n  VariablesChecker::_undefined_and_used_before_checker (pylint/checkers/variables.py:1696) → VariablesChecker::_should_node_be_skipped (pylint/checkers/variables.py:1746)\n    pylint/checkers/variables.py:1711:16  if self._should_node_be_skipped(node, current_consumer, i == start_index):"
+          }
+        ],
+        "isError": false
+      }
+    },
+    "one_hop_verification": [
+      {
+        "symbol": "VariablesChecker._ignore_class_scope",
+        "direction": "callers",
+        "output": "VariablesChecker::_ignore_class_scope  pylint/checkers/variables.py:2560\n  Callers:\n    VariablesChecker::_should_node_be_skipped  pylint/checkers/variables.py:1746\n      call at pylint/checkers/variables.py:1763:40\n"
+      },
+      {
+        "symbol": "VariablesChecker._should_node_be_skipped",
+        "direction": "callers",
+        "output": "VariablesChecker::_should_node_be_skipped  pylint/checkers/variables.py:1746\n  Callers:\n    VariablesChecker::_undefined_and_used_before_checker  pylint/checkers/variables.py:1696\n      call at pylint/checkers/variables.py:1711:16\n"
+      }
+    ]
+  },
+  {
+    "commit": "3c817ed8ab551d71e36907ce869afe5e4ca789ff",
+    "params": {
+      "name": "zvec_grep_traverse_calls",
+      "arguments": {
+        "root": "/path/to/local-artifacts/zg-ppr-BzVRY5/replay-swe-corpus/sympy__sympy",
+        "symbol": "MatrixDeterminant.minor",
+        "direction": "callees"
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Start: MatrixDeterminant::minor (sympy/matrices/matrices.py:87)\nDirect callees\n  MatrixDeterminant::minor (sympy/matrices/matrices.py:87) → _minor (sympy/matrices/determinant.py:970)\n    sympy/matrices/matrices.py:88:16  return _minor(self, i, j, method=method)"
+          }
+        ],
+        "isError": false
+      }
+    },
+    "one_hop_verification": [
+      {
+        "symbol": "MatrixDeterminant.minor",
+        "direction": "callees",
+        "output": "MatrixDeterminant::minor  sympy/matrices/matrices.py:87\n  Callees:\n    _minor  sympy/matrices/determinant.py:970\n      call at sympy/matrices/matrices.py:88:16\n"
+      }
+    ]
+  },
+  {
+    "commit": "3c817ed8ab551d71e36907ce869afe5e4ca789ff",
+    "params": {
+      "name": "zvec_grep_traverse_calls",
+      "arguments": {
+        "root": "/path/to/local-artifacts/zg-ppr-BzVRY5/replay-swe-corpus/sympy__sympy",
+        "symbol": "MatrixDeprecated.minorEntry",
+        "direction": "callees"
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Start: MatrixDeprecated::minorEntry (sympy/matrices/matrices.py:675)\nNo resolved calls in this direction in the index."
+          }
+        ],
+        "isError": false
+      }
+    },
+    "one_hop_verification": [
+      {
+        "symbol": "MatrixDeprecated.minorEntry",
+        "direction": "callees",
+        "output": "MatrixDeprecated::minorEntry  sympy/matrices/matrices.py:675\n  Callees:\n    No resolved call sites.\n"
+      }
+    ]
+  }
+]

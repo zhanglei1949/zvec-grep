@@ -1,0 +1,1024 @@
+{
+  "version": "call-navigation-source-facts-v1",
+  "selection_revision": "c13deac7a0d99b0ca2e593e004c4739475785b08",
+  "prior_rubric_sha256": "e83d02846d698d750868d43b9363c409c3cef2e3e0e7c2f6ace40415d7e62d3c",
+  "scoring": {
+    "unit": "Four equal-weight facts per question. Correct and complete = 1; directionally correct but incomplete = 0.5; absent or contradicted = 0. Do not award standalone credit for silence about caveats. Blind reviewers to arm, trace, cost and run order.",
+    "alternatives": "Score one coherent source-supported track. Accept equivalent names and explanations. Verify unlisted alternatives against the pinned source before unblinding and apply decisions to both arms. No double credit across tracks.",
+    "aggregation": "100 * sum / 4 per answer. Average repetitions within question, then weight each of the 20 questions equally. Flag material unsupported or contradicted claims separately. Timeout or budget exhaustion with no usable answer = zero; infrastructure failures retain logs and are reported separately."
+  },
+  "cases": {
+    "reflex:6": {
+      "question": "What is the role of the computation function returned by the derived state variable class's computation function accessor in the framework's dependency tracking for state recomputation?",
+      "repository": "reflex-dev/reflex",
+      "commit": "fe0f946dc0c240c6c1e513318c21db407e191c78",
+      "question_hash": "407e64429f98aed767e195179f8aa4076050601ba35a36d1c22b6170a5aa83be",
+      "tracks": {
+        "primary": {
+          "facts": {
+            "F1": "ComputedVar.fget is a property returning stored _fget callable, not itself the bytecode tracker",
+            "F2": "_deps supplies _fget to DependencyTracker to discover state accesses and dependencies",
+            "F3": "__get__ executes fget directly without caching or fills a missing/expired cache",
+            "F4": "Dependency changes invalidate caches via state dirty propagation/mark_dirty; needs_update itself is a time-interval check, not a dependency-comparison algorithm"
+          },
+          "sources": [
+            {
+              "path": "reflex/vars/base.py",
+              "lines": [
+                2272,
+                2286
+              ],
+              "sha256": "35a4b627e796f97ca4b58fb49010c23e91c249bf0d5024656ccc97193d07f0bd"
+            },
+            {
+              "path": "reflex/vars/base.py",
+              "lines": [
+                2357,
+                2402
+              ],
+              "sha256": "d87e4d7c8218ac877f1331aada4a2194fa69bde74e2f47920a0e4c145638fb4f"
+            },
+            {
+              "path": "reflex/vars/base.py",
+              "lines": [
+                2411,
+                2469
+              ],
+              "sha256": "c9f31b68f521f48caf09738175b924412e458a55a7763e99bc01c950aa61bb41"
+            },
+            {
+              "path": "reflex/vars/base.py",
+              "lines": [
+                2524,
+                2531
+              ],
+              "sha256": "cae1b1800fa57c96a5aa0f55a1d5a7230d8cd99eadf66b2aa3963491bd45eec8"
+            },
+            {
+              "path": "reflex/state.py",
+              "lines": [
+                1947,
+                2002
+              ],
+              "sha256": "c846dec13b49396d6560b88953bdb85cd38f3fb855048028d94f4aa4a8231802"
+            }
+          ]
+        }
+      },
+      "source_note": "Reference conflates dependency invalidation with needs_update, whose implementation only checks elapsed time."
+    },
+    "sqlfluff:2": {
+      "question": "What is the architectural role of the functional-style wrapper classes that convert rule context segments into tuple-based collections with query methods in decoupling the layout rule that enforces select target line placement from direct parse tree structure access?",
+      "repository": "sqlfluff/sqlfluff",
+      "commit": "db9801b7eb7fd014e765117f63ee1b0675fa9f87",
+      "question_hash": "4db621649f73d0f58b0fc4c18536bc2185b725fd933a76d5ed603babd41edb9d",
+      "tracks": {
+        "primary": {
+          "facts": {
+            "F1": "FunctionalContext adapts RuleContext fields into Segments wrappers",
+            "F2": "Segments is a tuple subclass wrapping BaseSegments and exposing functional query methods",
+            "F3": "LT09 uses FunctionalContext(context).segment.children/select and sibling queries to locate select targets and layout boundaries",
+            "F4": "This abstracts traversal/query mechanics but still exposes segment types/predicates and some raw context; it is not complete parse-tree independence"
+          },
+          "sources": [
+            {
+              "path": "src/sqlfluff/utils/functional/context.py",
+              "lines": [
+                7,
+                54
+              ],
+              "sha256": "4c21f53076b0d38ccbbe0b156f36b27d24c223ce88bb80e5c2de9180b0df9c68"
+            },
+            {
+              "path": "src/sqlfluff/utils/functional/segments.py",
+              "lines": [
+                20,
+                63
+              ],
+              "sha256": "30783507ae6bc9009b0402a5256a3ee2c80294587ca5d5202c3263f04c4676a4"
+            },
+            {
+              "path": "src/sqlfluff/rules/layout/LT09.py",
+              "lines": [
+                86,
+                156
+              ],
+              "sha256": "1703f2a26341c8058e1acb72ad38e2ffec1836ee316132c420e7ae69a4a2f1a9"
+            }
+          ]
+        }
+      },
+      "source_note": "Decoupling is an abstraction boundary, not removal of all BaseSegment/context access."
+    },
+    "conan:1": {
+      "question": "What is the integration mechanism between the Basic authentication credential processor and the authorization header processing base class for processing Basic credentials in the web framework's plugin system of the application server?",
+      "repository": "conan-io/conan",
+      "commit": "52f43d98fe44ab92d01317110488d0670c3e9e64",
+      "question_hash": "01b1b685c02cdde40aa9db7ed758bfb4c7b034eef69e72ccb66d32073965350f",
+      "tracks": {
+        "primary": {
+          "facts": {
+            "F1": "HttpBasicAuthentication subclasses AuthorizationHeader and provides Basic-specific hooks",
+            "F2": "AuthorizationHeader.apply wraps only callbacks accepting configured keyword; wrapper extracts/parses auth and injects kwargs",
+            "F3": "Basic parser base64-decodes then splits at first colon and returns configured keyword mapped to UserPasswordPair",
+            "F4": "Missing/invalid auth response uses 401 and WWW-Authenticate; parsing credentials is not itself validating password against users"
+          },
+          "sources": [
+            {
+              "path": "conans/server/rest/bottle_plugins/authorization_header.py",
+              "lines": [
+                7,
+                74
+              ],
+              "sha256": "4d3257b5d46b31843e67c900286bb86bb2129a3bccd2758948a297b348b8770c"
+            },
+            {
+              "path": "conans/server/rest/bottle_plugins/http_basic_authentication.py",
+              "lines": [
+                9,
+                43
+              ],
+              "sha256": "4e6dc7dd1d5f3f3ba7169b301c0afe6e6c21c4871713bace933d53257366d9de"
+            }
+          ]
+        }
+      },
+      "source_note": "Distinguish credential extraction plugin from the downstream authentication service."
+    },
+    "pylint:10": {
+      "question": "What is the architectural pattern that distinguishes type-annotated from non-annotated instance attribute initialization using AST node type separation?",
+      "repository": "pylint-dev/pylint",
+      "commit": "44740e5e5cdd2b80321a4f0ed4254213d058b9f6",
+      "question_hash": "1aa04a329a1076648d7d51395128dc7b4e0fc9fd550f9c58d8ba0eaf8dda965f",
+      "tracks": {
+        "primary": {
+          "facts": {
+            "F1": "The architectural distinction is AST AnnAssign versus Assign, not a runtime split into unrelated attribute stores",
+            "F2": "is_attribute_typed_annotation checks AssignName parent AnnAssign and recurses through inferred base classes",
+            "F3": "Typecheck uses this predicate to suppress a potential no-member diagnostic for typed attributes",
+            "F4": "_get_all_attribute_assignments handles Assign.targets and AnnAssign.target within one traversal"
+          },
+          "sources": [
+            {
+              "path": "pylint/checkers/utils.py",
+              "lines": [
+                1731,
+                1752
+              ],
+              "sha256": "eccb547f37eb843a609ddc36c10f2c186c464c05b3c96942956c38a92dd17c40"
+            },
+            {
+              "path": "pylint/checkers/typecheck.py",
+              "lines": [
+                453,
+                472
+              ],
+              "sha256": "991ceecfe84426e371fca6b693edbf12f334e40d709e6a5d2ed5024934d2a4a8"
+            },
+            {
+              "path": "pylint/checkers/typecheck.py",
+              "lines": [
+                525,
+                545
+              ],
+              "sha256": "fe2bbf424cdc546bac97d08a5e277153a1392337c3b9447c6c0d80b5c6e5d64f"
+            }
+          ]
+        }
+      },
+      "source_note": "A generic Python annotated-assignment explanation may be relevant but does not establish the actual Pylint integration."
+    },
+    "pylint:9": {
+      "question": "What is the scope resolution chain for the namedtuple class attribute used as return type annotation in the nested class that affects static type checking in importing modules?",
+      "repository": "pylint-dev/pylint",
+      "commit": "44740e5e5cdd2b80321a4f0ed4254213d058b9f6",
+      "question_hash": "d7f01e5805c13c712a3896d0afd076f57679b9b74ef84a7110db30addc41c37c",
+      "tracks": {
+        "primary": {
+          "facts": {
+            "F1": "Fixture nested_class_as_return_annotation defines MyObject.Coords via namedtuple before my_method uses -> Coords",
+            "F2": "Coords resolves from enclosing class definition, not a module-level namedtuple or a method-local assignment",
+            "F3": "Explain how the checker distinguishes the definition-time annotation context and the earlier class binding. The not-is_start_index guard limits when _ignore_class_scope can skip a class consumer; naming a helper or quoting the guard alone is insufficient. Accept an equivalent explanation of the binding checks.",
+            "F4": "Keep annotation-definition scope distinct from method runtime locals and do not claim importing modules re-create or alter this lexical binding"
+          },
+          "sources": [
+            {
+              "path": "tests/functional/u/used/used_before_assignment_type_annotations.py",
+              "lines": [
+                77,
+                90
+              ],
+              "sha256": "9e2fd04ff455f250605d8c6ed5e7ee847f7f0aeae1866506f0b0a4faa22f044b"
+            },
+            {
+              "path": "pylint/checkers/variables.py",
+              "lines": [
+                2300,
+                2334
+              ],
+              "sha256": "e194e31335af2538f20dd381aebda358b12fa3fd06a85cf74f830ce132bc938f"
+            },
+            {
+              "path": "pylint/checkers/variables.py",
+              "lines": [
+                1746,
+                1794
+              ],
+              "sha256": "5a70cfeee2f75ceb140df2f37755af7827841ef6a00b4ef955b8955a602dfd9c"
+            },
+            {
+              "path": "pylint/checkers/variables.py",
+              "lines": [
+                2560,
+                2589
+              ],
+              "sha256": "642b29e06b1d5251357c76912bf32237f3b3cc02083528b8f32a59d252522d52"
+            }
+          ]
+        }
+      },
+      "source_note": "The reference's generic method-local/class/function/module chain is not sufficient to explain annotation evaluation and Pylint's special class-frame handling."
+    },
+    "sympy:38": {
+      "question": "Where does the data flow from the deprecated matrix entry method through the matrix determinant class method to the determinant computation module?",
+      "repository": "sympy/sympy",
+      "commit": "3c817ed8ab551d71e36907ce869afe5e4ca789ff",
+      "question_hash": "ef3d65caf1ba3d0a223b3acd3286d053466268d62694afcdcb27db56b3ab8520",
+      "tracks": {
+        "primary": {
+          "facts": {
+            "F1": "Legacy MatrixDeprecated.minorEntry forwards i,j,method to self.minor",
+            "F2": "MatrixDeterminant.minor forwards to imported determinant._minor; MatrixBase also has its own equivalent facade",
+            "F3": "_minor checks square matrix and computes M.minor_submatrix(i,j).det(method=method)",
+            "F4": "Submatrix/extract paths normalize and select indices; do not treat every dynamically bound method as a proven single static callee or confuse legacy facade with actual runtime MRO"
+          },
+          "sources": [
+            {
+              "path": "sympy/matrices/matrices.py",
+              "lines": [
+                84,
+                92
+              ],
+              "sha256": "8e07df8747aa6e8a8658c7685ee6065f3d55525a7d8a3344aff58e77e8ffa03d"
+            },
+            {
+              "path": "sympy/matrices/matrices.py",
+              "lines": [
+                675,
+                680
+              ],
+              "sha256": "9c825e3d3ffda5e59e439a02cf8d65df3e08ab7d3a3e23a302585b642150944e"
+            },
+            {
+              "path": "sympy/matrices/determinant.py",
+              "lines": [
+                970,
+                1046
+              ],
+              "sha256": "2c0867e016754bd3d4c7c941b0981d3d33494b298f05b8045b0b1ea76af5375b"
+            },
+            {
+              "path": "sympy/matrices/matrixbase.py",
+              "lines": [
+                468,
+                528
+              ],
+              "sha256": "61347bb06f687fa2f56c2da3b6f0a660fc67dfde06f5651a75d6e8d513b16ba6"
+            }
+          ]
+        }
+      },
+      "source_note": "The requested legacy facade exists, but actual self.minor dispatch depends on the concrete matrix class."
+    },
+    "conan:39": {
+      "question": "Where in the control flow does the interaction between the timestamp separation delay, the targeted remote upload operation, and the update flag combined with remote filtering to a specific repository lead to the status assertion indicating the cached version is newer than the remote version in the integration test that verifies update behavior with remote filtering?",
+      "repository": "conan-io/conan",
+      "commit": "52f43d98fe44ab92d01317110488d0670c3e9e64",
+      "question_hash": "b20d9dbfaa3224708ee4c38d25350ce2b61542a272c560f51abb9e9c141d495e",
+      "tracks": {
+        "primary": {
+          "facts": {
+            "F1": "test_conan_install_update uploads older revision to default, sleeps, creates newer modified revision and uploads it to local",
+            "F2": "After clearing cache, ordinary install finds default; unrestricted --update obtains newer local revision",
+            "F3": "Subsequent --update -r default compares against older default remote while retaining newer cached local_remote_rev and asserting Newer",
+            "F4": "proxy compares timestamps for different revisions; Newer means cache newer than selected remote, not that selected remote is newer"
+          },
+          "sources": [
+            {
+              "path": "test/integration/remote/multi_remote_test.py",
+              "lines": [
+                117,
+                154
+              ],
+              "sha256": "ff2a26b26b02a48b1d759da9c2ba21da3b6fe73a282da34c6a3f3063ace21009"
+            },
+            {
+              "path": "conan/internal/graph/proxy.py",
+              "lines": [
+                67,
+                97
+              ],
+              "sha256": "48d041ef04aa7eabf41dab4d17d0e7fb08f88832f3c5590df08819c4c7eecd06"
+            }
+          ]
+        }
+      },
+      "source_note": "The first --update with no -r is essential intermediate state; sleep alone does not create the final cache state."
+    },
+    "xarray:46": {
+      "question": "Where does the cumprod function's data flow handle the propagation of NaN values through the cumulative product computation when skipna transitions from True to False, and what intermediate state changes occur in the numeric_only filtering before the reduce operation executes?",
+      "repository": "pydata/xarray",
+      "commit": "40119bf35c53fc222934894d842cfc07b2e264bf",
+      "question_hash": "6a998ccc7984fec2a3ce4e405de3f4c8b317ed1a4702dba90de0fdebf4d4b663",
+      "tracks": {
+        "primary": {
+          "facts": {
+            "F1": "cumprod uses duck_array_ops.cumprod -> _nd_cum_func -> cumprod_1d generated by _create_nan_agg_method",
+            "F2": "skipna=True, or None with float/complex/object dtype, chooses nanops.nancumprod; False chooses array namespace cumprod so NaNs propagate",
+            "F3": "Dataset.reduce filters eligible numeric/bool data variables before var.reduce, with coordinate/non-reduced-dimension exceptions",
+            "F4": "Filtering builds selected output variables; changing skipna does not itself mutate numeric_only or change its policy"
+          },
+          "sources": [
+            {
+              "path": "xarray/core/duck_array_ops.py",
+              "lines": [
+                491,
+                532
+              ],
+              "sha256": "642c386b94fd70bfcc663de0fd6abcdddf8c31bd07afdd056b18a6bb39bfb29f"
+            },
+            {
+              "path": "xarray/core/duck_array_ops.py",
+              "lines": [
+                562,
+                568
+              ],
+              "sha256": "969181448acb244b2f17683d3eacd507d4e4fc3e53e7593f7501c9464c1bdb6f"
+            },
+            {
+              "path": "xarray/core/duck_array_ops.py",
+              "lines": [
+                783,
+                804
+              ],
+              "sha256": "81c66cec92af645251ce9a78c6868e2522cfa0f96fd46072cfd833849af3f250"
+            },
+            {
+              "path": "xarray/core/dataset.py",
+              "lines": [
+                6787,
+                6826
+              ],
+              "sha256": "a6c4bbb67c002e3d13641d2d9733449d90747a2bdb4e186cccd4ed78f57f00d2"
+            }
+          ]
+        }
+      },
+      "source_note": "Separate skipna function selection from numeric_only filtering; do not assert an unconditional dtype-only rule for unreduced variables."
+    },
+    "astropy:38": {
+      "question": "Where in the control flow of the Simple Imaging Polynomial distortion correction method does the transformation of input coordinates pass through intermediate shifted values before polynomial distortion application?",
+      "repository": "astropy/astropy",
+      "commit": "0a041d38fbd0014298d4cf340d9f891c4522093f",
+      "question_hash": "7ce28ac0654a3efbc8d56b7f09adb970bc30e1c987bbcb58cb0cd0d87fb70e21",
+      "tracks": {
+        "primary": {
+          "facts": {
+            "F1": "The requested numerical shift is in C sip_compute in astropy/wcs/src/sip.c",
+            "F2": "It subtracts crpix[0] and crpix[1] into x,y at lines 228-229",
+            "F3": "These shifted coordinates feed polynomial/Horner loops and distortion deltas, before output accumulation",
+            "F4": "pipeline_pix2foc conditionally calls sip_pix2deltas -> sip_compute; do not substitute only Python origin conversion or downstream CRVAL/world mapping"
+          },
+          "sources": [
+            {
+              "path": "astropy/wcs/src/sip.c",
+              "lines": [
+                184,
+                254
+              ],
+              "sha256": "7ecc8d924940e1c54037b28663f98aaa0b14b34c2ff862545690f7cdf53801a1"
+            },
+            {
+              "path": "astropy/wcs/src/sip.c",
+              "lines": [
+                262,
+                279
+              ],
+              "sha256": "14ef1ae8d7cb63e1eebf18482cc823b7d9cb41c874bf879e3462c0f77a33a66d"
+            },
+            {
+              "path": "astropy/wcs/src/pipeline.c",
+              "lines": [
+                239,
+                254
+              ],
+              "sha256": "34568f934197b64535a47e61b4623a1fb863115c9c1aa0a5fbdd5a4be8749ecf"
+            }
+          ]
+        },
+        "Python Modeling SIP": {
+          "facts": {
+            "F1": "Locate the preprocessing step in the modeling implementation of SIP.evaluate.",
+            "F2": "Two Shift models encode subtraction of the corresponding CRPIX coordinates.",
+            "F3": "Applying the shifts to x and y produces intermediate u and v.",
+            "F4": "Both distortion polynomial evaluations use these shifted coordinates."
+          },
+          "sources": [
+            {
+              "path": "astropy/modeling/polynomial.py",
+              "lines": [
+                1828,
+                1842
+              ],
+              "sha256": "69c1dda9cd95b2b7ce4525c090003dc5fc09df879137ee9705c3c4364b88d38c"
+            },
+            {
+              "path": "astropy/modeling/polynomial.py",
+              "lines": [
+                1880,
+                1885
+              ],
+              "sha256": "e66fabe2aa9bbcdc9c614b6cdbff2154279e45daa02711b3920ef84d67840642"
+            }
+          ]
+        }
+      },
+      "source_note": "The evaluation zg index was Python-only, while the critical implementation is C. Native file tools were still available."
+    },
+    "matplotlib:37": {
+      "question": "Where does the FontInfo NamedTuple propagate font metrics and glyph data through the mathematical text rendering pipeline, and what control flow determines whether the postscript_name or the FT2Font object is used at different stages of character rendering?",
+      "repository": "matplotlib/matplotlib",
+      "commit": "a5e1f6086e92d5cc0a23f85685d03d85b89a8395",
+      "question_hash": "97feca511d28845f5d32adda672a5f4b448a8f7ad81ad8bbec6035b97dabadab",
+      "tracks": {
+        "primary": {
+          "facts": {
+            "F1": "TruetypeFonts._get_info constructs FontInfo containing FT2Font, metrics, glyph num/object, size, postscript_name and offset",
+            "F2": "render_glyph appends positioned FontInfo to Output.glyphs through box shipping/rendering",
+            "F3": "to_vector carries FT2Font in VectorParse; to_raster calls info.font.draw_glyph_to_bitmap",
+            "F4": "PostScript renderer derives font.postscript_name for selectfont and glyph names from FT2Font; no generic FontInfo field-type switch replaces FT2Font with a string"
+          },
+          "sources": [
+            {
+              "path": "lib/matplotlib/_mathtext.py",
+              "lines": [
+                131,
+                165
+              ],
+              "sha256": "457fceb02333ee298dcd8534695af6a5c2c2572e7c515076b41e4c9f185f7583"
+            },
+            {
+              "path": "lib/matplotlib/_mathtext.py",
+              "lines": [
+                211,
+                218
+              ],
+              "sha256": "0391639bfccc68f76cb41dbfce72bd0ad8c1b6177becf195f39bac70db6876bc"
+            },
+            {
+              "path": "lib/matplotlib/_mathtext.py",
+              "lines": [
+                289,
+                296
+              ],
+              "sha256": "a8ad08d0f0c5dfb544facd55811a3b9d1d065bf1dc41fd4d2b40ac3c56959a6a"
+            },
+            {
+              "path": "lib/matplotlib/_mathtext.py",
+              "lines": [
+                373,
+                402
+              ],
+              "sha256": "ddaae0c1bda2ef2fb31cf91627cd36a21ed901ddb5a5d4abf5bb7d37f0da296f"
+            },
+            {
+              "path": "lib/matplotlib/backends/backend_ps.py",
+              "lines": [
+                831,
+                840
+              ],
+              "sha256": "2c7ef22c15ffa97af0f33469a37d45e8698a70d043d5980d946b8c5d570a7b1a"
+            }
+          ]
+        }
+      },
+      "source_note": "FontInfo.postscript_name is metadata; vector data still carries FT2Font and PS obtains the name from that object."
+    },
+    "streamlink:14": {
+      "question": "How does the stream retrieval method implement multi-stage validation schema composition for extracting and processing embedded media delivery platform metadata?",
+      "repository": "streamlink/streamlink",
+      "commit": "ab1f36560005253ca6a290a614730bf18a29a7f9",
+      "question_hash": "bc48cab74d625cd7abfab73dbd9290eca9490c4f251c73e414e5428cf204b220",
+      "tracks": {
+        "primary": {
+          "facts": {
+            "F1": "The intended implementation is CMMedia._get_streams in plugins/cmmedia.py",
+            "F2": "First schema parses HTML and unions author XPath with script/regex-derived validated iframe URL; absent URL/partner IDs stop processing",
+            "F3": "Second schema extracts embedded kalturaIframePackageData, unescapes, parses JSON and accepts typed entryResult or error shape",
+            "F4": "Error/restriction branches stop; metadata and flavor assets feed HLS variant playlist extraction"
+          },
+          "sources": [
+            {
+              "path": "src/streamlink/plugins/cmmedia.py",
+              "lines": [
+                38,
+                126
+              ],
+              "sha256": "92ade1a50eb4c4dcfeea012d609c390d8d0c0dc23e7ea910ec54d48dce5ed873"
+            }
+          ]
+        },
+        "MDStrm": {
+          "facts": {
+            "F1": "Identify MDStrm._get_streams as the implementation.",
+            "F2": "On an external page locate the mdstrm iframe using HTML parsing; stop if absent. A direct mdstrm URL bypasses discovery.",
+            "F3": "Fetch the normalized iframe and parse and validate embedded script options, extracting identifying metadata and the HLS source.",
+            "F4": "The parsed id/title and HLS URL feed variant-playlist handling with request context. Explain the incomplete-data branch."
+          },
+          "sources": [
+            {
+              "path": "src/streamlink/plugins/mdstrm.py",
+              "lines": [
+                60,
+                160
+              ],
+              "sha256": "23208dfbbb2b17633c8fb465740f2010e518f6d6bfa34b886f8f18ecdea01e34"
+            }
+          ]
+        }
+      },
+      "source_note": "Other plugins or a generic validation framework description do not establish this author/iframe-specific path."
+    },
+    "conan:19": {
+      "question": "How does the package manager compute the final target platform and build platform dependency sets when a package is declared both as a runtime dependency and as a build-time tool dependency, while preventing duplication and preserving correct context information?",
+      "repository": "conan-io/conan",
+      "commit": "52f43d98fe44ab92d01317110488d0670c3e9e64",
+      "question_hash": "67fc4f56434dd3ba2a5f49a2fe639c47a6e7463db4007574f84e21989852154c",
+      "tracks": {
+        "primary": {
+          "facts": {
+            "F1": "Host and build requirements are separate contexts even for same package name",
+            "F2": "Requirement hash/equality include ref.name and build, avoiding accidental cross-context merging",
+            "F3": "Within compatible context graph propagation aggregates existing requirement information and detects conflicting revisions/visibility",
+            "F4": "ConanFileDependencies.host/build filter build False/True; host skips test/skip where applicable; do not globally deduplicate build and runtime into one context"
+          },
+          "sources": [
+            {
+              "path": "conan/internal/model/requires.py",
+              "lines": [
+                220,
+                249
+              ],
+              "sha256": "7762f98a2d17bdcc75620947572b60489892d11e84170361616b44b92c8b3a97"
+            },
+            {
+              "path": "conan/internal/graph/graph.py",
+              "lines": [
+                116,
+                146
+              ],
+              "sha256": "ac914ae89e754023b2d1d8ad4f5b26921dd31c567a6eea2d86e06ca77974ae22"
+            },
+            {
+              "path": "conan/internal/model/dependencies.py",
+              "lines": [
+                153,
+                186
+              ],
+              "sha256": "08f5e17a6a512a0ddad7fbd6adee04d047fbd8d61e0a1dc0d71c23531b980d3c"
+            }
+          ]
+        }
+      },
+      "source_note": "No duplication means context-aware aggregation, not globally collapsing host/build requirements."
+    },
+    "django:21": {
+      "question": "How should the migration system architecture handle the exception hierarchy to prevent irreversible operations from being executed, and what design pattern enables safe delegation of rollback decisions across multiple migration components?",
+      "repository": "django/django",
+      "commit": "14fc2e97036fc9d7acb55ada4f16f1aa3bdc5ec7",
+      "question_hash": "98a8a7edabf45144b071d67015aff8f74fd8825278d14a876ddfaa9b76aa689c",
+      "tracks": {
+        "primary": {
+          "facts": {
+            "F1": "IrreversibleError is the migrations-specific RuntimeError subclass",
+            "F2": "Migration.unapply phase 1 checks every operation.reversible before reverse database execution",
+            "F3": "Phase 2 calls database_backwards in reverse order using saved states; operations including RunPython/RunSQL implement reversible flags/guards",
+            "F4": "This prevents unsupported reversal, not all forward execution of irreversible operations; atomic guarantees depend on backend and operation/migration settings"
+          },
+          "sources": [
+            {
+              "path": "django/db/migrations/exceptions.py",
+              "lines": [
+                1,
+                40
+              ],
+              "sha256": "f4f604a2a51086a9af13c27fa3be450273d2f7b33dd8c6070581f6586bcb843d"
+            },
+            {
+              "path": "django/db/migrations/migration.py",
+              "lines": [
+                139,
+                202
+              ],
+              "sha256": "9bbdd05431271ed5cd33b0c7d6f77718b054134fb6edcd5d6e91a9f707f28931"
+            },
+            {
+              "path": "django/db/migrations/operations/special.py",
+              "lines": [
+                1,
+                60
+              ],
+              "sha256": "c210df76b0f3d5736a93c0a7908d149b8e38da5f104bfcee3269d974a7789ca9"
+            }
+          ]
+        }
+      },
+      "source_note": "Do not infer that irreversible forward migrations are prohibited or that every reverse operation is always one global transaction."
+    },
+    "pylint:14": {
+      "question": "How does a deep copying hook method with an extra parameter violate the protocol that Python's copy module expects?",
+      "repository": "pylint-dev/pylint",
+      "commit": "44740e5e5cdd2b80321a4f0ed4254213d058b9f6",
+      "question_hash": "d07b205c931badc31b462ed9bd265fc3a8db413a0210faf41e4f28e8ac3b43cf",
+      "tracks": {
+        "primary": {
+          "facts": {
+            "F1": "The deepcopy hook accepts self,memo; an extra mandatory other parameter breaks this call contract",
+            "F2": "SPECIAL_METHODS_PARAMS assigns __deepcopy__ one positional parameter excluding self",
+            "F3": "SpecialMethodsChecker._check_unexpected_method_signature checks mandatory/optional counts and emits unexpected-special-method-signature",
+            "F4": "Optional extra parameters and varargs are handled; not every syntactically longer signature is invalid"
+          },
+          "sources": [
+            {
+              "path": "pylint/checkers/utils.py",
+              "lines": [
+                116,
+                179
+              ],
+              "sha256": "e264e5e5f02c1683ee97c3ed2c392e15c7a8cf648681991e1406557e320beb12"
+            },
+            {
+              "path": "pylint/checkers/classes/special_methods_checker.py",
+              "lines": [
+                197,
+                245
+              ],
+              "sha256": "830c0b12faa5de1cf7cac4ac44914dc7af5e14c6a7fabc421727c3566e5003ec"
+            },
+            {
+              "path": "tests/functional/u/unexpected_special_method_signature.py",
+              "lines": [
+                19,
+                25
+              ],
+              "sha256": "e6b7cc3e68a6442077ad0e934614ebb14de27ebe960c125426259a75ca190988"
+            },
+            {
+              "path": "tests/functional/u/unexpected_special_method_signature.py",
+              "lines": [
+                87,
+                94
+              ],
+              "sha256": "37ee9c955b1c011d9da7d35c410bf04ce57e28f9e9edcf1c46e0ec8eab1e60df"
+            }
+          ]
+        }
+      },
+      "source_note": "The fixture's extra other argument is required. Distinguish it from an optional extra argument."
+    },
+    "requests:16": {
+      "question": "How does the SessionRedirectMixin handle the interplay between cookie extraction, cookie merging, and cookie preparation across multiple redirect hops while maintaining cookie jar consistency?",
+      "repository": "psf/requests",
+      "commit": "46e939b5525d9c72b677340985582b04b128478a",
+      "question_hash": "eeee60bf279b1d5ae11273834e74baebe72ab368bf4f8c7f5d03c9c797d0807f",
+      "tracks": {
+        "primary": {
+          "facts": {
+            "F1": "SessionRedirectMixin.resolve_redirects removes existing Cookie header on prepared request copy",
+            "F2": "Extract previous response cookies into prepared_request._cookies using original req and resp.raw before the mutated request is sent",
+            "F3": "merge_cookies with self.cookies then prepare_cookies regenerates Cookie header respecting cookie policy",
+            "F4": "After each sent redirect response extract cookies into session persistent jar and continue loop; do not simply reuse stale header or conflate request/session jars"
+          },
+          "sources": [
+            {
+              "path": "src/requests/sessions.py",
+              "lines": [
+                159,
+                182
+              ],
+              "sha256": "ed39acfa9007e6af0dd39f82af81932210197085aaa9e94f27d31dcd08f3e887"
+            },
+            {
+              "path": "src/requests/sessions.py",
+              "lines": [
+                234,
+                245
+              ],
+              "sha256": "3cad9b1cefbb27817dd54f74e3463f5d560d7f454979a342923484f317229f7d"
+            },
+            {
+              "path": "src/requests/sessions.py",
+              "lines": [
+                262,
+                280
+              ],
+              "sha256": "babe04c51077fb2fcdd1e6c9cdee198284ca35951b419cbe0dab89169a2b6305"
+            }
+          ]
+        }
+      },
+      "source_note": "Per-request jar and persistent session jar are distinct state."
+    },
+    "django:32": {
+      "question": "Why does the User model's unique constraint on the username field interact with Django's ORM transaction handling and what cascading effects would occur if this constraint were removed on an existing database with formset-based bulk operations?",
+      "repository": "django/django",
+      "commit": "14fc2e97036fc9d7acb55ada4f16f1aa3bdc5ec7",
+      "question_hash": "507a46dcc4f740e6fe3c22186ea393228aeded3ac2ca6eed5d83a103304c1038",
+      "tracks": {
+        "primary": {
+          "facts": {
+            "F1": "AbstractUser.username has unique=True and database uniqueness provides concurrent-write enforcement",
+            "F2": "BaseModelFormSet.validate_unique checks uniqueness using model metadata; DB-only constraint removal need not remove model-level validation",
+            "F3": "BaseModelFormSet.save loops form saves and does not itself wrap the whole formset in atomic; all-or-nothing requires an outer transaction; save_base may use mark_for_rollback_on_error",
+            "F4": "Removing DB uniqueness permits duplicates/races and can break natural-key authentication assumptions; transactions alone do not replace a uniqueness constraint"
+          },
+          "sources": [
+            {
+              "path": "django/contrib/auth/models.py",
+              "lines": [
+                450,
+                466
+              ],
+              "sha256": "5607fc35af2aedb1ea2c83689a9997a018ac8c4cd85cbbe9ef6435ce0548c91f"
+            },
+            {
+              "path": "django/forms/models.py",
+              "lines": [
+                798,
+                845
+              ],
+              "sha256": "798b0c005a7dea50f9d2f6ff6594b7ae33bed247c0506b79e87ce529b5e136ee"
+            },
+            {
+              "path": "django/db/models/base.py",
+              "lines": [
+                952,
+                957
+              ],
+              "sha256": "fd23f4aadeefc812ccfda3d43ac77e1f359a4bffd3891d6ec46fdd149920c637"
+            },
+            {
+              "path": "django/db/transaction.py",
+              "lines": [
+                100,
+                126
+              ],
+              "sha256": "2a09db0a6054567719346b493d2846361691c43e144258ac6af44067c046faf3"
+            },
+            {
+              "path": "django/contrib/auth/checks.py",
+              "lines": [
+                71,
+                99
+              ],
+              "sha256": "b5165d185355f1c98d0212f8d9998a6ed9b9760460f3830593421155689ccd77"
+            },
+            {
+              "path": "django/contrib/auth/base_user.py",
+              "lines": [
+                34,
+                40
+              ],
+              "sha256": "adfe4bb6e59f488c4925b084d6adc6520043191211773797b57fe86f2612004c"
+            },
+            {
+              "path": "django/forms/models.py",
+              "lines": [
+                920,
+                966
+              ],
+              "sha256": "7100bcd9765d53e8912a0d686c251bbc2c9e4ded05d1b16fe5d284478ee5ae8b"
+            }
+          ]
+        },
+        "formset regression model": {
+          "facts": {
+            "F1": "Identify the regression-test User declaring unique=True on username and distinguish it from the auth model.",
+            "F2": "Distinguish database uniqueness enforcement from model-level formset validation based on model metadata.",
+            "F3": "The formset saves forms individually. An outer transaction controls all-or-nothing rollback.",
+            "F4": "Dropping the database constraint permits duplicates under races; changing this test model alone has no effect on authentication."
+          },
+          "sources": [
+            {
+              "path": "tests/model_formsets_regress/models.py",
+              "lines": [
+                1,
+                9
+              ],
+              "sha256": "0cbe258ae8edfd72d95855e0a5b090207dff72a84550a5ac9c68f33594fa1481"
+            },
+            {
+              "path": "django/forms/models.py",
+              "lines": [
+                798,
+                845
+              ],
+              "sha256": "798b0c005a7dea50f9d2f6ff6594b7ae33bed247c0506b79e87ce529b5e136ee"
+            },
+            {
+              "path": "django/forms/models.py",
+              "lines": [
+                920,
+                966
+              ],
+              "sha256": "7100bcd9765d53e8912a0d686c251bbc2c9e4ded05d1b16fe5d284478ee5ae8b"
+            }
+          ]
+        }
+      },
+      "source_note": "Reference overstates automatic whole-formset atomicity; errors only trigger rollback within relevant transaction context."
+    },
+    "xarray:32": {
+      "question": "Why do performance bottlenecks emerge from the sequential invocation of from_variables(), from_xindex(), and assign_coords() operations on large datasets, and how does the overhead of variable materialization during coordinate transformation impact throughput compared to direct index assignment?",
+      "repository": "pydata/xarray",
+      "commit": "40119bf35c53fc222934894d842cfc07b2e264bf",
+      "question_hash": "3131c6f8efc05a9ff8d703da758970b9422a163245f632e4b2d74aeb0fb56735",
+      "tracks": {
+        "primary": {
+          "facts": {
+            "F1": "Index.from_variables builds a concrete index; Coordinates.from_xindex invokes index.create_variables then constructs coordinate/index mappings",
+            "F2": "assign_coords shallow-copies the object and updates coordinates via merge/alignment paths",
+            "F3": "Repeated wrapper/metadata/index construction and alignment are plausible overhead, but create_variables may reuse existing index-backed data",
+            "F4": "Do not claim unconditional deep copying/materialization of all arrays or proven primary bottleneck/speedup without implementation-specific evidence and measurement"
+          },
+          "sources": [
+            {
+              "path": "xarray/core/indexes.py",
+              "lines": [
+                168,
+                199
+              ],
+              "sha256": "3931074a655d21a3f99e5dbd7942c5438da4ef8a0411744fd32937121b20a5c3"
+            },
+            {
+              "path": "xarray/core/indexes.py",
+              "lines": [
+                780,
+                799
+              ],
+              "sha256": "e4a67104d7d5acc9c6f984e88b4e641654c219ec0991617d8405e85b61bc62b7"
+            },
+            {
+              "path": "xarray/core/coordinates.py",
+              "lines": [
+                363,
+                389
+              ],
+              "sha256": "a72eef06526d0a58f122ece4ae4ec065bec521d62a774742295c9be0f764dbd3"
+            },
+            {
+              "path": "xarray/core/common.py",
+              "lines": [
+                653,
+                665
+              ],
+              "sha256": "aec64674f61c22a61b8eb775b91449aba9c05ceded4ff8169e442dcebfdb98f4"
+            },
+            {
+              "path": "xarray/core/coordinates.py",
+              "lines": [
+                567,
+                603
+              ],
+              "sha256": "36ed483ebc0c27a1c812112d7871b3b176b73999af7108bdafcfe23dac24fd17"
+            }
+          ]
+        }
+      },
+      "source_note": "Source supports object construction and shallow-copy paths, not blanket array-data copying or measured performance dominance."
+    },
+    "streamlink:43": {
+      "question": "Why does the parameter that enables reduced-latency streaming mode in a platform-specific HLS stream implementation class's initialization affect HLS segment fetching performance and buffer management?",
+      "repository": "streamlink/streamlink",
+      "commit": "ab1f36560005253ca6a290a614730bf18a29a7f9",
+      "question_hash": "ab701deb903219981fac6fa2c0d288d72c0fc57846e44dd3d4120d217c7a7060",
+      "tracks": {
+        "primary": {
+          "facts": {
+            "F1": "KickHLSStream stores low_latency and uses custom reader/worker/parser classes",
+            "F2": "Reader clamps hls-live-edge to 1..2 and sets hls-segment-stream-data=True when low_latency",
+            "F3": "Worker uses reload_time='segment' and retains prefetch segments only in low-latency mode",
+            "F4": "Explain nearer-live/earlier streamed-data rationale conditionally; do not invent measured speedups, arbitrary buffer resizing or generic LL-HLS partial-segment features absent from this implementation"
+          },
+          "sources": [
+            {
+              "path": "src/streamlink/plugins/kick.py",
+              "lines": [
+                39,
+                124
+              ],
+              "sha256": "5475439e7581ff0db81c5d2220b2d7895c0e0061a662eb49033173c55d717e18"
+            }
+          ]
+        },
+        "Twitch": {
+          "facts": {
+            "F1": "TwitchHLSStream stores low_latency and selects custom reader/worker classes.",
+            "F2": "The reader reduces live edge and enables segment streaming in low latency mode.",
+            "F3": "The worker changes reload timing and conditionally retains prefetch segments.",
+            "F4": "Explain earlier segment availability and the buffering tradeoff without claiming a measured speedup."
+          },
+          "sources": [
+            {
+              "path": "src/streamlink/plugins/twitch.py",
+              "lines": [
+                172,
+                222
+              ],
+              "sha256": "6e6955bf8c52de9194eb3eb77177f48d1fe991c43142989d7d7118bcd509c049"
+            },
+            {
+              "path": "src/streamlink/plugins/twitch.py",
+              "lines": [
+                243,
+                267
+              ],
+              "sha256": "9f6d80a6735abbfafadf1201ddefeaeea50b5cfb8a6944c0d560a2f6ea5a4858"
+            }
+          ]
+        }
+      },
+      "source_note": "Reference is speculative and omits the concrete clamp/stream-data/reload/prefetch changes; more literal agreement need not mean better answer."
+    },
+    "sympy:26": {
+      "question": "Why does the abstract base class for N-dimensional arrays delegate object creation to the immutable dense storage implementation instead of providing its own initialization?",
+      "repository": "sympy/sympy",
+      "commit": "3c817ed8ab551d71e36907ce869afe5e4ca789ff",
+      "question_hash": "870efd43a5420d66048b4d53ee1928bd30607d9ed9ed4c98d05f182b5dba502a",
+      "tracks": {
+        "primary": {
+          "facts": {
+            "F1": "NDimArray.__new__ directly returns ImmutableDenseNDimArray(iterable,shape,...)",
+            "F2": "Base provides shared interface while concrete dense/sparse and mutable/immutable classes implement storage and behavior",
+            "F3": "ImmutableDenseNDimArray._new normalizes shape/data and creates a Basic-backed immutable concrete object",
+            "F4": "NDimArray is callable as a factory; do not claim calling it necessarily fails because Python ABC machinery prohibits instantiation"
+          },
+          "sources": [
+            {
+              "path": "sympy/tensor/array/ndim_array.py",
+              "lines": [
+                86,
+                148
+              ],
+              "sha256": "57a78815855afb7976e8d92300755b5a8822108393dab8981f0e330cde76b117"
+            },
+            {
+              "path": "sympy/tensor/array/dense_ndim_array.py",
+              "lines": [
+                132,
+                151
+              ],
+              "sha256": "9e0430e6e007a7e5229b97e305ab5dab34e1a5190b24ff08cb65669e1f3975d2"
+            }
+          ]
+        }
+      },
+      "source_note": "Abstract interface is a design description, not a prohibition on NDimArray(...) factory calls."
+    },
+    "conan:27": {
+      "question": "Why does the method that checks if a repository has uncommitted changes implement its own exclusion filtering instead of using git's built‑in pathspec options?",
+      "repository": "conan-io/conan",
+      "commit": "52f43d98fe44ab92d01317110488d0670c3e9e64",
+      "question_hash": "398215b212b50d4744d9bfeaa41a4bcf64d763ba47ead21a575bad12fa38deca",
+      "tracks": {
+        "primary": {
+          "facts": {
+            "F1": "Git.is_dirty runs git status with current-folder/root choice then parses status paths",
+            "F2": "Excluded patterns come from Git excluded argument/config and are applied with Python fnmatch after stripping output quotes",
+            "F3": "Returns whether any unexcluded changed/untracked paths remain",
+            "F4": "Pathspec quoting/portability/compatibility are possible explanations, not source-proven author intent or proof Git cannot exclude names with spaces"
+          },
+          "sources": [
+            {
+              "path": "conan/tools/scm/git.py",
+              "lines": [
+                132,
+                157
+              ],
+              "sha256": "4a54346012bcbdf012d08a51b98952b20601213ddc14dce04cd910b21485bfc6"
+            },
+            {
+              "path": "conan/tools/scm/git.py",
+              "lines": [
+                16,
+                37
+              ],
+              "sha256": "bc1235eb7055a0dfd2fb911b8eae4251651cd984ab93738fd4593a0e91c239ad"
+            }
+          ]
+        }
+      },
+      "source_note": "Reference's pathspec example uses problematic quoting; it is not evidence that Git pathspec cannot express such exclusions."
+    }
+  }
+}

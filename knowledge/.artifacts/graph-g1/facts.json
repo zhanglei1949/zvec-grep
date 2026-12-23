@@ -1,0 +1,2517 @@
+{
+  "inspection": {
+    "files": [
+      {
+        "anchors": [
+          {
+            "name": "build",
+            "node_id": "a0a1e02f2a1dba9a9e031065da456e3599a4e883112d5e31a293d28bce9b8201"
+          },
+          {
+            "name": "refresh",
+            "node_id": "d1b7f064e2537878bd34c852c732085f4f34e498b990c4c9cbfb3c2d1a2bd7f1"
+          }
+        ],
+        "bindings": [],
+        "complete": true,
+        "diagnostics": [],
+        "language": "markdown",
+        "module": null,
+        "nodes": [
+          {
+            "callable": false,
+            "entity_indices": [],
+            "id": "6029fe930a516e6092d98f722b7de18b8696e73d812f8520bd8cdbdcd3ced8d9",
+            "kind": "file",
+            "name": "",
+            "parent": null,
+            "path_addressable": false,
+            "qualified_name": [],
+            "span": {
+              "end": 180,
+              "start": 0
+            }
+          },
+          {
+            "callable": false,
+            "entity_indices": [],
+            "id": "a0a1e02f2a1dba9a9e031065da456e3599a4e883112d5e31a293d28bce9b8201",
+            "kind": "section",
+            "name": "Build",
+            "parent": "6029fe930a516e6092d98f722b7de18b8696e73d812f8520bd8cdbdcd3ced8d9",
+            "path_addressable": false,
+            "qualified_name": [
+              "build"
+            ],
+            "span": {
+              "end": 180,
+              "start": 0
+            }
+          },
+          {
+            "callable": false,
+            "entity_indices": [
+              1
+            ],
+            "id": "d1b7f064e2537878bd34c852c732085f4f34e498b990c4c9cbfb3c2d1a2bd7f1",
+            "kind": "section",
+            "name": "Refresh",
+            "parent": "a0a1e02f2a1dba9a9e031065da456e3599a4e883112d5e31a293d28bce9b8201",
+            "path_addressable": false,
+            "qualified_name": [
+              "refresh"
+            ],
+            "span": {
+              "end": 180,
+              "start": 80
+            }
+          }
+        ],
+        "references": [
+          {
+            "entity_indices": [
+              0
+            ],
+            "id": "20db36d3a78284850bdcb02ab7b5f639e80be0033b00ddee33bc93d40d9300d8",
+            "kind": "document_link",
+            "lookup": {
+              "destination": "query.md#search",
+              "kind": "document"
+            },
+            "owner": "a0a1e02f2a1dba9a9e031065da456e3599a4e883112d5e31a293d28bce9b8201",
+            "scope": 0,
+            "span": {
+              "end": 77,
+              "start": 52
+            }
+          },
+          {
+            "entity_indices": [
+              1
+            ],
+            "id": "2e572da5991ddf389f138314aef5c84ec73e301cfff085643a8d698d7d3be076",
+            "kind": "document_link",
+            "lookup": {
+              "destination": "start.md#start",
+              "kind": "document"
+            },
+            "owner": "d1b7f064e2537878bd34c852c732085f4f34e498b990c4c9cbfb3c2d1a2bd7f1",
+            "scope": 0,
+            "span": {
+              "end": 178,
+              "start": 148
+            }
+          }
+        ],
+        "rules_fingerprint": "ad648e1227ab9d944d1aac6ee7f1f0e2e7671ccc854efc8c15854db8751687ca",
+        "scopes": [
+          {
+            "kind": "module",
+            "owner": "6029fe930a516e6092d98f722b7de18b8696e73d812f8520bd8cdbdcd3ced8d9",
+            "parent": null
+          }
+        ],
+        "version": {
+          "decoded_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb",
+          "generation": "fixture-v1",
+          "path": "docs/build.md",
+          "raw_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb"
+        }
+      },
+      {
+        "anchors": [
+          {
+            "name": "search",
+            "node_id": "657c52ad3aea670f8dc6d9602cc1a1d88ed25c586ee96bae8bd11fb7ef2c35eb"
+          },
+          {
+            "name": "diagnostics",
+            "node_id": "5a7daee2687ab06a8c6308fcac750aa6dd6837b673a99e59f65ee8bf3783ac89"
+          }
+        ],
+        "bindings": [],
+        "complete": true,
+        "diagnostics": [],
+        "language": "markdown",
+        "module": null,
+        "nodes": [
+          {
+            "callable": false,
+            "entity_indices": [],
+            "id": "3dee0ff9293d30bcf9fb4431eac748eb83c983040daf26256fac4e0252337db2",
+            "kind": "file",
+            "name": "",
+            "parent": null,
+            "path_addressable": false,
+            "qualified_name": [],
+            "span": {
+              "end": 235,
+              "start": 0
+            }
+          },
+          {
+            "callable": false,
+            "entity_indices": [],
+            "id": "657c52ad3aea670f8dc6d9602cc1a1d88ed25c586ee96bae8bd11fb7ef2c35eb",
+            "kind": "section",
+            "name": "Search",
+            "parent": "3dee0ff9293d30bcf9fb4431eac748eb83c983040daf26256fac4e0252337db2",
+            "path_addressable": false,
+            "qualified_name": [
+              "search"
+            ],
+            "span": {
+              "end": 235,
+              "start": 0
+            }
+          },
+          {
+            "callable": false,
+            "entity_indices": [
+              1
+            ],
+            "id": "5a7daee2687ab06a8c6308fcac750aa6dd6837b673a99e59f65ee8bf3783ac89",
+            "kind": "section",
+            "name": "Diagnostics",
+            "parent": "657c52ad3aea670f8dc6d9602cc1a1d88ed25c586ee96bae8bd11fb7ef2c35eb",
+            "path_addressable": false,
+            "qualified_name": [
+              "diagnostics"
+            ],
+            "span": {
+              "end": 235,
+              "start": 73
+            }
+          }
+        ],
+        "references": [
+          {
+            "entity_indices": [
+              0
+            ],
+            "id": "457514a20f5c0353f3b26ae6c793f9d31010c8a7d6230b9fe8a6fc71fc1b9f75",
+            "kind": "document_link",
+            "lookup": {
+              "destination": "build.md#build",
+              "kind": "document"
+            },
+            "owner": "657c52ad3aea670f8dc6d9602cc1a1d88ed25c586ee96bae8bd11fb7ef2c35eb",
+            "scope": 0,
+            "span": {
+              "end": 70,
+              "start": 47
+            }
+          },
+          {
+            "entity_indices": [
+              1
+            ],
+            "id": "c19cf5bff290112f5d50d02de597885977bb3d60b4b1d8c61caf2b6b3609f889",
+            "kind": "document_link",
+            "lookup": {
+              "destination": "../rust/src/calc.rs",
+              "kind": "document"
+            },
+            "owner": "5a7daee2687ab06a8c6308fcac750aa6dd6837b673a99e59f65ee8bf3783ac89",
+            "scope": 0,
+            "span": {
+              "end": 124,
+              "start": 89
+            }
+          },
+          {
+            "entity_indices": [
+              1
+            ],
+            "id": "916d4863f530730d7f6de4f3d3142fa0514db232d29390ad1abc3c2080baca2c",
+            "kind": "document_link",
+            "lookup": {
+              "destination": "build.md#absent",
+              "kind": "document"
+            },
+            "owner": "5a7daee2687ab06a8c6308fcac750aa6dd6837b673a99e59f65ee8bf3783ac89",
+            "scope": 0,
+            "span": {
+              "end": 209,
+              "start": 176
+            }
+          }
+        ],
+        "rules_fingerprint": "ad648e1227ab9d944d1aac6ee7f1f0e2e7671ccc854efc8c15854db8751687ca",
+        "scopes": [
+          {
+            "kind": "module",
+            "owner": "3dee0ff9293d30bcf9fb4431eac748eb83c983040daf26256fac4e0252337db2",
+            "parent": null
+          }
+        ],
+        "version": {
+          "decoded_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728",
+          "generation": "fixture-v1",
+          "path": "docs/query.md",
+          "raw_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728"
+        }
+      },
+      {
+        "anchors": [
+          {
+            "name": "start",
+            "node_id": "058d1239c0146f9f987a1c8df090f5f36df323591bafc6e43c067f0a5d3b1864"
+          },
+          {
+            "name": "update",
+            "node_id": "5e145730f362a978264ab1ac445bab66dcb373abedb5cc5605f1c0659d939861"
+          }
+        ],
+        "bindings": [],
+        "complete": true,
+        "diagnostics": [],
+        "language": "markdown",
+        "module": null,
+        "nodes": [
+          {
+            "callable": false,
+            "entity_indices": [],
+            "id": "b65f5139feb6d3bda633ce74c9ceb5047e78723396ed95947c0e9bdf722dc30a",
+            "kind": "file",
+            "name": "",
+            "parent": null,
+            "path_addressable": false,
+            "qualified_name": [],
+            "span": {
+              "end": 131,
+              "start": 0
+            }
+          },
+          {
+            "callable": false,
+            "entity_indices": [],
+            "id": "058d1239c0146f9f987a1c8df090f5f36df323591bafc6e43c067f0a5d3b1864",
+            "kind": "section",
+            "name": "Start",
+            "parent": "b65f5139feb6d3bda633ce74c9ceb5047e78723396ed95947c0e9bdf722dc30a",
+            "path_addressable": false,
+            "qualified_name": [
+              "start"
+            ],
+            "span": {
+              "end": 131,
+              "start": 0
+            }
+          },
+          {
+            "callable": false,
+            "entity_indices": [
+              1
+            ],
+            "id": "5e145730f362a978264ab1ac445bab66dcb373abedb5cc5605f1c0659d939861",
+            "kind": "section",
+            "name": "Update",
+            "parent": "058d1239c0146f9f987a1c8df090f5f36df323591bafc6e43c067f0a5d3b1864",
+            "path_addressable": false,
+            "qualified_name": [
+              "update"
+            ],
+            "span": {
+              "end": 131,
+              "start": 69
+            }
+          }
+        ],
+        "references": [
+          {
+            "entity_indices": [
+              0
+            ],
+            "id": "b4d74f298995a86c868d3c501862d22bbf47316eb9ae9ef63443edeb7fdcc174",
+            "kind": "document_link",
+            "lookup": {
+              "destination": "build.md#build",
+              "kind": "document"
+            },
+            "owner": "058d1239c0146f9f987a1c8df090f5f36df323591bafc6e43c067f0a5d3b1864",
+            "scope": 0,
+            "span": {
+              "end": 37,
+              "start": 14
+            }
+          },
+          {
+            "entity_indices": [
+              0
+            ],
+            "id": "fea35526bd548d7d33cbee9c166e19e13430a20ed35aab9dee80401c7aace6fd",
+            "kind": "document_link",
+            "lookup": {
+              "destination": "query.md#search",
+              "kind": "document"
+            },
+            "owner": "058d1239c0146f9f987a1c8df090f5f36df323591bafc6e43c067f0a5d3b1864",
+            "scope": 0,
+            "span": {
+              "end": 66,
+              "start": 42
+            }
+          },
+          {
+            "entity_indices": [
+              1
+            ],
+            "id": "fd123d02c33dd98aaa476dc29580daed5a1e555b552f1f1cd50509455f336ac3",
+            "kind": "document_link",
+            "lookup": {
+              "destination": "build.md#refresh",
+              "kind": "document"
+            },
+            "owner": "5e145730f362a978264ab1ac445bab66dcb373abedb5cc5605f1c0659d939861",
+            "scope": 0,
+            "span": {
+              "end": 129,
+              "start": 102
+            }
+          }
+        ],
+        "rules_fingerprint": "ad648e1227ab9d944d1aac6ee7f1f0e2e7671ccc854efc8c15854db8751687ca",
+        "scopes": [
+          {
+            "kind": "module",
+            "owner": "b65f5139feb6d3bda633ce74c9ceb5047e78723396ed95947c0e9bdf722dc30a",
+            "parent": null
+          }
+        ],
+        "version": {
+          "decoded_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229",
+          "generation": "fixture-v1",
+          "path": "docs/start.md",
+          "raw_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229"
+        }
+      },
+      {
+        "anchors": [],
+        "bindings": [],
+        "complete": true,
+        "diagnostics": [],
+        "language": "python",
+        "module": {
+          "is_package": true,
+          "namespace": "fixture-python",
+          "path": [
+            "pkg"
+          ]
+        },
+        "nodes": [
+          {
+            "callable": false,
+            "entity_indices": [
+              0
+            ],
+            "id": "e76e60ac89c6f4a9ff8b7c313890b34be38402942d16e9fed6e95d3b650cc5ec",
+            "kind": "file",
+            "name": "",
+            "parent": null,
+            "path_addressable": false,
+            "qualified_name": [],
+            "span": {
+              "end": 44,
+              "start": 0
+            }
+          }
+        ],
+        "references": [],
+        "rules_fingerprint": "9b5f806588cb08a5480c9b943efb8fff86cc63e7f50d84c99591711f55fa2973",
+        "scopes": [
+          {
+            "kind": "module",
+            "owner": "e76e60ac89c6f4a9ff8b7c313890b34be38402942d16e9fed6e95d3b650cc5ec",
+            "parent": null
+          }
+        ],
+        "version": {
+          "decoded_digest": "95ca50f05a74ca10d8d1e965da7e6cae3eb829a9c9dcf3e57439f67f2fa07d80",
+          "generation": "fixture-v1",
+          "path": "python/pkg/__init__.py",
+          "raw_digest": "95ca50f05a74ca10d8d1e965da7e6cae3eb829a9c9dcf3e57439f67f2fa07d80"
+        }
+      },
+      {
+        "anchors": [],
+        "bindings": [
+          {
+            "name": "plus",
+            "scope": 0,
+            "target": {
+              "kind": "import",
+              "path": [
+                ".",
+                "calc",
+                "add"
+              ]
+            },
+            "visible_from": 0
+          },
+          {
+            "name": "calc",
+            "scope": 0,
+            "target": {
+              "kind": "import",
+              "path": [
+                "pkg",
+                "calc"
+              ]
+            },
+            "visible_from": 0
+          },
+          {
+            "name": "run",
+            "scope": 0,
+            "target": {
+              "id": "ded36b5ff5816b1c5a6f91e15da59aaf9c7eb2e21ec4cb06a14d7c303363695e",
+              "kind": "node"
+            },
+            "visible_from": 0
+          },
+          {
+            "name": "shadow",
+            "scope": 0,
+            "target": {
+              "id": "023665d357cd946e19330654b65503270ea4d713c6f0928d636775e948c2af98",
+              "kind": "node"
+            },
+            "visible_from": 0
+          },
+          {
+            "name": "plus",
+            "scope": 2,
+            "target": {
+              "kind": "dynamic"
+            },
+            "visible_from": 0
+          },
+          {
+            "name": "dynamic",
+            "scope": 0,
+            "target": {
+              "id": "ed190e555eabff4dae9c180f526785db14cd543dba0043c2bcab01a3466ab55a",
+              "kind": "node"
+            },
+            "visible_from": 0
+          },
+          {
+            "name": "obj",
+            "scope": 3,
+            "target": {
+              "kind": "dynamic"
+            },
+            "visible_from": 0
+          }
+        ],
+        "complete": true,
+        "diagnostics": [],
+        "language": "python",
+        "module": {
+          "is_package": false,
+          "namespace": "fixture-python",
+          "path": [
+            "pkg",
+            "app"
+          ]
+        },
+        "nodes": [
+          {
+            "callable": false,
+            "entity_indices": [],
+            "id": "66b3e2580f61292b8eb90469f1ee02683873d442635495cb7b010f8380a77933",
+            "kind": "file",
+            "name": "",
+            "parent": null,
+            "path_addressable": false,
+            "qualified_name": [],
+            "span": {
+              "end": 188,
+              "start": 0
+            }
+          },
+          {
+            "callable": true,
+            "entity_indices": [
+              0
+            ],
+            "id": "ded36b5ff5816b1c5a6f91e15da59aaf9c7eb2e21ec4cb06a14d7c303363695e",
+            "kind": "symbol",
+            "name": "run",
+            "parent": "66b3e2580f61292b8eb90469f1ee02683873d442635495cb7b010f8380a77933",
+            "path_addressable": true,
+            "qualified_name": [
+              "run"
+            ],
+            "span": {
+              "end": 100,
+              "start": 56
+            }
+          },
+          {
+            "callable": true,
+            "entity_indices": [
+              1
+            ],
+            "id": "023665d357cd946e19330654b65503270ea4d713c6f0928d636775e948c2af98",
+            "kind": "symbol",
+            "name": "shadow",
+            "parent": "66b3e2580f61292b8eb90469f1ee02683873d442635495cb7b010f8380a77933",
+            "path_addressable": true,
+            "qualified_name": [
+              "shadow"
+            ],
+            "span": {
+              "end": 142,
+              "start": 103
+            }
+          },
+          {
+            "callable": true,
+            "entity_indices": [
+              2
+            ],
+            "id": "ed190e555eabff4dae9c180f526785db14cd543dba0043c2bcab01a3466ab55a",
+            "kind": "symbol",
+            "name": "dynamic",
+            "parent": "66b3e2580f61292b8eb90469f1ee02683873d442635495cb7b010f8380a77933",
+            "path_addressable": true,
+            "qualified_name": [
+              "dynamic"
+            ],
+            "span": {
+              "end": 187,
+              "start": 145
+            }
+          }
+        ],
+        "references": [
+          {
+            "entity_indices": [],
+            "id": "bb5a7de7c3931fa9baffc1f75c1c4aa839743bf057b343907ce0bc0ec0dee6f4",
+            "kind": "import",
+            "lookup": {
+              "kind": "import",
+              "path": [
+                ".",
+                "calc",
+                "add"
+              ]
+            },
+            "owner": "66b3e2580f61292b8eb90469f1ee02683873d442635495cb7b010f8380a77933",
+            "scope": 0,
+            "span": {
+              "end": 29,
+              "start": 18
+            }
+          },
+          {
+            "entity_indices": [],
+            "id": "cc6eddcbf27a84760bce4528ff517703bc6d3006158471b19fdd538f9ea94463",
+            "kind": "import",
+            "lookup": {
+              "kind": "import",
+              "path": [
+                "pkg",
+                "calc"
+              ]
+            },
+            "owner": "66b3e2580f61292b8eb90469f1ee02683873d442635495cb7b010f8380a77933",
+            "scope": 0,
+            "span": {
+              "end": 53,
+              "start": 37
+            }
+          },
+          {
+            "entity_indices": [
+              0
+            ],
+            "id": "80b863caa73a773d3602bfcdcf23620cec19535217585927656afa7505445a8f",
+            "kind": "call",
+            "lookup": {
+              "kind": "name",
+              "parts": [
+                "calc",
+                "twice"
+              ]
+            },
+            "owner": "ded36b5ff5816b1c5a6f91e15da59aaf9c7eb2e21ec4cb06a14d7c303363695e",
+            "scope": 1,
+            "span": {
+              "end": 88,
+              "start": 78
+            }
+          },
+          {
+            "entity_indices": [
+              0
+            ],
+            "id": "694360414e2a11b53cd3f6b82fd12760dce250a7ab76ba9e5eeaa1ef36f48646",
+            "kind": "call",
+            "lookup": {
+              "kind": "name",
+              "parts": [
+                "plus"
+              ]
+            },
+            "owner": "ded36b5ff5816b1c5a6f91e15da59aaf9c7eb2e21ec4cb06a14d7c303363695e",
+            "scope": 1,
+            "span": {
+              "end": 93,
+              "start": 89
+            }
+          },
+          {
+            "entity_indices": [
+              1
+            ],
+            "id": "799d3cca92617df604a1b1d2b963f0b2a78f887cb543398d40418454ef530fb4",
+            "kind": "call",
+            "lookup": {
+              "kind": "name",
+              "parts": [
+                "plus"
+              ]
+            },
+            "owner": "023665d357cd946e19330654b65503270ea4d713c6f0928d636775e948c2af98",
+            "scope": 2,
+            "span": {
+              "end": 136,
+              "start": 132
+            }
+          },
+          {
+            "entity_indices": [
+              2
+            ],
+            "id": "35db54306c6b23afaf09da8cb5a7de8f2b2f2586c7f426f6c1aeef57621acd2d",
+            "kind": "call",
+            "lookup": {
+              "kind": "name",
+              "parts": [
+                "obj",
+                "execute"
+              ]
+            },
+            "owner": "ed190e555eabff4dae9c180f526785db14cd543dba0043c2bcab01a3466ab55a",
+            "scope": 3,
+            "span": {
+              "end": 185,
+              "start": 174
+            }
+          }
+        ],
+        "rules_fingerprint": "a70933fe8596af71a526e6e2f6a8e5600f408d5c00d312fa2678748cb1c70bed",
+        "scopes": [
+          {
+            "kind": "module",
+            "owner": "66b3e2580f61292b8eb90469f1ee02683873d442635495cb7b010f8380a77933",
+            "parent": null
+          },
+          {
+            "kind": "function",
+            "owner": "ded36b5ff5816b1c5a6f91e15da59aaf9c7eb2e21ec4cb06a14d7c303363695e",
+            "parent": 0
+          },
+          {
+            "kind": "function",
+            "owner": "023665d357cd946e19330654b65503270ea4d713c6f0928d636775e948c2af98",
+            "parent": 0
+          },
+          {
+            "kind": "function",
+            "owner": "ed190e555eabff4dae9c180f526785db14cd543dba0043c2bcab01a3466ab55a",
+            "parent": 0
+          }
+        ],
+        "version": {
+          "decoded_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5",
+          "generation": "fixture-v1",
+          "path": "python/pkg/app.py",
+          "raw_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5"
+        }
+      },
+      {
+        "anchors": [],
+        "bindings": [
+          {
+            "name": "add",
+            "scope": 0,
+            "target": {
+              "id": "900a032e72f3c1fc259ef26debbc0795de43755393bf9682d60debc134f97b40",
+              "kind": "node"
+            },
+            "visible_from": 0
+          },
+          {
+            "name": "a",
+            "scope": 1,
+            "target": {
+              "kind": "dynamic"
+            },
+            "visible_from": 0
+          },
+          {
+            "name": "b",
+            "scope": 1,
+            "target": {
+              "kind": "dynamic"
+            },
+            "visible_from": 0
+          },
+          {
+            "name": "twice",
+            "scope": 0,
+            "target": {
+              "id": "e3ddd0071ebc798421d673079e73b236486c5781142787d47056b9b5701c71ac",
+              "kind": "node"
+            },
+            "visible_from": 0
+          },
+          {
+            "name": "value",
+            "scope": 2,
+            "target": {
+              "kind": "dynamic"
+            },
+            "visible_from": 0
+          }
+        ],
+        "complete": true,
+        "diagnostics": [],
+        "language": "python",
+        "module": {
+          "is_package": false,
+          "namespace": "fixture-python",
+          "path": [
+            "pkg",
+            "calc"
+          ]
+        },
+        "nodes": [
+          {
+            "callable": false,
+            "entity_indices": [],
+            "id": "4faa39b930f60ce28ead50664ac2317af9a596a7ffc4dea375c5ab909984a668",
+            "kind": "file",
+            "name": "",
+            "parent": null,
+            "path_addressable": false,
+            "qualified_name": [],
+            "span": {
+              "end": 81,
+              "start": 0
+            }
+          },
+          {
+            "callable": true,
+            "entity_indices": [
+              0
+            ],
+            "id": "900a032e72f3c1fc259ef26debbc0795de43755393bf9682d60debc134f97b40",
+            "kind": "symbol",
+            "name": "add",
+            "parent": "4faa39b930f60ce28ead50664ac2317af9a596a7ffc4dea375c5ab909984a668",
+            "path_addressable": true,
+            "qualified_name": [
+              "add"
+            ],
+            "span": {
+              "end": 31,
+              "start": 0
+            }
+          },
+          {
+            "callable": true,
+            "entity_indices": [
+              1
+            ],
+            "id": "e3ddd0071ebc798421d673079e73b236486c5781142787d47056b9b5701c71ac",
+            "kind": "symbol",
+            "name": "twice",
+            "parent": "4faa39b930f60ce28ead50664ac2317af9a596a7ffc4dea375c5ab909984a668",
+            "path_addressable": true,
+            "qualified_name": [
+              "twice"
+            ],
+            "span": {
+              "end": 80,
+              "start": 34
+            }
+          }
+        ],
+        "references": [
+          {
+            "entity_indices": [
+              1
+            ],
+            "id": "4976c3b96640d7a025eb0f62232c60f92eb74ad8e86e7eb3da5e2cb7051ca7ea",
+            "kind": "call",
+            "lookup": {
+              "kind": "name",
+              "parts": [
+                "add"
+              ]
+            },
+            "owner": "e3ddd0071ebc798421d673079e73b236486c5781142787d47056b9b5701c71ac",
+            "scope": 2,
+            "span": {
+              "end": 66,
+              "start": 63
+            }
+          }
+        ],
+        "rules_fingerprint": "29002b269e310194c2fe8bc6e5dbf32c14bb7e4f51fff9451da5c05c27168939",
+        "scopes": [
+          {
+            "kind": "module",
+            "owner": "4faa39b930f60ce28ead50664ac2317af9a596a7ffc4dea375c5ab909984a668",
+            "parent": null
+          },
+          {
+            "kind": "function",
+            "owner": "900a032e72f3c1fc259ef26debbc0795de43755393bf9682d60debc134f97b40",
+            "parent": 0
+          },
+          {
+            "kind": "function",
+            "owner": "e3ddd0071ebc798421d673079e73b236486c5781142787d47056b9b5701c71ac",
+            "parent": 0
+          }
+        ],
+        "version": {
+          "decoded_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4",
+          "generation": "fixture-v1",
+          "path": "python/pkg/calc.py",
+          "raw_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4"
+        }
+      },
+      {
+        "anchors": [],
+        "bindings": [
+          {
+            "name": "add",
+            "scope": 0,
+            "target": {
+              "id": "7d778acfcc93786d74fe1f229b7e72b0dc6965e8cce7976b95c1a8352d6861a1",
+              "kind": "node"
+            },
+            "visible_from": 0
+          },
+          {
+            "name": "a",
+            "scope": 1,
+            "target": {
+              "kind": "dynamic"
+            },
+            "visible_from": 0
+          },
+          {
+            "name": "b",
+            "scope": 1,
+            "target": {
+              "kind": "dynamic"
+            },
+            "visible_from": 0
+          },
+          {
+            "name": "twice",
+            "scope": 0,
+            "target": {
+              "id": "abdcdbbb2a97cc509982707a25102e22d07305a230474759b19e07a38fa5f9a0",
+              "kind": "node"
+            },
+            "visible_from": 0
+          },
+          {
+            "name": "value",
+            "scope": 3,
+            "target": {
+              "kind": "dynamic"
+            },
+            "visible_from": 0
+          }
+        ],
+        "complete": true,
+        "diagnostics": [],
+        "language": "rust",
+        "module": {
+          "is_package": false,
+          "namespace": "fixture-rust",
+          "path": [
+            "calc"
+          ]
+        },
+        "nodes": [
+          {
+            "callable": false,
+            "entity_indices": [],
+            "id": "2d6ad1410449236ea575921be3c03eea1709a0dfb6cb46f6375f054566bb478b",
+            "kind": "file",
+            "name": "",
+            "parent": null,
+            "path_addressable": false,
+            "qualified_name": [],
+            "span": {
+              "end": 107,
+              "start": 0
+            }
+          },
+          {
+            "callable": true,
+            "entity_indices": [
+              0
+            ],
+            "id": "7d778acfcc93786d74fe1f229b7e72b0dc6965e8cce7976b95c1a8352d6861a1",
+            "kind": "symbol",
+            "name": "add",
+            "parent": "2d6ad1410449236ea575921be3c03eea1709a0dfb6cb46f6375f054566bb478b",
+            "path_addressable": true,
+            "qualified_name": [
+              "add"
+            ],
+            "span": {
+              "end": 47,
+              "start": 0
+            }
+          },
+          {
+            "callable": true,
+            "entity_indices": [
+              1
+            ],
+            "id": "abdcdbbb2a97cc509982707a25102e22d07305a230474759b19e07a38fa5f9a0",
+            "kind": "symbol",
+            "name": "twice",
+            "parent": "2d6ad1410449236ea575921be3c03eea1709a0dfb6cb46f6375f054566bb478b",
+            "path_addressable": true,
+            "qualified_name": [
+              "twice"
+            ],
+            "span": {
+              "end": 106,
+              "start": 49
+            }
+          }
+        ],
+        "references": [
+          {
+            "entity_indices": [
+              1
+            ],
+            "id": "cf0bb5a3b8c7927ac4de0da68ed738b7ca3cbca46241ef87ee04bd3cee60ef2e",
+            "kind": "call",
+            "lookup": {
+              "kind": "name",
+              "parts": [
+                "add"
+              ]
+            },
+            "owner": "abdcdbbb2a97cc509982707a25102e22d07305a230474759b19e07a38fa5f9a0",
+            "scope": 4,
+            "span": {
+              "end": 90,
+              "start": 87
+            }
+          }
+        ],
+        "rules_fingerprint": "696cbaf8f4718f9687bb32c5d4f8096448e933cd48a73f5a6e75b86710f4d822",
+        "scopes": [
+          {
+            "kind": "module",
+            "owner": "2d6ad1410449236ea575921be3c03eea1709a0dfb6cb46f6375f054566bb478b",
+            "parent": null
+          },
+          {
+            "kind": "function",
+            "owner": "7d778acfcc93786d74fe1f229b7e72b0dc6965e8cce7976b95c1a8352d6861a1",
+            "parent": 0
+          },
+          {
+            "kind": "block",
+            "owner": "7d778acfcc93786d74fe1f229b7e72b0dc6965e8cce7976b95c1a8352d6861a1",
+            "parent": 1
+          },
+          {
+            "kind": "function",
+            "owner": "abdcdbbb2a97cc509982707a25102e22d07305a230474759b19e07a38fa5f9a0",
+            "parent": 0
+          },
+          {
+            "kind": "block",
+            "owner": "abdcdbbb2a97cc509982707a25102e22d07305a230474759b19e07a38fa5f9a0",
+            "parent": 3
+          }
+        ],
+        "version": {
+          "decoded_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165",
+          "generation": "fixture-v1",
+          "path": "rust/src/calc.rs",
+          "raw_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165"
+        }
+      },
+      {
+        "anchors": [],
+        "bindings": [
+          {
+            "name": "calc",
+            "scope": 0,
+            "target": {
+              "id": "43898114234fffa5361830cab6c3537f498336638445f87deea3b4c0d63b7141",
+              "kind": "node"
+            },
+            "visible_from": 0
+          },
+          {
+            "name": "plus",
+            "scope": 0,
+            "target": {
+              "kind": "import",
+              "path": [
+                "crate",
+                "calc",
+                "add"
+              ]
+            },
+            "visible_from": 0
+          },
+          {
+            "name": "twice",
+            "scope": 0,
+            "target": {
+              "kind": "import",
+              "path": [
+                "crate",
+                "calc",
+                "twice"
+              ]
+            },
+            "visible_from": 0
+          },
+          {
+            "name": "run",
+            "scope": 0,
+            "target": {
+              "id": "03479cb5b817c19cd036d9ef8fad845c32c8afa2b1e88a45c5ef12b201a23d65",
+              "kind": "node"
+            },
+            "visible_from": 0
+          },
+          {
+            "name": "shadow",
+            "scope": 0,
+            "target": {
+              "id": "c7db1938f3315debffaf7f20d1ef04a18f4a8d8e74cb66db45d1aa1a56807bd4",
+              "kind": "node"
+            },
+            "visible_from": 0
+          },
+          {
+            "name": "plus",
+            "scope": 4,
+            "target": {
+              "kind": "dynamic"
+            },
+            "visible_from": 0
+          }
+        ],
+        "complete": true,
+        "diagnostics": [],
+        "language": "rust",
+        "module": {
+          "is_package": true,
+          "namespace": "fixture-rust",
+          "path": []
+        },
+        "nodes": [
+          {
+            "callable": false,
+            "entity_indices": [],
+            "id": "afe06949760cb265e8ec7571536320eac87a349d768849f53a483ca59271f92b",
+            "kind": "file",
+            "name": "",
+            "parent": null,
+            "path_addressable": false,
+            "qualified_name": [],
+            "span": {
+              "end": 168,
+              "start": 0
+            }
+          },
+          {
+            "callable": false,
+            "entity_indices": [
+              0
+            ],
+            "id": "43898114234fffa5361830cab6c3537f498336638445f87deea3b4c0d63b7141",
+            "kind": "module",
+            "name": "calc",
+            "parent": "afe06949760cb265e8ec7571536320eac87a349d768849f53a483ca59271f92b",
+            "path_addressable": false,
+            "qualified_name": [
+              "calc"
+            ],
+            "span": {
+              "end": 13,
+              "start": 0
+            }
+          },
+          {
+            "callable": true,
+            "entity_indices": [
+              1
+            ],
+            "id": "03479cb5b817c19cd036d9ef8fad845c32c8afa2b1e88a45c5ef12b201a23d65",
+            "kind": "symbol",
+            "name": "run",
+            "parent": "afe06949760cb265e8ec7571536320eac87a349d768849f53a483ca59271f92b",
+            "path_addressable": true,
+            "qualified_name": [
+              "run"
+            ],
+            "span": {
+              "end": 99,
+              "start": 54
+            }
+          },
+          {
+            "callable": true,
+            "entity_indices": [
+              2
+            ],
+            "id": "c7db1938f3315debffaf7f20d1ef04a18f4a8d8e74cb66db45d1aa1a56807bd4",
+            "kind": "symbol",
+            "name": "shadow",
+            "parent": "afe06949760cb265e8ec7571536320eac87a349d768849f53a483ca59271f92b",
+            "path_addressable": true,
+            "qualified_name": [
+              "shadow"
+            ],
+            "span": {
+              "end": 167,
+              "start": 101
+            }
+          }
+        ],
+        "references": [
+          {
+            "entity_indices": [],
+            "id": "a5758d21e3320047da203b9691d81c84bfab9208507d5f6673b39e058ab6e1a6",
+            "kind": "import",
+            "lookup": {
+              "kind": "import",
+              "path": [
+                "crate",
+                "calc",
+                "add"
+              ]
+            },
+            "owner": "afe06949760cb265e8ec7571536320eac87a349d768849f53a483ca59271f92b",
+            "scope": 0,
+            "span": {
+              "end": 43,
+              "start": 32
+            }
+          },
+          {
+            "entity_indices": [],
+            "id": "14f00d4b9a924e8671b3070cde29e9d32f74e487e89a634fbdf1b12f7950ee55",
+            "kind": "import",
+            "lookup": {
+              "kind": "import",
+              "path": [
+                "crate",
+                "calc",
+                "twice"
+              ]
+            },
+            "owner": "afe06949760cb265e8ec7571536320eac87a349d768849f53a483ca59271f92b",
+            "scope": 0,
+            "span": {
+              "end": 50,
+              "start": 45
+            }
+          },
+          {
+            "entity_indices": [
+              1
+            ],
+            "id": "22c5770f973e8de3b7b7f2997647ad574e0366a97638bebcbba23cdee129697a",
+            "kind": "call",
+            "lookup": {
+              "kind": "name",
+              "parts": [
+                "twice"
+              ]
+            },
+            "owner": "03479cb5b817c19cd036d9ef8fad845c32c8afa2b1e88a45c5ef12b201a23d65",
+            "scope": 3,
+            "span": {
+              "end": 85,
+              "start": 80
+            }
+          },
+          {
+            "entity_indices": [
+              1
+            ],
+            "id": "720759668969cd499e50833f2d6ee143371570b963ce313d6cc9e43ef93119b1",
+            "kind": "call",
+            "lookup": {
+              "kind": "name",
+              "parts": [
+                "plus"
+              ]
+            },
+            "owner": "03479cb5b817c19cd036d9ef8fad845c32c8afa2b1e88a45c5ef12b201a23d65",
+            "scope": 3,
+            "span": {
+              "end": 90,
+              "start": 86
+            }
+          },
+          {
+            "entity_indices": [
+              2
+            ],
+            "id": "71c07e0f8f4a8f0fc8f58a68d0a509d78cd28ecfb77d2aea83d1a81ab4379d81",
+            "kind": "call",
+            "lookup": {
+              "kind": "name",
+              "parts": [
+                "plus"
+              ]
+            },
+            "owner": "c7db1938f3315debffaf7f20d1ef04a18f4a8d8e74cb66db45d1aa1a56807bd4",
+            "scope": 5,
+            "span": {
+              "end": 159,
+              "start": 155
+            }
+          }
+        ],
+        "rules_fingerprint": "6c703dbd96ddd85cc7d0e783fedfdfa4339984dd74da8994b8b1a909f8ac2fd7",
+        "scopes": [
+          {
+            "kind": "module",
+            "owner": "afe06949760cb265e8ec7571536320eac87a349d768849f53a483ca59271f92b",
+            "parent": null
+          },
+          {
+            "kind": "module",
+            "owner": "43898114234fffa5361830cab6c3537f498336638445f87deea3b4c0d63b7141",
+            "parent": 0
+          },
+          {
+            "kind": "function",
+            "owner": "03479cb5b817c19cd036d9ef8fad845c32c8afa2b1e88a45c5ef12b201a23d65",
+            "parent": 0
+          },
+          {
+            "kind": "block",
+            "owner": "03479cb5b817c19cd036d9ef8fad845c32c8afa2b1e88a45c5ef12b201a23d65",
+            "parent": 2
+          },
+          {
+            "kind": "function",
+            "owner": "c7db1938f3315debffaf7f20d1ef04a18f4a8d8e74cb66db45d1aa1a56807bd4",
+            "parent": 0
+          },
+          {
+            "kind": "block",
+            "owner": "c7db1938f3315debffaf7f20d1ef04a18f4a8d8e74cb66db45d1aa1a56807bd4",
+            "parent": 4
+          }
+        ],
+        "version": {
+          "decoded_digest": "663c0795068d6b3f1c9796aa8c1304c49fed108a1a84eb8641614a2591bfbc93",
+          "generation": "fixture-v1",
+          "path": "rust/src/lib.rs",
+          "raw_digest": "663c0795068d6b3f1c9796aa8c1304c49fed108a1a84eb8641614a2591bfbc93"
+        }
+      }
+    ],
+    "references": [
+      {
+        "candidates": [
+          {
+            "node_id": "900a032e72f3c1fc259ef26debbc0795de43755393bf9682d60debc134f97b40",
+            "path": "python/pkg/calc.py",
+            "version": {
+              "decoded_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4",
+              "generation": "fixture-v1",
+              "path": "python/pkg/calc.py",
+              "raw_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4"
+            }
+          }
+        ],
+        "dependencies": [
+          {
+            "decoded_digest": "95ca50f05a74ca10d8d1e965da7e6cae3eb829a9c9dcf3e57439f67f2fa07d80",
+            "generation": "fixture-v1",
+            "path": "python/pkg/__init__.py",
+            "raw_digest": "95ca50f05a74ca10d8d1e965da7e6cae3eb829a9c9dcf3e57439f67f2fa07d80"
+          },
+          {
+            "decoded_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5",
+            "generation": "fixture-v1",
+            "path": "python/pkg/app.py",
+            "raw_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5"
+          },
+          {
+            "decoded_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4",
+            "generation": "fixture-v1",
+            "path": "python/pkg/calc.py",
+            "raw_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4"
+          }
+        ],
+        "reason": "explicit_module_path",
+        "reference": {
+          "entity_indices": [],
+          "id": "bb5a7de7c3931fa9baffc1f75c1c4aa839743bf057b343907ce0bc0ec0dee6f4",
+          "kind": "import",
+          "lookup": {
+            "kind": "import",
+            "path": [
+              ".",
+              "calc",
+              "add"
+            ]
+          },
+          "owner": "66b3e2580f61292b8eb90469f1ee02683873d442635495cb7b010f8380a77933",
+          "scope": 0,
+          "span": {
+            "end": 29,
+            "start": 18
+          }
+        },
+        "source": {
+          "decoded_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5",
+          "generation": "fixture-v1",
+          "path": "python/pkg/app.py",
+          "raw_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5"
+        },
+        "status": "resolved"
+      },
+      {
+        "candidates": [
+          {
+            "node_id": "4faa39b930f60ce28ead50664ac2317af9a596a7ffc4dea375c5ab909984a668",
+            "path": "python/pkg/calc.py",
+            "version": {
+              "decoded_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4",
+              "generation": "fixture-v1",
+              "path": "python/pkg/calc.py",
+              "raw_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4"
+            }
+          }
+        ],
+        "dependencies": [
+          {
+            "decoded_digest": "95ca50f05a74ca10d8d1e965da7e6cae3eb829a9c9dcf3e57439f67f2fa07d80",
+            "generation": "fixture-v1",
+            "path": "python/pkg/__init__.py",
+            "raw_digest": "95ca50f05a74ca10d8d1e965da7e6cae3eb829a9c9dcf3e57439f67f2fa07d80"
+          },
+          {
+            "decoded_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5",
+            "generation": "fixture-v1",
+            "path": "python/pkg/app.py",
+            "raw_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5"
+          },
+          {
+            "decoded_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4",
+            "generation": "fixture-v1",
+            "path": "python/pkg/calc.py",
+            "raw_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4"
+          }
+        ],
+        "reason": "explicit_module_path",
+        "reference": {
+          "entity_indices": [],
+          "id": "cc6eddcbf27a84760bce4528ff517703bc6d3006158471b19fdd538f9ea94463",
+          "kind": "import",
+          "lookup": {
+            "kind": "import",
+            "path": [
+              "pkg",
+              "calc"
+            ]
+          },
+          "owner": "66b3e2580f61292b8eb90469f1ee02683873d442635495cb7b010f8380a77933",
+          "scope": 0,
+          "span": {
+            "end": 53,
+            "start": 37
+          }
+        },
+        "source": {
+          "decoded_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5",
+          "generation": "fixture-v1",
+          "path": "python/pkg/app.py",
+          "raw_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5"
+        },
+        "status": "resolved"
+      },
+      {
+        "candidates": [
+          {
+            "node_id": "e3ddd0071ebc798421d673079e73b236486c5781142787d47056b9b5701c71ac",
+            "path": "python/pkg/calc.py",
+            "version": {
+              "decoded_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4",
+              "generation": "fixture-v1",
+              "path": "python/pkg/calc.py",
+              "raw_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4"
+            }
+          }
+        ],
+        "dependencies": [
+          {
+            "decoded_digest": "95ca50f05a74ca10d8d1e965da7e6cae3eb829a9c9dcf3e57439f67f2fa07d80",
+            "generation": "fixture-v1",
+            "path": "python/pkg/__init__.py",
+            "raw_digest": "95ca50f05a74ca10d8d1e965da7e6cae3eb829a9c9dcf3e57439f67f2fa07d80"
+          },
+          {
+            "decoded_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5",
+            "generation": "fixture-v1",
+            "path": "python/pkg/app.py",
+            "raw_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5"
+          },
+          {
+            "decoded_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4",
+            "generation": "fixture-v1",
+            "path": "python/pkg/calc.py",
+            "raw_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4"
+          }
+        ],
+        "reason": "lexical_binding",
+        "reference": {
+          "entity_indices": [
+            0
+          ],
+          "id": "80b863caa73a773d3602bfcdcf23620cec19535217585927656afa7505445a8f",
+          "kind": "call",
+          "lookup": {
+            "kind": "name",
+            "parts": [
+              "calc",
+              "twice"
+            ]
+          },
+          "owner": "ded36b5ff5816b1c5a6f91e15da59aaf9c7eb2e21ec4cb06a14d7c303363695e",
+          "scope": 1,
+          "span": {
+            "end": 88,
+            "start": 78
+          }
+        },
+        "source": {
+          "decoded_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5",
+          "generation": "fixture-v1",
+          "path": "python/pkg/app.py",
+          "raw_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5"
+        },
+        "status": "resolved"
+      },
+      {
+        "candidates": [
+          {
+            "node_id": "900a032e72f3c1fc259ef26debbc0795de43755393bf9682d60debc134f97b40",
+            "path": "python/pkg/calc.py",
+            "version": {
+              "decoded_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4",
+              "generation": "fixture-v1",
+              "path": "python/pkg/calc.py",
+              "raw_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4"
+            }
+          }
+        ],
+        "dependencies": [
+          {
+            "decoded_digest": "95ca50f05a74ca10d8d1e965da7e6cae3eb829a9c9dcf3e57439f67f2fa07d80",
+            "generation": "fixture-v1",
+            "path": "python/pkg/__init__.py",
+            "raw_digest": "95ca50f05a74ca10d8d1e965da7e6cae3eb829a9c9dcf3e57439f67f2fa07d80"
+          },
+          {
+            "decoded_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5",
+            "generation": "fixture-v1",
+            "path": "python/pkg/app.py",
+            "raw_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5"
+          },
+          {
+            "decoded_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4",
+            "generation": "fixture-v1",
+            "path": "python/pkg/calc.py",
+            "raw_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4"
+          }
+        ],
+        "reason": "lexical_binding",
+        "reference": {
+          "entity_indices": [
+            0
+          ],
+          "id": "694360414e2a11b53cd3f6b82fd12760dce250a7ab76ba9e5eeaa1ef36f48646",
+          "kind": "call",
+          "lookup": {
+            "kind": "name",
+            "parts": [
+              "plus"
+            ]
+          },
+          "owner": "ded36b5ff5816b1c5a6f91e15da59aaf9c7eb2e21ec4cb06a14d7c303363695e",
+          "scope": 1,
+          "span": {
+            "end": 93,
+            "start": 89
+          }
+        },
+        "source": {
+          "decoded_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5",
+          "generation": "fixture-v1",
+          "path": "python/pkg/app.py",
+          "raw_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5"
+        },
+        "status": "resolved"
+      },
+      {
+        "candidates": [],
+        "dependencies": [
+          {
+            "decoded_digest": "95ca50f05a74ca10d8d1e965da7e6cae3eb829a9c9dcf3e57439f67f2fa07d80",
+            "generation": "fixture-v1",
+            "path": "python/pkg/__init__.py",
+            "raw_digest": "95ca50f05a74ca10d8d1e965da7e6cae3eb829a9c9dcf3e57439f67f2fa07d80"
+          },
+          {
+            "decoded_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5",
+            "generation": "fixture-v1",
+            "path": "python/pkg/app.py",
+            "raw_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5"
+          },
+          {
+            "decoded_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4",
+            "generation": "fixture-v1",
+            "path": "python/pkg/calc.py",
+            "raw_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4"
+          }
+        ],
+        "reason": "shadowed_or_dynamic_binding",
+        "reference": {
+          "entity_indices": [
+            1
+          ],
+          "id": "799d3cca92617df604a1b1d2b963f0b2a78f887cb543398d40418454ef530fb4",
+          "kind": "call",
+          "lookup": {
+            "kind": "name",
+            "parts": [
+              "plus"
+            ]
+          },
+          "owner": "023665d357cd946e19330654b65503270ea4d713c6f0928d636775e948c2af98",
+          "scope": 2,
+          "span": {
+            "end": 136,
+            "start": 132
+          }
+        },
+        "source": {
+          "decoded_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5",
+          "generation": "fixture-v1",
+          "path": "python/pkg/app.py",
+          "raw_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5"
+        },
+        "status": "unresolved"
+      },
+      {
+        "candidates": [],
+        "dependencies": [
+          {
+            "decoded_digest": "95ca50f05a74ca10d8d1e965da7e6cae3eb829a9c9dcf3e57439f67f2fa07d80",
+            "generation": "fixture-v1",
+            "path": "python/pkg/__init__.py",
+            "raw_digest": "95ca50f05a74ca10d8d1e965da7e6cae3eb829a9c9dcf3e57439f67f2fa07d80"
+          },
+          {
+            "decoded_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5",
+            "generation": "fixture-v1",
+            "path": "python/pkg/app.py",
+            "raw_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5"
+          },
+          {
+            "decoded_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4",
+            "generation": "fixture-v1",
+            "path": "python/pkg/calc.py",
+            "raw_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4"
+          }
+        ],
+        "reason": "shadowed_or_dynamic_binding",
+        "reference": {
+          "entity_indices": [
+            2
+          ],
+          "id": "35db54306c6b23afaf09da8cb5a7de8f2b2f2586c7f426f6c1aeef57621acd2d",
+          "kind": "call",
+          "lookup": {
+            "kind": "name",
+            "parts": [
+              "obj",
+              "execute"
+            ]
+          },
+          "owner": "ed190e555eabff4dae9c180f526785db14cd543dba0043c2bcab01a3466ab55a",
+          "scope": 3,
+          "span": {
+            "end": 185,
+            "start": 174
+          }
+        },
+        "source": {
+          "decoded_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5",
+          "generation": "fixture-v1",
+          "path": "python/pkg/app.py",
+          "raw_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5"
+        },
+        "status": "unresolved"
+      },
+      {
+        "candidates": [
+          {
+            "node_id": "900a032e72f3c1fc259ef26debbc0795de43755393bf9682d60debc134f97b40",
+            "path": "python/pkg/calc.py",
+            "version": {
+              "decoded_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4",
+              "generation": "fixture-v1",
+              "path": "python/pkg/calc.py",
+              "raw_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4"
+            }
+          }
+        ],
+        "dependencies": [
+          {
+            "decoded_digest": "95ca50f05a74ca10d8d1e965da7e6cae3eb829a9c9dcf3e57439f67f2fa07d80",
+            "generation": "fixture-v1",
+            "path": "python/pkg/__init__.py",
+            "raw_digest": "95ca50f05a74ca10d8d1e965da7e6cae3eb829a9c9dcf3e57439f67f2fa07d80"
+          },
+          {
+            "decoded_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5",
+            "generation": "fixture-v1",
+            "path": "python/pkg/app.py",
+            "raw_digest": "e2075314e637aba1f3af336d57927e7dfa6ec27c84efb12df1f98ff71d3f9fa5"
+          },
+          {
+            "decoded_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4",
+            "generation": "fixture-v1",
+            "path": "python/pkg/calc.py",
+            "raw_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4"
+          }
+        ],
+        "reason": "lexical_binding",
+        "reference": {
+          "entity_indices": [
+            1
+          ],
+          "id": "4976c3b96640d7a025eb0f62232c60f92eb74ad8e86e7eb3da5e2cb7051ca7ea",
+          "kind": "call",
+          "lookup": {
+            "kind": "name",
+            "parts": [
+              "add"
+            ]
+          },
+          "owner": "e3ddd0071ebc798421d673079e73b236486c5781142787d47056b9b5701c71ac",
+          "scope": 2,
+          "span": {
+            "end": 66,
+            "start": 63
+          }
+        },
+        "source": {
+          "decoded_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4",
+          "generation": "fixture-v1",
+          "path": "python/pkg/calc.py",
+          "raw_digest": "7a4e4c17c2f69624e9c679c04791481c8d39f2e8b52a197fe8879bba08cc93c4"
+        },
+        "status": "resolved"
+      },
+      {
+        "candidates": [
+          {
+            "node_id": "7d778acfcc93786d74fe1f229b7e72b0dc6965e8cce7976b95c1a8352d6861a1",
+            "path": "rust/src/calc.rs",
+            "version": {
+              "decoded_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165",
+              "generation": "fixture-v1",
+              "path": "rust/src/calc.rs",
+              "raw_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165"
+            }
+          }
+        ],
+        "dependencies": [
+          {
+            "decoded_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165",
+            "generation": "fixture-v1",
+            "path": "rust/src/calc.rs",
+            "raw_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165"
+          },
+          {
+            "decoded_digest": "663c0795068d6b3f1c9796aa8c1304c49fed108a1a84eb8641614a2591bfbc93",
+            "generation": "fixture-v1",
+            "path": "rust/src/lib.rs",
+            "raw_digest": "663c0795068d6b3f1c9796aa8c1304c49fed108a1a84eb8641614a2591bfbc93"
+          }
+        ],
+        "reason": "lexical_binding",
+        "reference": {
+          "entity_indices": [
+            1
+          ],
+          "id": "cf0bb5a3b8c7927ac4de0da68ed738b7ca3cbca46241ef87ee04bd3cee60ef2e",
+          "kind": "call",
+          "lookup": {
+            "kind": "name",
+            "parts": [
+              "add"
+            ]
+          },
+          "owner": "abdcdbbb2a97cc509982707a25102e22d07305a230474759b19e07a38fa5f9a0",
+          "scope": 4,
+          "span": {
+            "end": 90,
+            "start": 87
+          }
+        },
+        "source": {
+          "decoded_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165",
+          "generation": "fixture-v1",
+          "path": "rust/src/calc.rs",
+          "raw_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165"
+        },
+        "status": "resolved"
+      },
+      {
+        "candidates": [
+          {
+            "node_id": "7d778acfcc93786d74fe1f229b7e72b0dc6965e8cce7976b95c1a8352d6861a1",
+            "path": "rust/src/calc.rs",
+            "version": {
+              "decoded_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165",
+              "generation": "fixture-v1",
+              "path": "rust/src/calc.rs",
+              "raw_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165"
+            }
+          }
+        ],
+        "dependencies": [
+          {
+            "decoded_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165",
+            "generation": "fixture-v1",
+            "path": "rust/src/calc.rs",
+            "raw_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165"
+          },
+          {
+            "decoded_digest": "663c0795068d6b3f1c9796aa8c1304c49fed108a1a84eb8641614a2591bfbc93",
+            "generation": "fixture-v1",
+            "path": "rust/src/lib.rs",
+            "raw_digest": "663c0795068d6b3f1c9796aa8c1304c49fed108a1a84eb8641614a2591bfbc93"
+          }
+        ],
+        "reason": "explicit_module_path",
+        "reference": {
+          "entity_indices": [],
+          "id": "a5758d21e3320047da203b9691d81c84bfab9208507d5f6673b39e058ab6e1a6",
+          "kind": "import",
+          "lookup": {
+            "kind": "import",
+            "path": [
+              "crate",
+              "calc",
+              "add"
+            ]
+          },
+          "owner": "afe06949760cb265e8ec7571536320eac87a349d768849f53a483ca59271f92b",
+          "scope": 0,
+          "span": {
+            "end": 43,
+            "start": 32
+          }
+        },
+        "source": {
+          "decoded_digest": "663c0795068d6b3f1c9796aa8c1304c49fed108a1a84eb8641614a2591bfbc93",
+          "generation": "fixture-v1",
+          "path": "rust/src/lib.rs",
+          "raw_digest": "663c0795068d6b3f1c9796aa8c1304c49fed108a1a84eb8641614a2591bfbc93"
+        },
+        "status": "resolved"
+      },
+      {
+        "candidates": [
+          {
+            "node_id": "abdcdbbb2a97cc509982707a25102e22d07305a230474759b19e07a38fa5f9a0",
+            "path": "rust/src/calc.rs",
+            "version": {
+              "decoded_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165",
+              "generation": "fixture-v1",
+              "path": "rust/src/calc.rs",
+              "raw_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165"
+            }
+          }
+        ],
+        "dependencies": [
+          {
+            "decoded_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165",
+            "generation": "fixture-v1",
+            "path": "rust/src/calc.rs",
+            "raw_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165"
+          },
+          {
+            "decoded_digest": "663c0795068d6b3f1c9796aa8c1304c49fed108a1a84eb8641614a2591bfbc93",
+            "generation": "fixture-v1",
+            "path": "rust/src/lib.rs",
+            "raw_digest": "663c0795068d6b3f1c9796aa8c1304c49fed108a1a84eb8641614a2591bfbc93"
+          }
+        ],
+        "reason": "explicit_module_path",
+        "reference": {
+          "entity_indices": [],
+          "id": "14f00d4b9a924e8671b3070cde29e9d32f74e487e89a634fbdf1b12f7950ee55",
+          "kind": "import",
+          "lookup": {
+            "kind": "import",
+            "path": [
+              "crate",
+              "calc",
+              "twice"
+            ]
+          },
+          "owner": "afe06949760cb265e8ec7571536320eac87a349d768849f53a483ca59271f92b",
+          "scope": 0,
+          "span": {
+            "end": 50,
+            "start": 45
+          }
+        },
+        "source": {
+          "decoded_digest": "663c0795068d6b3f1c9796aa8c1304c49fed108a1a84eb8641614a2591bfbc93",
+          "generation": "fixture-v1",
+          "path": "rust/src/lib.rs",
+          "raw_digest": "663c0795068d6b3f1c9796aa8c1304c49fed108a1a84eb8641614a2591bfbc93"
+        },
+        "status": "resolved"
+      },
+      {
+        "candidates": [
+          {
+            "node_id": "abdcdbbb2a97cc509982707a25102e22d07305a230474759b19e07a38fa5f9a0",
+            "path": "rust/src/calc.rs",
+            "version": {
+              "decoded_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165",
+              "generation": "fixture-v1",
+              "path": "rust/src/calc.rs",
+              "raw_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165"
+            }
+          }
+        ],
+        "dependencies": [
+          {
+            "decoded_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165",
+            "generation": "fixture-v1",
+            "path": "rust/src/calc.rs",
+            "raw_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165"
+          },
+          {
+            "decoded_digest": "663c0795068d6b3f1c9796aa8c1304c49fed108a1a84eb8641614a2591bfbc93",
+            "generation": "fixture-v1",
+            "path": "rust/src/lib.rs",
+            "raw_digest": "663c0795068d6b3f1c9796aa8c1304c49fed108a1a84eb8641614a2591bfbc93"
+          }
+        ],
+        "reason": "lexical_binding",
+        "reference": {
+          "entity_indices": [
+            1
+          ],
+          "id": "22c5770f973e8de3b7b7f2997647ad574e0366a97638bebcbba23cdee129697a",
+          "kind": "call",
+          "lookup": {
+            "kind": "name",
+            "parts": [
+              "twice"
+            ]
+          },
+          "owner": "03479cb5b817c19cd036d9ef8fad845c32c8afa2b1e88a45c5ef12b201a23d65",
+          "scope": 3,
+          "span": {
+            "end": 85,
+            "start": 80
+          }
+        },
+        "source": {
+          "decoded_digest": "663c0795068d6b3f1c9796aa8c1304c49fed108a1a84eb8641614a2591bfbc93",
+          "generation": "fixture-v1",
+          "path": "rust/src/lib.rs",
+          "raw_digest": "663c0795068d6b3f1c9796aa8c1304c49fed108a1a84eb8641614a2591bfbc93"
+        },
+        "status": "resolved"
+      },
+      {
+        "candidates": [
+          {
+            "node_id": "7d778acfcc93786d74fe1f229b7e72b0dc6965e8cce7976b95c1a8352d6861a1",
+            "path": "rust/src/calc.rs",
+            "version": {
+              "decoded_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165",
+              "generation": "fixture-v1",
+              "path": "rust/src/calc.rs",
+              "raw_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165"
+            }
+          }
+        ],
+        "dependencies": [
+          {
+            "decoded_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165",
+            "generation": "fixture-v1",
+            "path": "rust/src/calc.rs",
+            "raw_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165"
+          },
+          {
+            "decoded_digest": "663c0795068d6b3f1c9796aa8c1304c49fed108a1a84eb8641614a2591bfbc93",
+            "generation": "fixture-v1",
+            "path": "rust/src/lib.rs",
+            "raw_digest": "663c0795068d6b3f1c9796aa8c1304c49fed108a1a84eb8641614a2591bfbc93"
+          }
+        ],
+        "reason": "lexical_binding",
+        "reference": {
+          "entity_indices": [
+            1
+          ],
+          "id": "720759668969cd499e50833f2d6ee143371570b963ce313d6cc9e43ef93119b1",
+          "kind": "call",
+          "lookup": {
+            "kind": "name",
+            "parts": [
+              "plus"
+            ]
+          },
+          "owner": "03479cb5b817c19cd036d9ef8fad845c32c8afa2b1e88a45c5ef12b201a23d65",
+          "scope": 3,
+          "span": {
+            "end": 90,
+            "start": 86
+          }
+        },
+        "source": {
+          "decoded_digest": "663c0795068d6b3f1c9796aa8c1304c49fed108a1a84eb8641614a2591bfbc93",
+          "generation": "fixture-v1",
+          "path": "rust/src/lib.rs",
+          "raw_digest": "663c0795068d6b3f1c9796aa8c1304c49fed108a1a84eb8641614a2591bfbc93"
+        },
+        "status": "resolved"
+      },
+      {
+        "candidates": [],
+        "dependencies": [
+          {
+            "decoded_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165",
+            "generation": "fixture-v1",
+            "path": "rust/src/calc.rs",
+            "raw_digest": "083a01c1621a52b8df9f782f965a1b557fec1d3b613a3fcfcd46bc62d96c5165"
+          },
+          {
+            "decoded_digest": "663c0795068d6b3f1c9796aa8c1304c49fed108a1a84eb8641614a2591bfbc93",
+            "generation": "fixture-v1",
+            "path": "rust/src/lib.rs",
+            "raw_digest": "663c0795068d6b3f1c9796aa8c1304c49fed108a1a84eb8641614a2591bfbc93"
+          }
+        ],
+        "reason": "shadowed_or_dynamic_binding",
+        "reference": {
+          "entity_indices": [
+            2
+          ],
+          "id": "71c07e0f8f4a8f0fc8f58a68d0a509d78cd28ecfb77d2aea83d1a81ab4379d81",
+          "kind": "call",
+          "lookup": {
+            "kind": "name",
+            "parts": [
+              "plus"
+            ]
+          },
+          "owner": "c7db1938f3315debffaf7f20d1ef04a18f4a8d8e74cb66db45d1aa1a56807bd4",
+          "scope": 5,
+          "span": {
+            "end": 159,
+            "start": 155
+          }
+        },
+        "source": {
+          "decoded_digest": "663c0795068d6b3f1c9796aa8c1304c49fed108a1a84eb8641614a2591bfbc93",
+          "generation": "fixture-v1",
+          "path": "rust/src/lib.rs",
+          "raw_digest": "663c0795068d6b3f1c9796aa8c1304c49fed108a1a84eb8641614a2591bfbc93"
+        },
+        "status": "unresolved"
+      },
+      {
+        "candidates": [
+          {
+            "node_id": "657c52ad3aea670f8dc6d9602cc1a1d88ed25c586ee96bae8bd11fb7ef2c35eb",
+            "path": "docs/query.md",
+            "version": {
+              "decoded_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728",
+              "generation": "fixture-v1",
+              "path": "docs/query.md",
+              "raw_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728"
+            }
+          }
+        ],
+        "dependencies": [
+          {
+            "decoded_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb",
+            "generation": "fixture-v1",
+            "path": "docs/build.md",
+            "raw_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb"
+          },
+          {
+            "decoded_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728",
+            "generation": "fixture-v1",
+            "path": "docs/query.md",
+            "raw_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728"
+          },
+          {
+            "decoded_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229",
+            "generation": "fixture-v1",
+            "path": "docs/start.md",
+            "raw_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229"
+          }
+        ],
+        "reason": "explicit_document_link",
+        "reference": {
+          "entity_indices": [
+            0
+          ],
+          "id": "20db36d3a78284850bdcb02ab7b5f639e80be0033b00ddee33bc93d40d9300d8",
+          "kind": "document_link",
+          "lookup": {
+            "destination": "query.md#search",
+            "kind": "document"
+          },
+          "owner": "a0a1e02f2a1dba9a9e031065da456e3599a4e883112d5e31a293d28bce9b8201",
+          "scope": 0,
+          "span": {
+            "end": 77,
+            "start": 52
+          }
+        },
+        "source": {
+          "decoded_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb",
+          "generation": "fixture-v1",
+          "path": "docs/build.md",
+          "raw_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb"
+        },
+        "status": "resolved"
+      },
+      {
+        "candidates": [
+          {
+            "node_id": "058d1239c0146f9f987a1c8df090f5f36df323591bafc6e43c067f0a5d3b1864",
+            "path": "docs/start.md",
+            "version": {
+              "decoded_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229",
+              "generation": "fixture-v1",
+              "path": "docs/start.md",
+              "raw_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229"
+            }
+          }
+        ],
+        "dependencies": [
+          {
+            "decoded_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb",
+            "generation": "fixture-v1",
+            "path": "docs/build.md",
+            "raw_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb"
+          },
+          {
+            "decoded_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728",
+            "generation": "fixture-v1",
+            "path": "docs/query.md",
+            "raw_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728"
+          },
+          {
+            "decoded_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229",
+            "generation": "fixture-v1",
+            "path": "docs/start.md",
+            "raw_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229"
+          }
+        ],
+        "reason": "explicit_document_link",
+        "reference": {
+          "entity_indices": [
+            1
+          ],
+          "id": "2e572da5991ddf389f138314aef5c84ec73e301cfff085643a8d698d7d3be076",
+          "kind": "document_link",
+          "lookup": {
+            "destination": "start.md#start",
+            "kind": "document"
+          },
+          "owner": "d1b7f064e2537878bd34c852c732085f4f34e498b990c4c9cbfb3c2d1a2bd7f1",
+          "scope": 0,
+          "span": {
+            "end": 178,
+            "start": 148
+          }
+        },
+        "source": {
+          "decoded_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb",
+          "generation": "fixture-v1",
+          "path": "docs/build.md",
+          "raw_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb"
+        },
+        "status": "resolved"
+      },
+      {
+        "candidates": [
+          {
+            "node_id": "a0a1e02f2a1dba9a9e031065da456e3599a4e883112d5e31a293d28bce9b8201",
+            "path": "docs/build.md",
+            "version": {
+              "decoded_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb",
+              "generation": "fixture-v1",
+              "path": "docs/build.md",
+              "raw_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb"
+            }
+          }
+        ],
+        "dependencies": [
+          {
+            "decoded_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb",
+            "generation": "fixture-v1",
+            "path": "docs/build.md",
+            "raw_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb"
+          },
+          {
+            "decoded_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728",
+            "generation": "fixture-v1",
+            "path": "docs/query.md",
+            "raw_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728"
+          },
+          {
+            "decoded_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229",
+            "generation": "fixture-v1",
+            "path": "docs/start.md",
+            "raw_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229"
+          }
+        ],
+        "reason": "explicit_document_link",
+        "reference": {
+          "entity_indices": [
+            0
+          ],
+          "id": "457514a20f5c0353f3b26ae6c793f9d31010c8a7d6230b9fe8a6fc71fc1b9f75",
+          "kind": "document_link",
+          "lookup": {
+            "destination": "build.md#build",
+            "kind": "document"
+          },
+          "owner": "657c52ad3aea670f8dc6d9602cc1a1d88ed25c586ee96bae8bd11fb7ef2c35eb",
+          "scope": 0,
+          "span": {
+            "end": 70,
+            "start": 47
+          }
+        },
+        "source": {
+          "decoded_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728",
+          "generation": "fixture-v1",
+          "path": "docs/query.md",
+          "raw_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728"
+        },
+        "status": "resolved"
+      },
+      {
+        "candidates": [],
+        "dependencies": [
+          {
+            "decoded_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb",
+            "generation": "fixture-v1",
+            "path": "docs/build.md",
+            "raw_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb"
+          },
+          {
+            "decoded_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728",
+            "generation": "fixture-v1",
+            "path": "docs/query.md",
+            "raw_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728"
+          },
+          {
+            "decoded_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229",
+            "generation": "fixture-v1",
+            "path": "docs/start.md",
+            "raw_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229"
+          }
+        ],
+        "reason": "unsupported_graph_target",
+        "reference": {
+          "entity_indices": [
+            1
+          ],
+          "id": "c19cf5bff290112f5d50d02de597885977bb3d60b4b1d8c61caf2b6b3609f889",
+          "kind": "document_link",
+          "lookup": {
+            "destination": "../rust/src/calc.rs",
+            "kind": "document"
+          },
+          "owner": "5a7daee2687ab06a8c6308fcac750aa6dd6837b673a99e59f65ee8bf3783ac89",
+          "scope": 0,
+          "span": {
+            "end": 124,
+            "start": 89
+          }
+        },
+        "source": {
+          "decoded_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728",
+          "generation": "fixture-v1",
+          "path": "docs/query.md",
+          "raw_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728"
+        },
+        "status": "unsupported"
+      },
+      {
+        "candidates": [],
+        "dependencies": [
+          {
+            "decoded_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb",
+            "generation": "fixture-v1",
+            "path": "docs/build.md",
+            "raw_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb"
+          },
+          {
+            "decoded_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728",
+            "generation": "fixture-v1",
+            "path": "docs/query.md",
+            "raw_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728"
+          },
+          {
+            "decoded_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229",
+            "generation": "fixture-v1",
+            "path": "docs/start.md",
+            "raw_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229"
+          }
+        ],
+        "reason": "anchor_not_found",
+        "reference": {
+          "entity_indices": [
+            1
+          ],
+          "id": "916d4863f530730d7f6de4f3d3142fa0514db232d29390ad1abc3c2080baca2c",
+          "kind": "document_link",
+          "lookup": {
+            "destination": "build.md#absent",
+            "kind": "document"
+          },
+          "owner": "5a7daee2687ab06a8c6308fcac750aa6dd6837b673a99e59f65ee8bf3783ac89",
+          "scope": 0,
+          "span": {
+            "end": 209,
+            "start": 176
+          }
+        },
+        "source": {
+          "decoded_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728",
+          "generation": "fixture-v1",
+          "path": "docs/query.md",
+          "raw_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728"
+        },
+        "status": "unresolved"
+      },
+      {
+        "candidates": [
+          {
+            "node_id": "a0a1e02f2a1dba9a9e031065da456e3599a4e883112d5e31a293d28bce9b8201",
+            "path": "docs/build.md",
+            "version": {
+              "decoded_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb",
+              "generation": "fixture-v1",
+              "path": "docs/build.md",
+              "raw_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb"
+            }
+          }
+        ],
+        "dependencies": [
+          {
+            "decoded_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb",
+            "generation": "fixture-v1",
+            "path": "docs/build.md",
+            "raw_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb"
+          },
+          {
+            "decoded_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728",
+            "generation": "fixture-v1",
+            "path": "docs/query.md",
+            "raw_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728"
+          },
+          {
+            "decoded_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229",
+            "generation": "fixture-v1",
+            "path": "docs/start.md",
+            "raw_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229"
+          }
+        ],
+        "reason": "explicit_document_link",
+        "reference": {
+          "entity_indices": [
+            0
+          ],
+          "id": "b4d74f298995a86c868d3c501862d22bbf47316eb9ae9ef63443edeb7fdcc174",
+          "kind": "document_link",
+          "lookup": {
+            "destination": "build.md#build",
+            "kind": "document"
+          },
+          "owner": "058d1239c0146f9f987a1c8df090f5f36df323591bafc6e43c067f0a5d3b1864",
+          "scope": 0,
+          "span": {
+            "end": 37,
+            "start": 14
+          }
+        },
+        "source": {
+          "decoded_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229",
+          "generation": "fixture-v1",
+          "path": "docs/start.md",
+          "raw_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229"
+        },
+        "status": "resolved"
+      },
+      {
+        "candidates": [
+          {
+            "node_id": "657c52ad3aea670f8dc6d9602cc1a1d88ed25c586ee96bae8bd11fb7ef2c35eb",
+            "path": "docs/query.md",
+            "version": {
+              "decoded_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728",
+              "generation": "fixture-v1",
+              "path": "docs/query.md",
+              "raw_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728"
+            }
+          }
+        ],
+        "dependencies": [
+          {
+            "decoded_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb",
+            "generation": "fixture-v1",
+            "path": "docs/build.md",
+            "raw_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb"
+          },
+          {
+            "decoded_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728",
+            "generation": "fixture-v1",
+            "path": "docs/query.md",
+            "raw_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728"
+          },
+          {
+            "decoded_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229",
+            "generation": "fixture-v1",
+            "path": "docs/start.md",
+            "raw_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229"
+          }
+        ],
+        "reason": "explicit_document_link",
+        "reference": {
+          "entity_indices": [
+            0
+          ],
+          "id": "fea35526bd548d7d33cbee9c166e19e13430a20ed35aab9dee80401c7aace6fd",
+          "kind": "document_link",
+          "lookup": {
+            "destination": "query.md#search",
+            "kind": "document"
+          },
+          "owner": "058d1239c0146f9f987a1c8df090f5f36df323591bafc6e43c067f0a5d3b1864",
+          "scope": 0,
+          "span": {
+            "end": 66,
+            "start": 42
+          }
+        },
+        "source": {
+          "decoded_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229",
+          "generation": "fixture-v1",
+          "path": "docs/start.md",
+          "raw_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229"
+        },
+        "status": "resolved"
+      },
+      {
+        "candidates": [
+          {
+            "node_id": "d1b7f064e2537878bd34c852c732085f4f34e498b990c4c9cbfb3c2d1a2bd7f1",
+            "path": "docs/build.md",
+            "version": {
+              "decoded_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb",
+              "generation": "fixture-v1",
+              "path": "docs/build.md",
+              "raw_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb"
+            }
+          }
+        ],
+        "dependencies": [
+          {
+            "decoded_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb",
+            "generation": "fixture-v1",
+            "path": "docs/build.md",
+            "raw_digest": "5d846d9ace54a93ced3a159ebf58c63298d62d0ae7acfa3a85802e342635a1cb"
+          },
+          {
+            "decoded_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728",
+            "generation": "fixture-v1",
+            "path": "docs/query.md",
+            "raw_digest": "aa326f6d5bd430ae76f217798b4ffe71c2cfcfe2afe621eeb071a320e6ba9728"
+          },
+          {
+            "decoded_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229",
+            "generation": "fixture-v1",
+            "path": "docs/start.md",
+            "raw_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229"
+          }
+        ],
+        "reason": "explicit_document_link",
+        "reference": {
+          "entity_indices": [
+            1
+          ],
+          "id": "fd123d02c33dd98aaa476dc29580daed5a1e555b552f1f1cd50509455f336ac3",
+          "kind": "document_link",
+          "lookup": {
+            "destination": "build.md#refresh",
+            "kind": "document"
+          },
+          "owner": "5e145730f362a978264ab1ac445bab66dcb373abedb5cc5605f1c0659d939861",
+          "scope": 0,
+          "span": {
+            "end": 129,
+            "start": 102
+          }
+        },
+        "source": {
+          "decoded_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229",
+          "generation": "fixture-v1",
+          "path": "docs/start.md",
+          "raw_digest": "b5f552bf04dc0a48c0e263cdcf165c03e5fa07f1c285153feccb7432c766f229"
+        },
+        "status": "resolved"
+      }
+    ]
+  },
+  "published": false,
+  "search_ready": false,
+  "stage": "G1 candidate facts only"
+}

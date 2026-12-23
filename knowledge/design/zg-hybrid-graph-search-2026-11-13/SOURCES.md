@@ -1,0 +1,36 @@
+# zg 融合查询设计源码接入点
+
+本页固定到当前 main `08120405e7c324eb0ae54dc95fa0c2fa0bd49954`。链接证明现有能力与待调整位置，不表示设计已实现。外部系统的实现证据复用[前置调研源码索引](../../research/code-graph-retrieval-2026-11-13/SOURCES.md)。
+
+| ID | 文件与位置 | 当前行为与设计接入点 |
+| --- | --- | --- |
+| S1 | [pipeline.rs 168 至 253](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/pipelines/indexed_search/pipeline.rs#L168-L253) | `search_workspace_index`，召回、RRF、加载、排序的主顺序；新增图阶段需放在最终截断前 |
+| S2 | [pipeline.rs 509 至 638](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/pipelines/indexed_search/pipeline.rs#L509-L638) | `fuse_candidates`、`load_candidates`、`candidate_to_hit`；目前要求有检索片段，需支持按 ID 加载的图/符号证据 |
+| S3 | [ranking/mod.rs 15 至 206](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/pipelines/indexed_search/ranking/mod.rs#L15-L206)；[support.rs 1 至 78](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/pipelines/indexed_search/ranking/support.rs#L1-L78) | 静态规则、路径因子、文件支持分、文件多样性和最终 limit；保留旧策略作为 off 基线 |
+| S4 | [graph_assembly.rs 27 至 52](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/pipelines/indexing/graph_assembly.rs#L27-L52)；[162 至 222](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/pipelines/indexing/graph_assembly.rs#L162-L222) | 图节点取自实体，`id: entity.id()`；可直接对齐检索 EntityId |
+| S5 | [graph/reader.rs 14 至 59](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/storage/graph/reader.rs#L14-L59)；[graph/schema.rs 62 至 110](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/storage/graph/schema.rs#L62-L110) | SQLite 只扫 resolved 邻边，当前没有稳定排序和原始扫描上限；source/target 与 kind 索引及 edge id 已存在 |
+| S6 | [store/read_view.rs 17 至 158](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/storage/store/read_view.rs#L17-L158) | `read_snapshot` 与 ReadView；提供元数据、实体、可见性及图读取，禁止回调内重新获取外层锁 |
+| S7 | [relationships/pipeline.rs 83 至 145](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/pipelines/relationships/pipeline.rs#L83-L145)；[176 至 263](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/pipelines/relationships/pipeline.rs#L176-L263) | 现有关系查询的根重查、边与两端一致性、定义范围和调用点；复用原则，不从 search 循环调用公共工具 |
+| S8 | [context.rs 47 至 180](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/pipelines/indexed_search/context.rs#L47-L180)；[315 至 433](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/pipelines/indexed_search/context.rs#L315-L433) | 分组、fuse、覆盖优先、跨组 RRF 与 MatchedBy 合并；需保留组归属并处理 graph/symbol |
+| S9 | [api/context.rs 310 至 375](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/api/context.rs#L310-L375)；[480 至 553](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/api/context.rs#L480-L553) | 当前来源枚举、trace 与 ContextItem 坐标；新增来源有兼容影响，调用点不能冒充检索 excerpt |
+| S10 | [context.rs 483 至 544](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/pipelines/indexed_search/context.rs#L483-L544)；[zg-cli/preview.rs 13 至 59](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-cli/src/preview.rs#L13-L59) | `context_item_target` 保留实体正文；`source_preview` 按 excerpt 定位窗口；拟增加独立 SourceFocus |
+| S11 | [search_format.rs 23 至 49](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-transport-mcp/src/search_format.rs#L23-L49)；[zg-cli/render.rs 296 至 330](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-cli/src/render.rs#L296-L330) | MCP 使用 CLI 共享展示边界；图窗口和字节预算应在共享呈现层，而非两套实现 |
+| S12 | [domain/graph.rs 35 至 77](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/domain/graph.rs#L35-L77) | 当前关系种类、EdgeProvenance 与调用点字段；来源权重是本设计策略，不是已有概率 |
+| S13 | [ranking/query.rs 20 至 94](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/pipelines/indexed_search/ranking/query.rs#L20-L94)；[relationships/pipeline.rs 313 至 390](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/pipelines/relationships/pipeline.rs#L313-L390) | 明确名称识别、精确定义与 scope 校验；为唯一锚点查找提供现有原语 |
+| S14 | [read_session.rs 105 至 137](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/storage/read_session.rs#L105-L137)；[relationships/service.rs 56 至 97](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/pipelines/relationships/service.rs#L56-L97) | 发布代次、图配置与读租约；阻塞任务退出前不能提前释放 admission/storage |
+| S15 | [render/compact.rs 96 至 134](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-cli/src/render/compact.rs#L96-L134)；[preview.rs 67 至 84](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-cli/src/preview.rs#L67-L84)；[render/context.rs 465 至 484](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-cli/src/render/context.rs#L465-L484) | short 的现有 10 行、160 字符与前缀规则；none 的单焦点行；保留模式语义，只增加图定位依据 |
+| S16 | [api/context.rs 619 至 629](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/api/context.rs#L619-L629)；[api/relationships.rs 96 至 109](https://github.com/zhanglei1949/zvec-grep/blob/08120405e7c324eb0ae54dc95fa0c2fa0bd49954/rust/crates/zg-engine/src/api/relationships.rs#L96-L109) | 已有范围与调用点约定：一基行号、零基 UTF-8 字节列、半开范围，关系位置允许缺失 |
+
+当前工作树的快速入口：[搜索](/path/to/local-user/code/github/zvec-grep/rust/crates/zg-engine/src/pipelines/indexed_search/pipeline.rs:168)、[排序](/path/to/local-user/code/github/zvec-grep/rust/crates/zg-engine/src/pipelines/indexed_search/ranking/mod.rs:65)、[图读取](/path/to/local-user/code/github/zvec-grep/rust/crates/zg-engine/src/storage/store/read_view.rs:22)、[源码范围](/path/to/local-user/code/github/zvec-grep/rust/crates/zg-engine/src/pipelines/indexed_search/context.rs:483)。
+
+## 外部参考如何进入本方案
+
+| 参考 | 采用的机制 | 首版没有照搬的部分 |
+| --- | --- | --- |
+| CodeGraph | 种子多样性、图候选进入排序、源码按文件和调用点组织 | RWR 留作消融，不加入完整类型扩散与大量源码骨架规则 |
+| graphify | 逐词代表种子的思路、枢纽与遍历边界、来源位置 | 不要求 LLM 阅读全词表，也不增加整图词法扫描 |
+| GitNexus | 同一符号身份融合、保留流程/调用证据及位置 | 不先构建 Process 或社区，不把动态 Agent 规划加入 search |
+| codebase-memory-mcp | 调用上下文可用于独立离线表示实验 | 首版不变更 embedding 文本或重建现有向量；不采用其互斥查询模式 |
+| LocAgent | 结果应支持继续定位与复核，关系与源码各有依据 | 不引入多轮 LLM、Python 专属过滤或工具编排 |
+
+所有拟新增字段、阈值、公式与错误处理以设计正文为准；本页源码只作为现状证据。

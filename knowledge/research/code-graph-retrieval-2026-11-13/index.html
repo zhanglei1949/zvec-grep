@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>代码图谱检索流程与 zg 融合查询参考</title><style>
+:root { color-scheme: light; --ink: #172b42; --muted: #53647a; --line: #dbe3ed; --accent: #155e9b; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #f6f8fb; color: var(--ink); font: 16px/1.85 -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.layout { max-width: 1510px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 36px; padding: 36px; }
+nav { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow-y: auto; font-size: 14px; line-height: 1.65; padding: 18px 0; }
+nav strong { display: block; font-size: 16px; margin-bottom: 14px; }
+nav a { display: block; padding: 6px 0; text-decoration: none; color: var(--muted); }
+nav a:hover { color: var(--accent); }
+.switch { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
+main { min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 36px 42px; }
+h1 { margin: 0 0 22px; font-size: 31px; line-height: 1.4; letter-spacing: .01em; }
+h2 { font-size: 23px; margin: 48px 0 18px; padding-top: 14px; border-top: 2px solid #e6edf5; scroll-margin-top: 22px; }
+h3 { font-size: 18px; margin: 30px 0 10px; scroll-margin-top: 22px; }
+p { margin: 14px 0; }
+table { border-collapse: collapse; width: 100%; margin: 20px 0 26px; font-size: 14px; line-height: 1.65; }
+th, td { padding: 11px 12px; border: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+th { text-align: left; background: #edf4fa; font-weight: 600; }
+tr:nth-child(even) td { background: #fafcff; }
+img { display: block; width: 100%; height: auto; margin: 24px 0 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+code { font: .9em/1.6 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; background: #edf2f7; padding: 2px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { padding: 18px 22px; overflow-x: auto; background: #f0f5fa; border: 1px solid var(--line); border-radius: 8px; line-height: 1.6; }
+pre code { padding: 0; background: transparent; white-space: pre; }
+li { margin: 6px 0; }
+.foot { margin: 42px 0 0; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+@media (max-width: 1050px) { .layout { grid-template-columns: 1fr; padding: 20px; gap: 16px; } nav { position: static; max-height: none; display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0; } nav strong { width: 100%; margin: 0; } .switch { border: 0; margin: 0; padding: 0; display: flex; gap: 14px; } main { padding: 26px; } }
+@media (max-width: 600px) { body { font-size: 15px; } .layout { padding: 12px; } main { padding: 20px 16px; } h1 { font-size: 25px; } table { font-size: 12px; } th, td { padding: 7px; } }
+@media print { .layout { display: block; padding: 0; } nav { display: none; } main { border: 0; padding: 0; } h2 { break-after: avoid; } img, table { break-inside: avoid; } }
+</style></head>
+<body><div class="layout"><nav aria-label="文档目录"><strong>代码图谱检索调研</strong><a href="#阅读入口">阅读入口</a><a href="#结论与对照">结论与对照</a><a href="#先理解几个概念">先理解几个概念</a><a href="#codegraph">CodeGraph</a><a href="#graphify">graphify</a><a href="#gitnexus-单次-query">GitNexus 单次 query</a><a href="#gitnexus-web-chat">GitNexus Web Chat</a><a href="#codebase-memory-mcp">codebase-memory-mcp</a><a href="#locagent">LocAgent</a><a href="#zg-的对应位置与版本差异">zg 的对应位置与版本差异</a><a href="#评测与保留边界">评测与保留边界</a><a href="#文件与复现">文件与复现</a><div class="switch"><a href="index.html">调研正文</a><a href="sources.html">源码索引</a><a href="README.md">Markdown 原文</a></div></nav><main><h1 id="代码图谱检索流程与-zg-融合查询参考">代码图谱检索流程与 zg 融合查询参考</h1>
+<p>整理日期：2026 年 11 月 13 日。用途：将自然语言或符号输入转换为可定位的代码证据，为 zg 主查询链路接入调用图提供参考。</p>
+<p>最直接的参考组合是：用 CodeGraph 的方式扩展候选并按图结构排序，用 GitNexus 的方式组织流程与符号结果，再返回带文件、行号和源码的证据。graphify 提供词表约束、种子选择和遍历边界的参考；codebase-memory-mcp 展示调用上下文如何进入检索表示；LocAgent 展示外围 LLM 如何多轮规划检索。</p>
+<h2 id="阅读入口">阅读入口</h2>
+<table>
+<thead>
+<tr>
+<th>内容</th>
+<th>阅读方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>浏览器阅读版</td>
+<td><a href="index.html">打开完整可视化文档</a></td>
+</tr>
+<tr>
+<td>系统流程、实现与边界</td>
+<td>本文各系统章节，内嵌静态流程图</td>
+</tr>
+<tr>
+<td>可缩放、可查看源码定位的交互图</td>
+<td>各图下方的“打开交互图”链接</td>
+</tr>
+<tr>
+<td>固定版本、文件、符号与行号</td>
+<td><a href="sources.html">源码索引</a></td>
+</tr>
+<tr>
+<td>图的可编辑定义</td>
+<td>本目录 <code>.archify/workflow-code-retrieval-20261113-094416/</code> 中的 JSON</td>
+</tr>
+</tbody>
+</table>
+<p>流程图中的箭头表示输入、控制或证据的流转，不代表测量耗时。实现流程图的节点附源码定位；候选方案图单独标明尚未实现。示例里的重试函数是假设案例，不是参考项目的实测搜索结果。</p>
+<h2 id="结论与对照">结论与对照</h2>
+<p>自然语言检索通常先将问题落到少量代码实体，再利用关系查找缺失证据。图主要有四种参与方式：扩展候选、辅助排序、组织结果、丰富索引表示。外围 Agent 还可以根据已返回的证据决定下一次查询。</p>
+<table>
+<thead>
+<tr>
+<th>系统与入口</th>
+<th>找到起点</th>
+<th>图参与的环节</th>
+<th>是否在该入口融合 FTS 和向量</th>
+<th>返回源码的方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CodeGraph <code>codegraph_explore</code></td>
+<td>名称、FTS、词干、名称分词词表、模糊匹配</td>
+<td>双向扩展、局部 RWR、文件排序、命名符号路径</td>
+<td>无向量召回；其 hybrid 指多个词法渠道</td>
+<td>单次结果组装相关源码、文件位置和关系</td>
+</tr>
+<tr>
+<td>graphify <code>query</code> / <code>query_graph</code></td>
+<td>核心按词法与 IDF 评分；Agent 技能可先按图词表改写</td>
+<td>从种子 BFS/DFS，组织局部子图</td>
+<td>无 embedding 和向量召回</td>
+<td>返回节点、边及源码位置；函数体由调用方另取</td>
+</tr>
+<tr>
+<td>GitNexus MCP <code>query</code></td>
+<td>BM25 与查询 embedding</td>
+<td>按预计算 Process 聚合和排序；可选补链</td>
+<td>是，主入口按符号身份做 RRF</td>
+<td>默认定位；<code>include_content</code> 可补源码预览</td>
+</tr>
+<tr>
+<td>GitNexus Web Chat</td>
+<td>LLM 选择 search、Cypher、read 等工具</td>
+<td>模型选择结构查询并循环收集证据</td>
+<td>search 子工具支持混合检索；多轮策略由 LLM 决定</td>
+<td>read 后由模型生成带引用的回答</td>
+</tr>
+<tr>
+<td>codebase-memory-mcp <code>search_graph</code></td>
+<td>BM25、结构条件或关键词数组向量检索</td>
+<td>调用邻居名称进入建索引表示；结构结果可选连接信息</td>
+<td>否，<code>query</code> 与 <code>semantic_query</code> 明确互斥</td>
+<td>先返回符号身份，再 <code>get_code_snippet</code></td>
+</tr>
+<tr>
+<td>LocAgent</td>
+<td>LLM 提取问题关键词、实体与行号线索</td>
+<td>模型选择有类型、有方向的多跳探索</td>
+<td>观察到的是实体/内容 BM25 与图工具的编排</td>
+<td>搜索与实体读取返回代码；模型最终输出位置</td>
+</tr>
+</tbody>
+</table>
+<p>这些机制并不要求把三类物理索引合并。对 zg 而言，关键是统一查询计划、实体身份、候选排序和证据输出。具体检索收益需要单独评测。</p>
+<h2 id="先理解几个概念">先理解几个概念</h2>
+<h3 id="词法命中与-bm25">词法命中与 BM25</h3>
+<p>词法命中是根据文字联系找到代码。查询 <code>request retry</code> 可以匹配名称 <code>retryRequest</code>、注释中的 <code>retry failed requests</code>，也可以匹配函数签名或路径中的词。分词、词干和模糊匹配能放宽文字形式；不能据此假定支持任意同义表达或跨语言理解。</p>
+<p>FTS（Full-Text Search）是全文检索能力；BM25 是常用的文字相关性评分算法。FTS 建立文字索引并找出候选，BM25 根据词频、词的稀有程度和内容长度等信号排序。FTS 可以采用其他评分方式。</p>
+<p>“BM25＋向量”通常表示两路召回：一路是 FTS 召回并按 BM25 排序，另一路是向量相似度排序，然后融合两路排名。BM25 分数和向量分数没有天然相同的量纲；RRF 使用各路排名累计分数，避免直接比较原始分值。</p>
+<h3 id="图扩展与图重排">图扩展与图重排</h3>
+<p>图扩展可以加入最初没有命中的代码；图重排则给候选增加结构相关性信号。它们可以组合，也可以分别使用。</p>
+<p>假设代码中有以下调用关系，查询为 <code>request retry</code>：</p>
+<pre><code class="language-text">RequestHandler → retryRequest → computeBackoff
+
+retryPreview（另一个模块，与上面的调用链没有连接）
+</code></pre>
+<p>词法或向量召回先定位 <code>RequestHandler</code>、<code>retryRequest</code>。图扩展可以发现 <code>computeBackoff</code>。图评分再利用这些节点的连接关系辅助排序；孤立文字命中仍可能有用，不能仅因缺少连接就一律删除。</p>
+<p>CodeGraph 使用局部 Random Walk with Restart（RWR，带重启的随机游走）：初始质量分配给查询种子，沿选定关系传播，每轮将一部分质量重新分配回种子。这里的“随机游走”是数学模型，代码用确定性的数值迭代计算，未执行被检索程序。</p>
+<pre><code class="language-text">s(t+1) = (1 − α) × Pᵀ × s(t) + α × r
+
+r：种子上的重启分布
+P：候选子图中的转移关系
+s：节点结构相关性
+</code></pre>
+<p>在所核对的 CodeGraph 版本中，α 为 0.25，执行 25 轮，选定边按无向邻接传播；没有邻居的节点保留其传播质量。节点得分汇总到文件，并结合明确命名对象、多词支持等规则排序，见源码索引 CG4、CG5。图分数不是“正确答案概率”。</p>
+<h3 id="按文件和调用路径组织源码">按文件和调用路径组织源码</h3>
+<p>这属于结果选择和返回阶段。按文件组织，是合并同一文件内相邻或重叠的源码区间，减少重复；按调用路径组织，是展示代码之间的连接，并优先为关键函数体、调用点分配输出预算。它也会决定哪些片段能够留在最终结果中。</p>
+<p>一个结果可以同时包含调用关系、定义位置、调用发生的位置和相应函数体。定义行与调用行需要分别表达。静态调用路径只说明索引记录的关系，不证明某次运行一定经过这些函数。</p>
+<h2 id="codegraph">CodeGraph</h2>
+<p><strong>核心思路：多渠道词法召回建立种子，扩展局部图，用结构联系重排，再组装源码。查询链路无需生成式 LLM。</strong></p>
+<p><img src="assets/codegraph.svg" alt="CodeGraph 查询流程" /></p>
+<p><a href=".archify/workflow-code-retrieval-20261113-094416/codegraph.html">打开交互图</a> · <a href="sources.html#codegraph">源码索引 CG1 至 CG7</a></p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>输入与处理</th>
+<th>输出</th>
+<th>实现定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 解析问题</td>
+<td>提取 CamelCase、snake_case、限定名称；拆词、去常见词、生成词干；路径可固定文件</td>
+<td>符号、普通查询词、文件锚点</td>
+<td>CG1 <code>extractSymbolsFromQuery</code>、<code>extractSearchTerms</code></td>
+</tr>
+<tr>
+<td>2 召回种子</td>
+<td>精确名称、FTS5 前缀、LIKE、模糊匹配；名称分词词表补充；同文件共现及多词命中加权</td>
+<td>去重、排序后的种子节点</td>
+<td>CG2 <code>searchNodes</code>；CG3 <code>findRelevantContext</code></td>
+</tr>
+<tr>
+<td>3 扩展图</td>
+<td>从入口双向 BFS，并补充类型层次；按入口分摊预算，控制单文件占用</td>
+<td>候选节点、边、roots</td>
+<td>CG3；CG4 的 explore 调用参数</td>
+</tr>
+<tr>
+<td>4 结构重排</td>
+<td>在候选子图上传播种子相关性，将节点质量汇总为文件分数；保护命名文件和符号</td>
+<td>文件顺序、中心文件、相关性过滤结果</td>
+<td>CG4 <code>computeGraphRelevance</code>；CG5</td>
+</tr>
+<tr>
+<td>5 组织证据</td>
+<td>连接问题命名的符号；合并源码区间；大函数可围绕相关调用点截取，外围代码可骨架化</td>
+<td>带位置的代码、关系和路径</td>
+<td>CG6 <code>buildFlowFromNamedSymbols</code>；CG7 <code>bodyFocusLines</code> 与源码组装</td>
+</tr>
+</tbody>
+</table>
+<p><code>codegraph_explore</code> 当前向上下文构建器传入 <code>searchLimit=8</code>、<code>traversalDepth=3</code>、<code>maxNodes=200</code>、<code>minScore=0.2</code>。这些是该入口的参数，不表示所有库接口都使用同一组默认值。</p>
+<p>RWR 的关系集合包括 calls、references、extends、implements 等，不包含 contains。召回阶段的遍历与重排阶段使用的边集合需要分别理解。最终文件排序也并非单独按 RWR：明确指定的路径和符号、多词支持、生成代码或测试代码等规则仍会影响结果。</p>
+<p>名称与问题缺少词汇联系时，种子仍可能不可靠。zg 已有向量召回，可以借鉴它的后半段，将语义命中作为另一种图种子来源。</p>
+<h2 id="graphify">graphify</h2>
+<p><strong>核心思路：把查询落到少量名称匹配节点，遍历并返回可定位的子图；跨语言或同义改写由外围 Agent 技能承担。</strong></p>
+<p><img src="assets/graphify.svg" alt="graphify 查询流程" /></p>
+<p><a href=".archify/workflow-code-retrieval-20261113-094416/graphify.html">打开交互图</a> · <a href="sources.html#graphify">源码索引 GF1 至 GF5</a></p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>输入与处理</th>
+<th>输出</th>
+<th>实现定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 可选的 Agent 前处理</td>
+<td>按配套技能读取图词表，挑选最多 12 个相关且实际存在的 token</td>
+<td>改写后的查询词</td>
+<td>GF1；这是技能流程，不是 CLI 内置调用</td>
+</tr>
+<tr>
+<td>2 查询词处理</td>
+<td>分词、去问句和停用词；可做中文分词</td>
+<td>内容词 terms</td>
+<td>GF2 <code>_query_terms</code></td>
+</tr>
+<tr>
+<td>3 节点评分</td>
+<td>名称精确、前缀、子串及路径匹配，结合 IDF 与词覆盖率</td>
+<td>ranked 与每个词的代表节点</td>
+<td>GF2 <code>_score_query</code></td>
+</tr>
+<tr>
+<td>4 选择种子并遍历</td>
+<td>得分窗口内优先选少量种子，补充不同词的代表；应用上下文过滤；BFS 或 DFS</td>
+<td>局部节点集合和边</td>
+<td>GF3 <code>_pick_seeds</code>；GF4 <code>_query_graph_text</code></td>
+</tr>
+<tr>
+<td>5 格式化</td>
+<td>种子优先，随后按跳数等组织；保留关系方向、置信标签和来源位置</td>
+<td>NODE/EDGE 文本</td>
+<td>GF5 <code>_subgraph_to_text</code></td>
+</tr>
+</tbody>
+</table>
+<p>默认深度为 3，默认输出预算约 2,000 token。遍历将部分高连接度非种子节点限制为终点，阈值来自图度数分布且至少为 50；种子本身仍可展开。渲染会尽量保留种子，并存在完整节点结果超过名义预算的分支，不能把 token_budget 当作所有情况下的严格上限。</p>
+<p>CLI 的匹配核心没有查询 embedding、通用同义词扩展或跨语言语义转换。直接把完整问题交给 CLI，与先执行 Agent 技能的词表改写，不是同一条链路。通用查询输出携带源码位置，但不组装相关函数体；读取源码是调用方的后续工作。</p>
+<h2 id="gitnexus-单次-query">GitNexus 单次 query</h2>
+<p><strong>核心思路：在线融合 BM25 和向量命中，再利用离线生成的执行流程及社区组织结果。</strong></p>
+<p><img src="assets/gitnexus-query.svg" alt="GitNexus query 流程" /></p>
+<p><a href=".archify/workflow-code-retrieval-20261113-094416/gitnexus-query.html">打开交互图</a> · <a href="sources.html#gitnexus">源码索引 GN1 至 GN7</a></p>
+<p>建索引时，从候选入口沿调用边进行有界 DFS，产生 Process、步骤成员及入口信息；社区分析提供归属和凝聚度。这些是静态派生对象。缺失流程、预算截断和解析覆盖都会影响后续分组。</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>输入与处理</th>
+<th>输出</th>
+<th>实现定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 双路召回</td>
+<td>同一查询文本并行进入 BM25 与查询 embedding 检索</td>
+<td>两路有序命中</td>
+<td>GN1 <code>_queryImpl</code></td>
+</tr>
+<tr>
+<td>2 对齐符号</td>
+<td>FTS 按文件聚合最多 3 个最佳符号命中并恢复符号；向量侧选择每个节点的最佳 chunk</td>
+<td>nodeId、文件、名称、chunk 行号等</td>
+<td>GN2 <code>searchFTSFromLbug</code>；GN3 <code>bm25Search</code>、<code>semanticSearch</code></td>
+</tr>
+<tr>
+<td>3 RRF 融合</td>
+<td>主入口按 nodeId 合并，没有 nodeId 时回退到文件路径</td>
+<td>融合后的符号候选</td>
+<td>GN1，直接使用该入口实现，不以通用 helper 代替</td>
+</tr>
+<tr>
+<td>4 图聚合与排序</td>
+<td>读取 STEP_IN_PROCESS 和 MEMBER_OF，累积流程得分与社区信息</td>
+<td>排序后的流程卡片</td>
+<td>GN4</td>
+</tr>
+<tr>
+<td>5 构造返回</td>
+<td>生成 processes、process_symbols、definitions；可选补调用链与源码</td>
+<td>流程、符号、文件位置与可选内容</td>
+<td>GN5、GN6</td>
+</tr>
+</tbody>
+</table>
+<p>当前流程优先级为 <code>命中符号融合分数之和 + 0.1 × 最大社区凝聚度</code>。主 query 的 RRF 使用从 0 开始的数组下标，累计项是 <code>1 / (60 + i)</code>；不应将其他 helper 的公式不加区分地写成这个入口的精确实现。</p>
+<p><code>process_symbols</code> 是命中符号在流程中的挂接，带 <code>step_index</code>；默认不是把流程的所有步骤全部返回。没有流程归属的符号继续保留为 definitions。<code>include_content</code> 默认为 false，启用后仍受内容保留设置和字符预算约束。<code>chain_depth</code> 可触发从流程入口开始的有界链补充。</p>
+<p>图在这条入口中主要负责聚合、排序和补充关系。它不等于对所有调用邻居重新执行自然语言相关性排序，也不保证扩展邻居加入统一源码命中列表。</p>
+<h2 id="gitnexus-web-chat">GitNexus Web Chat</h2>
+<p><strong>核心思路：在检索与图工具上方增加 LLM 规划循环。</strong></p>
+<p><img src="assets/gitnexus-agent.svg" alt="GitNexus 自然语言 Agent 流程" /></p>
+<p><a href=".archify/workflow-code-retrieval-20261113-094416/gitnexus-agent.html">打开交互图</a> · <a href="sources.html#gitnexus">源码索引 GN8 至 GN10</a></p>
+<p>自然语言问题与代码库上下文进入 Agent。模型选择 search、Cypher、grep、read、explore 等工具，读取工具结果后更新判断，需要时继续调查，证据足够时生成带位置引用的回答。源码使用 <code>createReactAgent</code>；模型的工具选择不是单次 query 的固定检索算法。</p>
+<p>search 子工具调用混合检索并组织流程、社区和连接上下文；read 读取具体文件；Cypher 可执行结构查询。某一轮是否调用某个工具，由模型决定，图中将工具选择画成一个可选动作集合，避免误画为每次必须依次执行 search、Cypher、read。</p>
+<p><code>{{QUERY_VECTOR}}</code> 分支会调用后端 semantic search 并直接返回，未继续执行余下 Cypher。因此这段实现不能证明支持任意向量条件与多跳 Cypher 的联合执行。</p>
+<h2 id="codebase-memory-mcp">codebase-memory-mcp</h2>
+<p><strong>核心思路：离线表示吸收调用上下文，在线按所选模式定位符号，再读取代码。</strong></p>
+<p><img src="assets/codebase-memory-mcp.svg" alt="codebase-memory-mcp 索引与检索流程" /></p>
+<p><a href=".archify/workflow-code-retrieval-20261113-094416/codebase-memory-mcp.html">打开交互图</a> · <a href="sources.html#codebase-memory-mcp">源码索引 CB1 至 CB7</a></p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>输入与处理</th>
+<th>输出</th>
+<th>实现定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 建立节点词汇</td>
+<td>名称、限定名称、路径、签名、注释、参数、函数体 token，并加入 caller/callee 名称</td>
+<td>带调用上下文的 token 序列</td>
+<td>CB1 <code>tokenize_node</code></td>
+</tr>
+<tr>
+<td>2 建立向量表示</td>
+<td>预训练 token 向量及语料共现增强、IDF 加权等；保存量化节点与词向量</td>
+<td>node_vectors、token_vectors</td>
+<td>CB2 <code>vec_build_worker</code> 等</td>
+</tr>
+<tr>
+<td>3 选择查询模式</td>
+<td>query 走 FTS/BM25；semantic_query 走关键词数组；两字段同时出现会拒绝</td>
+<td>一种查询路径</td>
+<td>CB3 <code>handle_search_graph</code></td>
+</tr>
+<tr>
+<td>4 语义排名</td>
+<td>查项目词向量，未命中时回退稀疏随机向量；计算节点对各关键词的最小余弦；自适应扩大候选窗口</td>
+<td>语义符号排名</td>
+<td>CB4 <code>vs_build_keyword_vectors</code>、<code>vs_min_cosine_score</code>、<code>cbm_store_vector_search</code></td>
+</tr>
+<tr>
+<td>5 取代码</td>
+<td>语义结果返回 qn、label、file、score；按限定名称定位定义，可处理部分名称与重载</td>
+<td>源码或大型容器成员大纲，附带位置</td>
+<td>CB5、CB6 <code>get_code_snippet</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>semantic_query</code> 的形式是 <code>['send', 'pubsub', 'publish']</code>。后端要求调用方拆出关键词，不会在这个入口内自动把任意自然语言问题转换为检索计划。多词取最小余弦强调每个概念都得到一定支持；一个不合适的关键词也可能压低整个结果。</p>
+<p>节点表示的调用上下文增强，具体体现为将调用邻居名称加入分词。源码包含扩散辅助函数，但这里不能把 README 的“11 信号、graph diffusion”直接当作在线查询逐项执行的融合算法。在线 <code>semantic_query</code> 的已确认评分是 per-keyword min-cosine；多信号评分还用于离线实体相似关系构建。</p>
+<p>BM25 与语义分支互斥，结构条件和语义结果在组合情形下也保留各自结果集合，不能据此称为一份统一 RRF 排名。结构结果的可选连接信息不等于语义命中自动进行多跳扩展。</p>
+<h2 id="locagent">LocAgent</h2>
+<p><strong>核心思路：由 LLM 把问题逐步缩小为实体与依赖路径，循环检索后输出代码位置。</strong></p>
+<p><img src="assets/locagent.svg" alt="LocAgent 定位循环" /></p>
+<p><a href=".archify/workflow-code-retrieval-20261113-094416/locagent.html">打开交互图</a> · <a href="sources.html#locagent">源码索引 LA1 至 LA5</a></p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>输入与处理</th>
+<th>输出</th>
+<th>实现定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 问题分析</td>
+<td>LLM 从问题描述、报错、复现代码提取模块、关键词、位置线索</td>
+<td>下一次搜索或探索的参数</td>
+<td>LA1 任务提示</td>
+</tr>
+<tr>
+<td>2 搜索实体或内容</td>
+<td>文件或限定名可精确定位；名称可用精确、BM25、模糊方式；必要时回退内容 BM25</td>
+<td>实体身份和代码片段</td>
+<td>LA2 <code>search_entity</code>、<code>search_code_snippets</code></td>
+</tr>
+<tr>
+<td>3 图探索</td>
+<td>按实体、方向、深度、实体类型及关系类型探索</td>
+<td>依赖树与新实体</td>
+<td>LA3 <code>explore_tree_structure</code></td>
+</tr>
+<tr>
+<td>4 读取证据</td>
+<td>用 file_path:QualifiedName 获取实体内容</td>
+<td>函数、类或文件的具体内容</td>
+<td>LA4 <code>get_entity_contents</code></td>
+</tr>
+<tr>
+<td>5 继续或输出</td>
+<td>模型检查证据并继续工具调用；最后排列相关位置</td>
+<td>文件、类、函数、代码行</td>
+<td>LA1 的最终输出要求</td>
+</tr>
+</tbody>
+</table>
+<p>名称索引与内容索引并不相同：图实体 BM25 可基于实体 ID 文本，内容 BM25 则基于分块后的源码；不能将二者合并描述为一个纯符号名索引，见 LA5。所核对实现主要面向 Python，内容索引存在 <code>.py</code> 扩展名限制，并过滤测试文件，这些约束影响适用范围。</p>
+<p>LocAgent 适合参考 Agent 层的查询规划和收敛方式；若把同类循环直接加入 zg 的单次搜索，需要重新决定模型依赖、延迟、停止条件和输出预算。</p>
+<h2 id="zg-的对应位置与版本差异">zg 的对应位置与版本差异</h2>
+<h3 id="当前-main">当前 main</h3>
+<p>本地写入文档时的 main 是 <code>08120405e7c324eb0ae54dc95fa0c2fa0bd49954</code>。其主查询执行 FTS/向量召回、RRF、规则排序，再组织上下文；caller/callee 通过独立关系查询入口暴露。打开图存储用于查询，并不能直接证明主搜索已自动扩图或利用调用关系重排。</p>
+<p><img src="assets/zg-current.svg" alt="当前 zg main 的检索与关系查询" /></p>
+<p><a href=".archify/workflow-code-retrieval-20261113-094416/zg-current.html">打开交互图</a> · <a href="sources.html#zg">源码索引 ZG1 至 ZG3</a></p>
+<h3 id="前一轮调研分支">前一轮调研分支</h3>
+<p>2026 年 11 月 12 日分析的图功能分支快照是 <code>3f01d0b1350ada0354ab285bf2403a500727a333</code>。在该快照中，augment 在文本检索之后补充图节点、关系和证据，保留原始 hits；constrain 先解析明确图范围，再在范围内检索。这两项结论只对应该快照，不能写成当前 main 或已安装二进制的现状，见 ZG4、ZG5。</p>
+<h3 id="可借鉴的主查询方向">可借鉴的主查询方向</h3>
+<p>下图是待验证的方案，不表示 zg 已实现，也不预设固定的边权、跳数或融合权重。</p>
+<p><img src="assets/zg-proposal.svg" alt="zg 图与向量全文融合候选方案" /></p>
+<p><a href=".archify/workflow-code-retrieval-20261113-094416/zg-proposal.html">打开交互图</a></p>
+<table>
+<thead>
+<tr>
+<th>环节</th>
+<th>预期行为</th>
+<th>主要参考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>种子召回</td>
+<td>FTS 与向量继续发现相关实体，并保留明确符号与路径</td>
+<td>zg、GitNexus</td>
+</tr>
+<tr>
+<td>身份映射</td>
+<td>将命中片段映射到定义节点；保留命中片段与调用点的区别</td>
+<td>各项目的符号身份和位置字段</td>
+</tr>
+<tr>
+<td>有界扩图</td>
+<td>从可靠种子发现尚未命中的代码，限制范围、跳数、扇出与高连接度节点</td>
+<td>CodeGraph、graphify</td>
+</tr>
+<tr>
+<td>联合排序</td>
+<td>图新增候选与原候选进入同一选择过程，保护明确命中并记录关联原因</td>
+<td>CodeGraph</td>
+</tr>
+<tr>
+<td>证据组装</td>
+<td>按文件去重，围绕有关路径和调用点返回源码，保留新增原因与位置</td>
+<td>CodeGraph、GitNexus</td>
+</tr>
+<tr>
+<td>可选离线增强</td>
+<td>尝试把受控调用上下文加入 embedding 文本，独立评估噪声</td>
+<td>codebase-memory-mcp</td>
+</tr>
+</tbody>
+</table>
+<p>最需要验证的变化是：图发现的节点是否进入最终候选池，是否在相同预算下增加有用证据，而不是只增加关系文本的数量。</p>
+<h2 id="评测与保留边界">评测与保留边界</h2>
+<p>先比较当前 FTS＋向量、加入图重排、加入图扩展与重排三组，保持相同的候选和输出预算口径。离线表示增强单独作为另一组，以免无法区分收益来自哪项变化。</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>关注点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>直接符号或路径</td>
+<td>图不能挤掉用户明确指定的定义</td>
+</tr>
+<tr>
+<td>自然语言描述与名称差异大</td>
+<td>向量能否找到正确种子，图能否补齐实现</td>
+</tr>
+<tr>
+<td>跨文件调用与委托</td>
+<td>新增代码是否补足关键中间实现</td>
+</tr>
+<tr>
+<td>通用工具函数或大扇出</td>
+<td>是否引入大量无关邻居</td>
+</tr>
+<tr>
+<td>同名定义、重载、动态分派</td>
+<td>身份消歧和边可信程度是否影响排序</td>
+</tr>
+<tr>
+<td>无图、图过期、部分边缺失</td>
+<td>返回的完成度和降级行为是否可检查</td>
+</tr>
+</tbody>
+</table>
+<p>检索侧衡量文件与符号召回、nDCG、跨文件证据覆盖、无关邻居比例、延迟和输出体积。Agent 问答质量需另做端到端验证；召回增加不直接等于答案更好。静态图的缺边或错误绑定也可能放大检索噪声。</p>
+<h2 id="文件与复现">文件与复现</h2>
+<p>正文与源码索引可直接在本地阅读；静态 SVG 不依赖外部 CDN。交互 HTML 自包含，源码按钮链接到固定版本的 GitHub 位置。本地路径用于源码导航，文件移动后优先使用固定版本链接。</p>
+<p>README.md 与 SOURCES.md 是正文源文件。在已有 <code>markdown-it-py</code> 的 Python 环境执行 <code>python render_document.py</code>，可重新生成 index.html 与 sources.html。图 JSON 是可编辑定义，交互 HTML 与静态 SVG 是生成产物。</p>
+<p>最新的图验证回执位于 <code>.archify/workflow-code-retrieval-20261113-094416/checks-v2/&lt;图名&gt;/</code>，与各 HTML 旁的 delivery 回执配套；早期检查记录保留在原位置。<code>assets/document-validation.json</code> 记录静态图身份和整篇文档的浏览器检查。上述检查验证图文件、链接、图片和浏览器呈现，不验证检索效果。</p>
+<p>本目录只固化调研与候选方向，不修改 zg 检索实现。</p>
+<p class="foot">本地文档 · 2026 年 11 月 13 日 · 流程图可通过正文链接打开交互版本</p></main></div></body></html>

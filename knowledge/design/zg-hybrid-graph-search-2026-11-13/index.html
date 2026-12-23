@@ -1,0 +1,704 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>zg 主查询图向量全文融合设计方案</title><style>
+:root { color-scheme: light; --ink: #172b42; --muted: #53647a; --line: #dbe3ed; --accent: #155e9b; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #f6f8fb; color: var(--ink); font: 16px/1.85 -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.layout { max-width: 1510px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 36px; padding: 36px; }
+nav { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow-y: auto; font-size: 14px; line-height: 1.65; padding: 18px 0; }
+nav strong { display: block; font-size: 16px; margin-bottom: 14px; }
+nav a { display: block; padding: 6px 0; text-decoration: none; color: var(--muted); }
+nav a:hover { color: var(--accent); }
+.switch { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
+main { min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 36px 42px; }
+h1 { margin: 0 0 22px; font-size: 31px; line-height: 1.4; letter-spacing: .01em; }
+h2 { font-size: 23px; margin: 48px 0 18px; padding-top: 14px; border-top: 2px solid #e6edf5; scroll-margin-top: 22px; }
+h3 { font-size: 18px; margin: 30px 0 10px; scroll-margin-top: 22px; }
+p { margin: 14px 0; }
+table { border-collapse: collapse; width: 100%; margin: 20px 0 26px; font-size: 14px; line-height: 1.65; }
+th, td { padding: 11px 12px; border: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+th { text-align: left; background: #edf4fa; font-weight: 600; }
+tr:nth-child(even) td { background: #fafcff; }
+img { display: block; width: 100%; height: auto; margin: 24px 0 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+code { font: .9em/1.6 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; background: #edf2f7; padding: 2px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { padding: 18px 22px; overflow-x: auto; background: #f0f5fa; border: 1px solid var(--line); border-radius: 8px; line-height: 1.6; }
+pre code { padding: 0; background: transparent; white-space: pre; }
+li { margin: 6px 0; }
+.foot { margin: 42px 0 0; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+@media (max-width: 1050px) { .layout { grid-template-columns: 1fr; padding: 20px; gap: 16px; } nav { position: static; max-height: none; display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0; } nav strong { width: 100%; margin: 0; } .switch { border: 0; margin: 0; padding: 0; display: flex; gap: 14px; } main { padding: 26px; } }
+@media (max-width: 600px) { body { font-size: 15px; } .layout { padding: 12px; } main { padding: 20px 16px; } h1 { font-size: 25px; } table { font-size: 12px; } th, td { padding: 7px; } }
+@media print { .layout { display: block; padding: 0; } nav { display: none; } main { border: 0; padding: 0; } h2 { break-after: avoid; } img, table { break-inside: avoid; } }
+</style></head><body><div class="layout"><nav aria-label="文档目录"><strong>zg 融合查询设计</strong><a href="#方案结论">方案结论</a><a href="#当前实现与插入位置">当前实现与插入位置</a><a href="#输入与公共接口">输入与公共接口</a><a href="#统一候选与身份">统一候选与身份</a><a href="#种子选择">种子选择</a><a href="#图扩展">图扩展</a><a href="#版本一致性与读取边界">版本一致性与读取边界</a><a href="#图贡献与融合排序">图贡献与融合排序</a><a href="#多查询与-fuse">多查询与 fuse</a><a href="#源码返回">源码返回</a><a href="#可计算的例子">可计算的例子</a><a href="#失败-空结果与降级">失败、空结果与降级</a><a href="#模块与接口调整范围">模块与接口调整范围</a><a href="#测试-评测与推出条件">测试、评测与推出条件</a><a href="#评审重点">评审重点</a><div class="switch"><a href="index.html">设计正文</a><a href="sources.html">源码接入点</a><a href="README.md">Markdown 原文</a></div></nav><main><h1 id="zg-主查询图向量全文融合设计方案">zg 主查询图向量全文融合设计方案</h1>
+<p>状态：讨论稿 v1，供设计评审。日期：2026 年 11 月 13 日。本方案尚未实现，本次只新增本地文档与图，不修改 zg 代码。</p>
+<p>设计基线为当前 main <code>08120405e7c324eb0ae54dc95fa0c2fa0bd49954</code>。前置材料：<a href="../../research/code-graph-retrieval-2026-11-13/index.html">代码图谱检索调研</a>。<a href="index.html">浏览器阅读版</a>与<a href="sources.html">源码接入点</a>可直接打开。</p>
+<h2 id="方案结论">方案结论</h2>
+<p>在现有 FTS 与向量召回之后、最终 top-k 截断之前，引入种子选择、有界调用图扩展和统一排序。图发现的定义直接进入代码候选池，最终返回对应的已索引源码、定义位置和调用关系依据。用户继续使用主 search，无需先知道符号或另外调用 callers/callees。</p>
+<p>自然语言先经过现有两路召回：FTS 按文字与标识符匹配，向量按问题与代码表示的相似性寻找实体。两路名次通过 RRF（倒数排名融合）汇合，再将高质量代码实体映射为图种子。图并不直接“理解”自然语言，也不要求 LLM 生成图查询语句。</p>
+<p>首版采用带来源权重的两跳路径传播，不采用局部随机游走。两跳内可以直接解释种子、方向、调用点和衰减，便于控制噪声；RWR 留作相同候选池上的后续排序消融。物理索引继续复用当前 main 的 zvec 与 SQLite 调用关系，不引入新的图数据库、模型服务或 Agent 循环。</p>
+<table>
+<thead>
+<tr>
+<th>决策</th>
+<th>首版方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>对外入口</td>
+<td>在现有 search 增加 <code>graphSearch</code>；不新增搜索工具</td>
+</tr>
+<tr>
+<td>目标缺省</td>
+<td><code>auto</code>：已有图且有合格代码种子时启用，其他情况保留文本基线</td>
+</tr>
+<tr>
+<td>图关系</td>
+<td>仅使用已 resolved 的 Calls；Contains、Imports、类型层次不参与扩散</td>
+</tr>
+<tr>
+<td>图的作用</td>
+<td>找到新候选、给原候选补结构分数、提供结果解释</td>
+</tr>
+<tr>
+<td>传播</td>
+<td>最多两跳，每个种子到节点保留最强路径，多调用点不累积加分</td>
+</tr>
+<tr>
+<td>最终排序</td>
+<td>原文字/向量静态分数加有上限的图分数；保护明确唯一符号</td>
+</tr>
+<tr>
+<td>图新增占比</td>
+<td>每组及最终结果最多 <code>min(3, floor(K/3))</code>；K 取对应 limit</td>
+</tr>
+<tr>
+<td>返回代码</td>
+<td>复用 Entity 正文；定义、命中片段、调用点使用不同坐标字段</td>
+</tr>
+<tr>
+<td>模型与索引</td>
+<td>不增加隐藏的 embedding 请求，不自动建图或重建索引</td>
+</tr>
+</tbody>
+</table>
+<p>所有新阈值与权重都是初始设计值，不是调研项目的实测最优值。下文给出确定的 v1 行为，评测通过后再调整为新的具名策略版本。</p>
+<p><img src="assets/main-pipeline.svg" alt="主查询融合流程" /></p>
+<p><a href=".archify/workflow-zg-hybrid-design-20261113-101249/main-pipeline.html">打开交互图</a>。图表示拟定流程，不是当前代码的执行现状。</p>
+<h2 id="当前实现与插入位置">当前实现与插入位置</h2>
+<table>
+<thead>
+<tr>
+<th>当前事实</th>
+<th>对设计的约束</th>
+<th>源码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原始片段按 EntityId 合并，经 RRF、加载、规则排序后返回</td>
+<td>保留完整召回池；图阶段必须在最终截断前执行</td>
+<td>S1、S2</td>
+</tr>
+<tr>
+<td>规则排序同时计算静态分数和文件多样性，并截出 limit</td>
+<td>将静态打分与最终选择拆开；不能把已截断结果作为唯一种子池</td>
+<td>S3</td>
+</tr>
+<tr>
+<td>图定义节点 ID 来自 EntityId</td>
+<td>按 ID 对齐，不用名称猜测和跨文件重绑</td>
+<td>S4</td>
+</tr>
+<tr>
+<td>图关系在 SQLite，名称、正文与文件归属在 zvec</td>
+<td>复用 IndexStore 的联合读取与可见性校验</td>
+<td>S5、S6</td>
+</tr>
+<tr>
+<td>关系查询对边和两端做同一 read_snapshot 校验</td>
+<td>图批次继续保持边、端点、版本一致</td>
+<td>S6、S7</td>
+</tr>
+<tr>
+<td>多查询有逐组排序、跨组 RRF、覆盖优先选择</td>
+<td>图分数在组内计算；保留组覆盖，不能跨组串用种子</td>
+<td>S8</td>
+</tr>
+<tr>
+<td>ContextItem 已区分 range、excerpt_range、content_range</td>
+<td>图调用点独立存放，不能伪装成 FTS 命中片段</td>
+<td>S9、S10</td>
+</tr>
+</tbody>
+</table>
+<p>实现时保留 <code>graphSearch=off</code> 的旧执行路径。新增流程位于 <code>search_workspace_index</code> 与上下文构造之间的同一 engine 查询边界内；不在 MCP 层循环调用 callers/callees。</p>
+<h2 id="输入与公共接口">输入与公共接口</h2>
+<p>以下接口均为拟新增设计。</p>
+<pre><code class="language-json">{
+  &quot;root&quot;: &quot;/workspace/project&quot;,
+  &quot;query&quot;: &quot;请求失败后在哪里计算重试间隔&quot;,
+  &quot;graphSearch&quot;: {
+    &quot;mode&quot;: &quot;auto&quot;,
+    &quot;direction&quot;: &quot;auto&quot;,
+    &quot;maxHops&quot;: 2
+  },
+  &quot;limit&quot;: 10,
+  &quot;preview&quot;: &quot;short&quot;,
+  &quot;trace&quot;: true
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>取值与缺省</th>
+<th>语义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>graphSearch.mode</code></td>
+<td><code>auto</code>、<code>off</code>、<code>on</code>；目标缺省 auto</td>
+<td>auto 尝试图增强；off 走旧路径；on 要求图可用，图读取失败报错</td>
+</tr>
+<tr>
+<td><code>graphSearch.direction</code></td>
+<td><code>auto</code>、<code>incoming</code>、<code>outgoing</code>、<code>both</code>；缺省 auto</td>
+<td>显式取值是硬方向限制；auto 按每组问题选择方向</td>
+</tr>
+<tr>
+<td><code>graphSearch.maxHops</code></td>
+<td>1 或 2；缺省 2</td>
+<td>最大扩展深度，不允许首版无界遍历</td>
+</tr>
+<tr>
+<td><code>maxOutputBytes</code></td>
+<td>可选正整数；MCP/CLI 格式化参数</td>
+<td>限制文本呈现的 UTF-8 字节，不改变候选 limit 或排序</td>
+</tr>
+</tbody>
+</table>
+<p>SDK 对应 <code>ContextOptions.graph_search: GraphSearchOptions</code>；CLI 拟增加 <code>--graph-search</code>、<code>--graph-direction</code>、<code>--graph-hops</code>、<code>--max-output-bytes</code>。方向、跳数和输出预算以外的算法参数先保留为内部具名策略，不开放十几个权重开关。</p>
+<p><code>limit</code> 继续表示每查询组或 fused plan 的条目数，不因图新增结果额外扩大。<code>--rg</code> 不执行图检索；显式 <code>on</code>、非默认方向或跳数与 <code>--rg</code> 冲突，报参数错误，默认 auto 与显式 off 保持 rg 行为。仅传 FTS 路由时不偷偷添加向量路由，仅传 vector 时不添加 FTS 路由。</p>
+<p><code>graphSearch</code> 与持久化的 <code>graphIndexing</code> 是不同配置。搜索不会自动开启图索引；没有图时 auto 返回文本结果并记录原因，on 提示需要显式启用已有建图流程。此前分支的 <code>graph.mode=augment/constrain</code> 不是本方案接口，不混用名字或行为。</p>
+<h2 id="统一候选与身份">统一候选与身份</h2>
+<p>每个候选以 EntityId 唯一标识，来源可以叠加：<code>fts</code>、<code>vector</code>、<code>symbol</code>、<code>graph</code>。graph 是依赖种子的相关证据，不能当作与 FTS、vector 独立的一次原始排名再重复做三路 RRF。</p>
+<table>
+<thead>
+<tr>
+<th>内部数据</th>
+<th>必需内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>QueryCandidate</code></td>
+<td>EntityId、FileId、来源集合、检索片段、各路排名、原始静态分数、图证据</td>
+</tr>
+<tr>
+<td><code>Seed</code></td>
+<td>group_id、EntityId、种子分数、是否明确唯一锚点、来源路由</td>
+</tr>
+<tr>
+<td><code>GraphSnapshot</code></td>
+<td>请求内快照身份、节点及文件版本、已验证调用边、预算使用、截断原因</td>
+</tr>
+<tr>
+<td><code>GraphContribution</code></td>
+<td>种子身份、最多两条边、每边来源规则/方向/调用点、衰减后的贡献</td>
+</tr>
+<tr>
+<td><code>SourceFocus</code></td>
+<td>源码范围及原因：<code>retrieval_match</code>、<code>definition</code>、<code>call_site</code></td>
+</tr>
+</tbody>
+</table>
+<p>搜索片段已有所属 EntityId，直接映射到定义实体。整个文件、文档、无坐标实体继续作为文本结果，但不从中按名称猜测函数种子。首版只从 <code>SymbolType::Function</code> 的可调用实体扩展；类、接口命中不自动经 Contains 展开所有成员。纯类型查询可能正常返回类型源码而不启用图。</p>
+<p>图新增候选按 EntityId 批量加载 Entity 与 FileRecord，不能伪造 <code>StorageSearchHit</code>、FTS document_id 或命中片段。需要让内部候选加载支持“有检索片段”和“只有符号/图依据”两种来源；当前 <code>candidate_to_hit</code> 会丢弃没有检索片段的候选，必须显式处理此差异。</p>
+<h2 id="种子选择">种子选择</h2>
+<h3 id="候选来源与明确符号">候选来源与明确符号</h3>
+<p>种子从最终截断前的召回池 C0 选择。先按现有策略计算静态分数 T，不执行文件多样性选择。FTS/向量原始召回深度仍沿用当前自适应策略，图不靠扩大所有路由深度来获得收益。</p>
+<p>显式符号只识别反引号内名称、限定名称、代码形态名称，以及单独的标识符查询；沿用 QueryFeatures 的规则并保留完整 scope。最多处理 8 个显式名称，超过时按出现顺序处理并诊断截断。通过现有名称索引精确查定义，再用元数据验证 scope 与用户过滤条件。只有在范围内唯一的大小写精确匹配，才进入保护集合 H。</p>
+<p>同名多定义不擅自取第一个、不合并为一个符号。纯符号查询若仍歧义，保留各定义的正常召回结果，跳过该名称的图种子；混合问题仍可从其他无歧义种子扩展。大小写折叠、模糊建议和普通词覆盖不获得唯一锚点保护。</p>
+<p>这条精确查找是有来源标记的 symbol 渠道，没有 FTS/向量分数时 D=0，不能冒充 BM25 命中。graph=off 或 auto 判定没有可用图时，不运行此额外渠道，保持文本基线。请求始终保留未加入 symbol/graph 的原 C0；若在后续阶段降级，丢弃额外渠道后按原 C0 返回。</p>
+<h3 id="分数与选择顺序">分数与选择顺序</h3>
+<p>定义 D 为该实体在同一个原查询 lineage 内的 RRF 分数除以该 lineage 路由可达到的 RRF 上界，截到 0 到 1。P 为现有路径相关性截到 0 到 1。E 是明确名称支持：唯一精确限定名 1、唯一精确裸名 0.8、名称信息词覆盖至少一半 0.4、其他 0。R 为现有路径角色因子。单查询时 lineage 就是当前问题；fused plan 则逐个原问题计算 S0 后取最大值，避免问题数量增加后稀释纯向量种子。D、E、P 必须来自同一 lineage，不能拼接不同问题的最佳项。</p>
+<pre><code class="language-text">S0(v) = clamp(0.65 × D(v) + 0.25 × E(v) + 0.10 × P(v), 0, 1) × R(v)
+S(v)  = max(0.8, S0(v))，当 v 属于明确唯一保护集合 H
+        S0(v)，其他情况
+</code></pre>
+<p>S 是用于种子选择的先验，不是跨模型校准的正确概率。纯向量的高排名不因缺少词法重合而被整体排除；弱语义种子的风险由边来源限制、图新增配额和评测控制。</p>
+<table>
+<thead>
+<tr>
+<th>规则</th>
+<th>初始值与处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>种子候选池</td>
+<td>H 加静态分数前 48、FTS 渠道前 16、vector 渠道前 16；各渠道按 lineage 轮转取候选，按 EntityId 去重，上限 96</td>
+</tr>
+<tr>
+<td>普通种子门槛</td>
+<td><code>S &gt;= max(0.15, 0.5 × 当前组最佳普通种子分数)</code>；H 不受此门槛影响</td>
+</tr>
+<tr>
+<td>每组种子数</td>
+<td>最多 8</td>
+</tr>
+<tr>
+<td>每请求种子预算</td>
+<td>最多 16 个 group/entity 种子分配；跨组轮流分配</td>
+</tr>
+<tr>
+<td>同文件多样性</td>
+<td>普通种子每文件最多 2；H 可突破此限制，但仍计入总预算</td>
+</tr>
+<tr>
+<td>渠道覆盖</td>
+<td>H 优先，然后为合格的 FTS、vector 各保留一个不同实体，再按 S 补足</td>
+</tr>
+<tr>
+<td>稳定顺序</td>
+<td>S 降序、原静态排名升序、文件路径、起始行、EntityId</td>
+</tr>
+</tbody>
+</table>
+<p>只有满足坐标、可见性与版本校验的可调用节点才入池。重复路由、同一实体的多个片段、同一节点同时命中 FTS 和 vector，都只形成一个种子身份。</p>
+<p><img src="assets/seeds-expansion.svg" alt="种子选择与有界扩展" /></p>
+<p><a href=".archify/workflow-zg-hybrid-design-20261113-101249/seeds-expansion.html">打开交互图</a>。配额、阈值和遍历上限均为拟定值。</p>
+<h2 id="图扩展">图扩展</h2>
+<h3 id="方向与边准入">方向与边准入</h3>
+<p>显式 direction 原样执行。auto 仅用确定性规则：含 callers、谁调用、调用方等明确问法时用 incoming；含 callees、调用哪些函数、调用目标等明确问法时用 outgoing；两类同时出现或没有明确信号时用 both。规则不调用 LLM，不承诺通用意图理解。调用链、流程等宽泛问题使用 both，但返回时保留真实边方向。</p>
+<p>首版只读取 resolved Calls，拒绝 pending、failed、缺失端点及不可见文件。来源规则按如下初始权重处理，权重表达策略偏好，不是解析正确率。</p>
+<table>
+<thead>
+<tr>
+<th>持久化 provenance</th>
+<th>边权 q</th>
+<th>首版参与扩展</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>file_local、qualified_name_match</td>
+<td>1.00</td>
+<td>是</td>
+</tr>
+<tr>
+<td>file_scoped、import_bound</td>
+<td>0.90</td>
+<td>是</td>
+</tr>
+<tr>
+<td>import_scoped</td>
+<td>0.80</td>
+<td>是</td>
+</tr>
+<tr>
+<td>arity_bound</td>
+<td>0.65</td>
+<td>否</td>
+</tr>
+<tr>
+<td>export_bound</td>
+<td>0.60</td>
+<td>否</td>
+</tr>
+<tr>
+<td>workspace_unique</td>
+<td>0.50</td>
+<td>否</td>
+</tr>
+</tbody>
+</table>
+<p>来源不足的关系仍可由现有显式 callers/callees 查看，本方案只限制它们自动影响主搜索。即使通过准入，静态边仍可能错误绑定，不把 resolved 等同于编译器证明。</p>
+<p>所有用户文件、类别、格式、时间和 symbol_type 过滤同时作用于种子、中间节点与返回节点。被排除的文件不能作为隐形桥梁。例如限制 Rust 时，不经过 Python 节点再返回 Rust。优先采用保守边界，不能因空结果自动放宽。</p>
+<h3 id="遍历-去重与预算">遍历、去重与预算</h3>
+<p>采用按层、按组、按种子轮转的 BFS。先处理所有种子的一跳，再处理二跳，避免第一个高扇出种子占满预算。一个种子内禁止路径重复节点；不同种子可到达同一节点，以保留独立支持。种子不能通过环路给自己加图分。</p>
+<table>
+<thead>
+<tr>
+<th>预算</th>
+<th>每组上限</th>
+<th>每请求上限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>种子</td>
+<td>8</td>
+<td>16</td>
+</tr>
+<tr>
+<td>候选图节点，含种子</td>
+<td>128</td>
+<td>256</td>
+</tr>
+<tr>
+<td>去重后的有向调用对</td>
+<td>384</td>
+<td>768</td>
+</tr>
+<tr>
+<td>原始边记录扫描</td>
+<td>2,048</td>
+<td>4,096</td>
+</tr>
+<tr>
+<td>继续做二跳展开的非种子节点</td>
+<td>32</td>
+<td>64</td>
+</tr>
+<tr>
+<td>每有向调用对保留的调用点</td>
+<td>2</td>
+<td>2，跨组复用读取</td>
+</tr>
+<tr>
+<td>同步图阶段软时间预算</td>
+<td>共享请求预算</td>
+<td>200 ms</td>
+</tr>
+</tbody>
+</table>
+<p>每节点每方向最多扫描 64 行，单页 32 行；在已扫描可见邻居内，按边权、是否已有直接检索证据、名称/路径支持和稳定位置顺序，保留一跳最多 8 个、二跳最多 4 个不同目标。多个调用点先按 <code>(source, target, kind)</code> 合并，保留最大边权和最早两个调用点，不能靠重复调用次数放大相关性。</p>
+<p>首跳发现的非种子节点，如果已观察到该方向至少 32 个不同可见邻居，作为枢纽终点，不继续扩展；种子自身可展开但仍受扇出限制。记录的是 observed degree，不声称知道截断节点的真实总度数。</p>
+<p>当前 scan_neighborhood 没有排序和行限制。首版拟增加查询专用分页读取：按 edge row id 稳定升序并用 <code>id &gt; cursor</code> 续页，对 incoming/outgoing 分别查询，再合并。分页结果另带 row id 游标，不要求现有 FileEdge 增加持久化字段。现有 <code>(source, kind)</code>、<code>(target, kind)</code> 索引配合 rowid 可支持此读取，不依赖查询时全量邻居排序。不同重建可能有不同 row id；确定性承诺针对同一发布代次和同一可见输入。达到扫描上限时不能声称选出了全邻域最佳目标。</p>
+<p>计数预算截断可返回已验证的确定性图前缀，标记 partial 和具体原因。200 ms 是软预算，不是原生 I/O 硬实时保证；超时丢弃整个图阶段，auto 回到文本基线，on 报 timeout，不使用由机器调度时机决定的随机半份图。原生工作未退出前继续持有存储租约。</p>
+<h2 id="版本一致性与读取边界">版本一致性与读取边界</h2>
+<p>文本召回和模型推理不持有图读锁。图阶段进入一个受上述节点、边和时间预算约束的 <code>read_snapshot</code> 回调，在回调内完成根校验、边扫描、端点文件可见性与版本记录。纯数值传播和排序在锁外完成，不在回调内调用 IndexStore 外层方法重新获取同一 mutex。</p>
+<ol>
+<li>预编译用户过滤条件，准备 C0 的 EntityId、FileRecord 和实体身份。</li>
+<li>在图快照内比较种子与 C0 的已加载身份/文件版本；变化的种子不参与扩展。</li>
+<li>每次边与两端元数据、可见性、FileRecord 在同一快照读取，保留调用点归属。</li>
+<li>输出请求内不可变 GraphSnapshot。快照身份来自节点版本与边内容的摘要，不冒充已有的全局事务版本。</li>
+<li>在返回前，批量加载图新增正文，并校验所有参与评分节点的文件版本与快照一致。若有变化，auto 丢弃整个图结果、回退 C0；on 返回 view_mismatch。</li>
+</ol>
+<p>查询复用现有 workspace admission 与 ReadSessionLease，包含借用 writer 的路径。索引代次变化、图配置变化不得复用旧快照。磁盘相对索引有新修改时，继续使用已索引正文与其状态标记，不拿当前磁盘新文本套用旧行号；freshness/autoUpdate 仍由现有入口负责。</p>
+<h2 id="图贡献与融合排序">图贡献与融合排序</h2>
+<h3 id="计算可解释的图分数">计算可解释的图分数</h3>
+<p>对种子 s 到候选 v 的每条简单路径 p，长度 h 为 1 或 2。q(e) 是来源权重。b(u,d) 是该批扫描观察到的不同可见准入邻居数，至少为 1，不是截断后的保留扇出数。</p>
+<pre><code class="language-text">path_score(s, v, p)
+  = S(s) × 0.6^h × product(q(e))
+    / sqrt(product(max(1, b(u, traversal_direction))))
+
+g_s(v) = max(path_score(s, v, p))
+g_s(s) = 0
+</code></pre>
+<p>同一种子到候选取最强路径，不累加平行调用点或多条绕行路径。聚合多个种子时，先对同一来源文件只取最佳贡献，再取最高三个 p1、p2、p3：</p>
+<pre><code class="language-text">G(v) = min(1, p1 + 0.5 × p2 + 0.25 × p3)
+</code></pre>
+<p>这种做法让跨文件独立支持有额外价值，同时限制同文件大量近似种子刷分。保留两个最佳解释路径；路径贡献在相同分数时按跳数、来源位置和 ID 排序。图新增节点不重新变成新种子，不把图分数反馈到 S，也不重新执行 embedding。</p>
+<h3 id="保留文本基线-限制图影响">保留文本基线，限制图影响</h3>
+<p>T(v) 为现有规则策略的静态分数，包含原 RRF、名称/定义/路径加权、路径角色因子及原文件支持分，但尚未应用文件多样性。原文件支持分只从直接检索/符号候选计算，图新增节点不能反过来制造“同文件文字支持”。</p>
+<pre><code class="language-text">L(v) = max(0, T(v)) / (1 + max(0, T(v)))
+
+F(v) = L(v) + 0.20 × G(v)，具有 fts/vector/symbol 直接来源时
+       0.75 × G(v)，仅有 graph 来源时
+</code></pre>
+<p>L 是单调压缩，不是相关概率。一个同时有直接来源和图路径的实体只保留一项，并使用第一条公式。纯图节点没有名称或路径奖励单独叠加，以免弱种子经路径词汇再次放大。图数据、G 和 F 属于当前组，不将一个问题的关系分注入另一个问题。</p>
+<p><img src="assets/fusion-ranking.svg" alt="融合排序与配额" /></p>
+<p><a href=".archify/workflow-zg-hybrid-design-20261113-101249/fusion-ranking.html">打开交互图</a>。先验、图贡献和最终选择是不同阶段。</p>
+<h3 id="最终-top-k-选择">最终 top-k 选择</h3>
+<p>先选 H 中符合范围的明确唯一符号，按其在问题中的出现顺序、静态分数和 ID 稳定排序；H 仍计入 K，超过 K 的部分报告未全部返回。其余位置按以下有效分数逐个选择：</p>
+<pre><code class="language-text">effective(v) = F(v) / (1 + 0.50 × 本文件已选条目数)
+</code></pre>
+<p>全部候选仅属于一个文件时沿用当前策略，不做文件衰减。H 受保护，不因文件衰减被淘汰。纯图结果总数不得超过 <code>min(3, floor(K/3))</code>；K 小于 3 时只允许图重排原命中，不加入纯图结果。无直接证据、G 为 0 的纯图节点不入排名。</p>
+<p>其他条件相同时，依次比较：原直接检索排名、最佳图路径跳数、文件路径、起始行、EntityId；没有原排名的候选置后。图已完整运行但没有新增有效代码时，允许保持原结果，不填满图配额。</p>
+<p><code>off</code> 不经过 L 压缩和新选择规则，必须与当前结果一致。auto 发生图不可用、无合格种子、超时或版本不一致时，也回到原 C0 的旧排序，不能只清空 G 后继续跑一份不同的基线。</p>
+<h2 id="多查询与-fuse">多查询与 fuse</h2>
+<p><code>fuse=false</code> 时，各组独立建立 C0、S、G、F 与 top-k；图读可共享请求内元数据和邻接缓存，但贡献必须带 group_id。请求预算按 primary 组优先、组间轮转，再分配 supplemental 组；某组没有图预算时保留该组文本结果并记录原因。</p>
+<p><code>fuse=true</code> 时沿用一个 fused plan；仍保留每个原查询的 route lineage，种子配额尽量覆盖不同原问题与 FTS/vector 渠道。主问题多于可分配的种子数时，不扩大预算；已有文本召回仍保留，图诊断说明哪些 lineage 未获种子。</p>
+<p>上下文层继续按组内排名执行跨组 RRF 和去重。覆盖优先选择必须优先使用具有 fts/vector/symbol 直接来源的候选，不能让一个纯图邻居成为某个有直接命中问题的唯一覆盖代表；该组存在 H 时优先选 H。H 的强制保护作用于组内，跨组仍受总条数和覆盖选择限制，不承诺无界保留所有锚点。</p>
+<p>跨组最终选择再应用一次 <code>min(3, floor(total_limit/3))</code> 的纯图配额，超额时跳过该纯图候选并继续选其他直接结果。这样组内配额不会在跨组截断后失效。更新 <code>merged_matched_by</code> 时显式处理 symbol、graph，避免当前的默认分支把纯图结果误标成 FTS。</p>
+<h2 id="源码返回">源码返回</h2>
+<h3 id="结果字段与来源">结果字段与来源</h3>
+<p>新增字段采用可省略的附加结构，图关闭时不输出图字段。<code>MatchedBy</code> 拟新增 <code>symbol</code> 与 <code>graph</code>；已有 fts、vector、fts+vector、lexical 值保留。直接召回和图同时命中时，matched_by 仍表达直接渠道，完整来源放在 retrieval_sources。新增枚举对严格枚举客户端和 Rust 穷举匹配有兼容影响，需要同步 SDK、MCP 兼容夹具与说明，不能称为完全无感兼容。</p>
+<p>以下字段名采用 Rust 内部 snake_case，JSON 沿用当前 camelCase 约定，例如 retrievalSources、graphEvidence、sourceFocus、diagnostics.graphSearch。</p>
+<table>
+<thead>
+<tr>
+<th>拟新增结果字段</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>retrieval_sources</code></td>
+<td>fts、vector、symbol、graph 的去重集合；各 query_group 也保留自身来源</td>
+</tr>
+<tr>
+<td><code>graph_evidence</code></td>
+<td>最佳种子、最多两条解释路径、原始边方向、来源规则、定义和调用点位置</td>
+</tr>
+<tr>
+<td><code>source_focus</code></td>
+<td>用于短预览的真实源码范围及原因，不与检索命中片段混用</td>
+</tr>
+<tr>
+<td><code>diagnostics.graph_search</code></td>
+<td>状态、原因、种子/扫描/节点/边数量、耗时、截断与策略版本</td>
+</tr>
+<tr>
+<td><code>trace.graph</code></td>
+<td>S、边权、观测度数、逐跳衰减、G、L、F、配额与淘汰理由</td>
+</tr>
+</tbody>
+</table>
+<p><code>range</code> 继续是定义实体范围，<code>excerpt_range</code> 只指真实检索片段，<code>content_range</code> 精确描述 content 的来源坐标。纯图结果 excerpt_range 为 null；调用点放入 graph_evidence/source_focus。图新增正文缺失或位置不合法属于本次图视图不一致：auto 丢弃图结果并回到原 C0，on 返回 view_mismatch；不用函数名生成替代代码。原文本结果自己的损坏仍沿用现有错误。</p>
+<p><img src="assets/source-return.svg" alt="源码与调用证据返回" /></p>
+<p><a href=".archify/workflow-zg-hybrid-design-20261113-101249/source-return.html">打开交互图</a>。完整实体与短预览只改变显示范围，不改变候选排名。</p>
+<h3 id="定义位置-调用点与路径">定义位置、调用点与路径</h3>
+<p>每条边保留真实 source、target 和调用发生的文件行列；incoming 遍历不会反转边的程序语义。<code>A → B ← C</code> 只能称为结构连接，不能渲染成 <code>A → B → C</code> 的调用链。仅当方向连续时才展示为有向调用路径；两者都不证明某次运行走过。</p>
+<p>结构化位置沿用已有约定：行号从 1 开始，UTF-8 字节列从 0 开始，范围左闭右开；缺失调用点保持 null。示例文本将列明确标为 byte column，避免与编辑器常见的字符列混淆。范围和调用点现状见 S16。</p>
+<p>当返回节点是 caller 时，短预览可围绕其调用点；返回节点是 callee 时，优先显示其定义/签名与函数体开头，不把 caller 文件的行号套到 callee。种子未进入最终 top-k 时，解释中仍给种子的名称与源位置，写 <code>via 名称 (文件:行)</code>，不能引用不存在的返回序号。</p>
+<p>示例呈现如下，名称与位置均为说明性案例：</p>
+<pre><code class="language-text">#3 src/retry/backoff.rs:20-74  computeBackoff
+sources: graph
+via retryRequest (src/http/request.rs:80-132)
+calls: retryRequest -&gt; computeBackoff
+call site: src/http/request.rs:115 (byte column=8)
+binding: import_bound; hops: 1
+20: fn computeBackoff(...) {
+...
+</code></pre>
+<h3 id="正文与输出预算">正文与输出预算</h3>
+<p>Engine 继续返回所选实体的完整已索引 content；不以显示预算截断 ContextItem.content，保持 <code>preview=full</code> 的现有语义。图新增源码与原命中使用同一套取正文、坐标与状态校验。</p>
+<p>MCP 与 CLI 共用源码窗口规划器，按文件组织相邻项，但保留条目全局 rank。只在同一文件、同一索引版本、实际区间相邻或重叠时合并可视区间，不跨空洞拼成连续源码，不读取未选中的整个文件。重叠行在正文显示一次，条目元信息仍各自保留；不能把两个函数并成一个实体。</p>
+<p>下表描述图增强成功时的呈现。off 和 auto 回退仍使用原格式，不引入默认预算或新的合并行为；用户显式指定 maxOutputBytes 时才对该次输出施加预算。MCP 继续提供已有 short/full 两种模式，none/detail 为 CLI 模式，不在此次顺带扩充 MCP 预览枚举。</p>
+<table>
+<thead>
+<tr>
+<th>预览模式</th>
+<th>拟定行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>none</td>
+<td>保留每项身份和一个真实源码焦点行</td>
+</tr>
+<tr>
+<td>short，缺省</td>
+<td>沿用每项最多 10 行、每行 160 字符及现有命中前缀规则；优先匹配/调用焦点，至少保留签名或声明定位</td>
+</tr>
+<tr>
+<td>full</td>
+<td>每项完整已索引实体，不隐式缩成窗口；默认不加全局字节上限</td>
+</tr>
+<tr>
+<td>detail</td>
+<td>现有详细模式上增加来源、关系、图诊断，正文按 full 语义</td>
+</tr>
+</tbody>
+</table>
+<p>none/short 的默认总呈现预算为 48 KiB，包含头部、位置、关系和源码行，按 UTF-8 计量；显式 maxOutputBytes 可覆盖。full/detail 仅在用户显式提供预算时限制。保留完整行和合法 UTF-8 边界，长行省略与范围截断分别标记。</p>
+<p>预算分配先为每项保留身份与位置，再为 primary 组直接覆盖项和 H 保留源码焦点，随后按最终 rank 补源码窗口，最后才补第二条解释路径和 outline。身份行本身已超过预算时返回明确的 <code>output_budget_too_small</code>，不输出半个路径或半个 JSON。预算截断不回改检索排名，输出 returned/omitted_source/truncated 与原因；不能把未展示源码伪装成不存在。</p>
+<h2 id="可计算的例子">可计算的例子</h2>
+<p>假设 K=6，唯一保护种子 A 为 retryRequest，S(A)=0.9，存在 <code>A → B → C</code>。边均为 import_bound，q=0.9，每步观测不同准入邻居数均为 1，使用 outgoing。示例只用于核算公式，不代表真实查询效果。</p>
+<pre><code class="language-text">G(B) = 0.9 × 0.6 × 0.9 = 0.486
+G(C) = 0.9 × 0.6² × 0.9² = 0.26244
+F(B) = 0.75 × 0.486 = 0.36450
+F(C) = 0.75 × 0.26244 = 0.19683
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>候选</th>
+<th>直接来源</th>
+<th>L</th>
+<th>G</th>
+<th>文件衰减前 F</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A retryRequest</td>
+<td>fts+vector，唯一锚点</td>
+<td>0.55</td>
+<td>0</td>
+<td>0.55</td>
+<td>先按 H 保护</td>
+</tr>
+<tr>
+<td>X RequestPolicy</td>
+<td>vector</td>
+<td>0.42</td>
+<td>0</td>
+<td>0.42</td>
+<td>原有语义命中</td>
+</tr>
+<tr>
+<td>B computeBackoff</td>
+<td>无</td>
+<td>0</td>
+<td>0.486</td>
+<td>0.36450</td>
+<td>图新增实现</td>
+</tr>
+<tr>
+<td>U retryPreview</td>
+<td>fts</td>
+<td>0.28</td>
+<td>0</td>
+<td>0.28</td>
+<td>无图联系的文字命中仍保留分数</td>
+</tr>
+<tr>
+<td>C jitterDelay</td>
+<td>无</td>
+<td>0</td>
+<td>0.26244</td>
+<td>0.19683</td>
+<td>二跳证据进一步衰减</td>
+</tr>
+<tr>
+<td>Z retryNote</td>
+<td>fts</td>
+<td>0.12</td>
+<td>0</td>
+<td>0.12</td>
+<td>原有较弱命中</td>
+</tr>
+</tbody>
+</table>
+<p>若各项分属不同文件，上表就是最终顺序。K=6 允许最多 2 个纯图结果，B 与 C 均可返回；K=3 最多允许 1 个。若 B 被多个调用点重复调用，G(B) 不因此增加。若有范围过滤排除了 B，不能穿过 B 把 C 加回来。</p>
+<h2 id="失败-空结果与降级">失败、空结果与降级</h2>
+<table>
+<thead>
+<tr>
+<th>条件</th>
+<th>auto</th>
+<th>on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>没有图索引或图存储不可用</td>
+<td>原文本路径，状态 skipped/degraded 与原因</td>
+<td>unsupported 或 storage_error</td>
+</tr>
+<tr>
+<td>没有合格可调用种子、纯歧义名称</td>
+<td>原文本路径，skipped/no_seed 或 ambiguous_anchor</td>
+<td>同样返回文本与 skipped，不把有效空种子当存储失败</td>
+</tr>
+<tr>
+<td>没有可用边</td>
+<td>原文本路径，complete/no_edges；不伪造结构加分</td>
+<td>同左</td>
+</tr>
+<tr>
+<td>达到确定性计数预算</td>
+<td>使用已验证图前缀，partial/具体计数原因</td>
+<td>同左</td>
+</tr>
+<tr>
+<td>图软预算超时</td>
+<td>丢弃图阶段，原文本路径</td>
+<td>timeout</td>
+</tr>
+<tr>
+<td>图节点版本变化</td>
+<td>丢弃图阶段，原文本路径</td>
+<td>view_mismatch</td>
+</tr>
+<tr>
+<td>用户取消请求</td>
+<td>取消整个请求，不返回基线冒充完成</td>
+<td>同左</td>
+</tr>
+<tr>
+<td>文本 canonical 数据本身损坏</td>
+<td>沿用现有错误，不作为图降级吞掉</td>
+<td>同左</td>
+</tr>
+</tbody>
+</table>
+<p>无图扩展不等于没有调用；partial 不等于问答已完整。图状态与现有文本 freshness 分开，不能因为图失败把正常文本标成 stale，也不能因为图完成把旧正文标成 fresh。</p>
+<h2 id="模块与接口调整范围">模块与接口调整范围</h2>
+<p>只在后续经批准的实现阶段执行下列改动，本次没有修改这些文件。</p>
+<table>
+<thead>
+<tr>
+<th>子系统</th>
+<th>拟调整内容</th>
+<th>接入依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>indexed_search</td>
+<td>提取静态打分，加入 seed、graph expansion、graph scoring、final selection；保留 off 分支</td>
+<td>S1 至 S3</td>
+</tr>
+<tr>
+<td>只读存储适配</td>
+<td>按 EntityId 加载候选；提供有稳定 cursor 和扫描计数的 Calls 页；继续校验两端</td>
+<td>S5 至 S7</td>
+</tr>
+<tr>
+<td>图读取访问</td>
+<td>使用 object-safe visitor 在一次 read_snapshot 中读取有界图；遍历策略在 pipeline，存储层只提供原语</td>
+<td>S6</td>
+</tr>
+<tr>
+<td>context 与结果类型</td>
+<td>增加独立来源、图证据与焦点范围；修正组间合并和覆盖选择</td>
+<td>S8、S9</td>
+</tr>
+<tr>
+<td>CLI/MCP</td>
+<td>解析 graphSearch；统一窗口/预算与位置呈现，不在 transport 做图遍历</td>
+<td>S10、S11</td>
+</tr>
+</tbody>
+</table>
+<p>内部图访问轮廓：<code>GraphReadStorage.read(visitor)</code> 调用现有 <code>read_snapshot</code>，visitor 在锁内通过 <code>GraphReadView</code> 读取元数据、文件、分页边，产出拥有自身数据的 GraphSnapshot；不返回跨锁借用、不在持锁期间 await。默认存储测试桩可以声明图不可用，继续覆盖旧搜索契约。</p>
+<p>不改变抽取器、解析器绑定规则、持久化 EdgeProvenance、物理 collection 或图 Schema。首版不需要为查询引入新的存储格式；没有图的老库需要用户显式建图，已有兼容图不因本查询策略重新 embedding。若后续引入邻居增强 embedding，作为独立索引策略评审与评测。</p>
+<h2 id="测试-评测与推出条件">测试、评测与推出条件</h2>
+<table>
+<thead>
+<tr>
+<th>验证层</th>
+<th>必须覆盖</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>兼容</td>
+<td>off 与旧排名、内容、范围一致；auto 不可用/无种子回到旧路径；rg 行为和已有 caller/callee 工具不变</td>
+</tr>
+<tr>
+<td>种子</td>
+<td>唯一限定名、裸名歧义、同名跨文件、大小写/模糊不冒充唯一；纯向量种子；同文件与多路去重</td>
+</tr>
+<tr>
+<td>扩展</td>
+<td>一/二跳、环、自调用、多调用点、incoming/outgoing、弱来源、枢纽、缺失端点、全部过滤条件</td>
+</tr>
+<tr>
+<td>排名</td>
+<td>手算例子、图分不反馈种子、同文件不刷支持、K=1/2/3/6、H 超过 K、多组不串分、稳定 tie-break</td>
+</tr>
+<tr>
+<td>一致性</td>
+<td>同 ID 文件重写、删除、增量解析重绑、读写交错、版本校验失败、取消后租约生命周期</td>
+</tr>
+<tr>
+<td>返回</td>
+<td>真实定义与调用点分别定位、双向遍历不反转原边、图候选没有伪造 excerpt、UTF-8/CRLF、预算与 full 语义</td>
+</tr>
+</tbody>
+</table>
+<p>主要检索评测沿用仓库原始 SWE-QA20 问题，不以专门挑选的图问题替换主集。补充的小型结构样例只用于回归。对同一发布索引、模型、输入和输出预算比较：A 当前文本基线、B 只给原池图重排、C 图扩展与联合排序；RWR 与离线邻居 embedding 另列消融组。file Recall 按相关源码文件标注；nDCG 需要先固定实体/片段的分级相关性标注，没有这些标注时不能把 Agent 回答得分换名为 nDCG。</p>
+<p>拟定推出门槛：精确符号与范围契约回归全部通过；主集 nDCG@10 至少提高 0.02，file Recall@10 不下降；增加图后每个问题的退化案例逐项检查；同一机器预热条件下新增图阶段 p95 不超过 200 ms，并记录扫描量、截断率和输出体积。以上是评审用目标，不是当前结果，达不到则保留显式 on 试用，不切换缺省。</p>
+<p>实现推出顺序为：先提供 off/on 与完整 trace 做 A/B，验证上述门槛后，才将缺省切为目标 auto。权重、边准入和预算归为 <code>graph-calls-v1</code>；调整时换策略版本并保留基线对照。端到端 Agent 回答正确性、调用次数和成本单独评测，不能用检索指标替代。</p>
+<h2 id="评审重点">评审重点</h2>
+<p>本稿建议重点确认四项取舍：首版只沿 Calls 扩展；采用两跳最大路径贡献而非 RWR；纯图条目最多占约三分之一；目标自动增强但先以显式 on 验证。它们共同控制首次接入主查询时的噪声和兼容风险。</p>
+<p>浏览器阅读版由 Markdown 生成，图 JSON 位于本目录 <code>.archify/</code>，静态图位于 assets。所有配图均为设计图；图与文档检查只证明展示与链接可用，不证明算法效果。</p>
+<p class="foot">本地设计讨论稿 · 2026 年 11 月 13 日 · 尚未实现 · 流程图可打开交互版本</p></main></div></body></html>

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 855.5499999999998 206.40000000000003" width="855.5499999999998" height="206.40000000000003" style="--bg:#ffffff;--fg:#1f2328;--line:#d1d9e0;--accent:#0969da;--muted:#59636e;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=PingFang%20SC:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'PingFang SC', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-2342647A" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#42647A" stroke="#42647A" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start-2342647A" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="#42647A" stroke="#42647A" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-23793CAE" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#793CAE" stroke="#793CAE" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start-23793CAE" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="#793CAE" stroke="#793CAE" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="definition" data-to="candidate" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="192.62499999999997,47.900000000000006 222.62499999999997,47.900000000000006" fill="none" stroke="#42647A" stroke-width="1.8" marker-end="url(#arrowhead-2342647A)" />
+<polyline class="edge" data-from="candidate" data-to="check" data-style="dotted" data-arrow-start="false" data-arrow-end="true" points="412.775,47.900000000000006 430.775,47.900000000000006 430.775,82.96666666666667 442.775,82.96666666666667" fill="none" stroke="#793CAE" stroke-width="1.8" stroke-dasharray="4 4" marker-end="url(#arrowhead-23793CAE)" />
+<polyline class="edge" data-from="current" data-to="check" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="412.775,141.60000000000002 430.775,141.60000000000002 430.775,106.53333333333333 442.775,106.53333333333333" fill="none" stroke="#42647A" stroke-width="1.8" marker-end="url(#arrowhead-2342647A)" />
+<polyline class="edge" data-from="check" data-to="final" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="618.1049999999999,94.75 648.1049999999999,94.75" fill="none" stroke="#42647A" stroke-width="1.8" marker-end="url(#arrowhead-2342647A)" />
+<g class="node" data-id="definition" data-label="高置信定义
+查询点名 load_config" data-shape="rectangle">
+  <rect x="21" y="21" width="171.62499999999997" height="53.800000000000004" rx="0" ry="0" fill="#EDF4FF" stroke="#8EA9CE" stroke-width="0.75" />
+  <text x="106.81249999999999" y="47.900000000000006" text-anchor="middle" font-size="13" font-weight="500" fill="#163951"><tspan x="106.81249999999999" dy="-3.9000000000000012">高置信定义</tspan><tspan x="106.81249999999999" dy="16.900000000000002">查询点名 load_config</tspan></text>
+</g>
+<g class="node" data-id="candidate" data-label="沿调用找到 read_config
+本例来自普通候选池外" data-shape="rectangle">
+  <rect x="222.62499999999997" y="21" width="190.14999999999998" height="53.800000000000004" rx="0" ry="0" fill="#EDF4FF" stroke="#8EA9CE" stroke-width="0.75" />
+  <text x="317.69999999999993" y="47.900000000000006" text-anchor="middle" font-size="13" font-weight="500" fill="#163951"><tspan x="317.69999999999993" dy="-3.9000000000000012">沿调用找到 read_config</tspan><tspan x="317.69999999999993" dy="16.900000000000002">本例来自普通候选池外</tspan></text>
+</g>
+<g class="node" data-id="current" data-label="第 8–10 条结果
+第 8 条是强命中
+第 9 条可替换
+第 10 条已有图证据" data-shape="rectangle">
+  <rect x="252.26499999999996" y="97.80000000000001" width="160.51" height="87.60000000000001" rx="0" ry="0" fill="#EDF4FF" stroke="#8EA9CE" stroke-width="0.75" />
+  <text x="332.52" y="141.60000000000002" text-anchor="middle" font-size="13" font-weight="500" fill="#163951"><tspan x="332.52" dy="-20.8">第 8–10 条结果</tspan><tspan x="332.52" dy="16.900000000000002">第 8 条是强命中</tspan><tspan x="332.52" dy="16.900000000000002">第 9 条可替换</tspan><tspan x="332.52" dy="16.900000000000002">第 10 条已有图证据</tspan></text>
+</g>
+<g class="node" data-id="check" data-label="比较第 9 条
+保留它独有的查询词
+总字节在预算内" data-shape="rectangle">
+  <rect x="442.775" y="59.4" width="175.32999999999998" height="70.7" rx="0" ry="0" fill="#FFF4DF" stroke="#BD9650" stroke-width="0.75" />
+  <text x="530.4399999999999" y="94.75" text-anchor="middle" font-size="13" font-weight="500" fill="#563D1C"><tspan x="530.4399999999999" dy="-12.350000000000001">比较第 9 条</tspan><tspan x="530.4399999999999" dy="16.900000000000002">保留它独有的查询词</tspan><tspan x="530.4399999999999" dy="16.900000000000002">总字节在预算内</tspan></text>
+</g>
+<g class="node" data-id="final" data-label="最终 Top-K
+第 9 条换成 read_config
+第 8、10 条保留" data-shape="rectangle">
+  <rect x="648.1049999999999" y="59.4" width="186.44499999999996" height="70.7" rx="0" ry="0" fill="#E8F5EE" stroke="#76A88C" stroke-width="0.75" />
+  <text x="741.3274999999999" y="94.75" text-anchor="middle" font-size="13" font-weight="500" fill="#174734"><tspan x="741.3274999999999" dy="-12.350000000000001">最终 Top-K</tspan><tspan x="741.3274999999999" dy="16.900000000000002">第 9 条换成 read_config</tspan><tspan x="741.3274999999999" dy="16.900000000000002">第 8、10 条保留</tspan></text>
+</g>
+</svg>
