@@ -70,6 +70,7 @@ impl StageTraceCollector {
                 .collect(),
             sizes: StagePoolSizes::default(),
             files: BTreeMap::new(),
+            graph_rerank: None,
         };
         let mut paths = HashMap::new();
         for file in indexed.unwrap_or_default() {
@@ -175,6 +176,10 @@ impl StageTraceCollector {
         if let Some(stages) = self.stages(hit.file.id(), hit.entity.id()) {
             stages.static_rank = Some(rank);
         }
+    }
+
+    pub(super) fn graph_rerank(&mut self, trace: serde_json::Value) {
+        self.capture.graph_rerank = Some(trace);
     }
 
     pub(super) fn finish(mut self, hits: &[SearchHit]) -> StageTrace {

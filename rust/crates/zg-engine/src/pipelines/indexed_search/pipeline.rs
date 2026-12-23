@@ -290,15 +290,14 @@ async fn search_with_stage_trace(
         &plan.filter,
         maximum_rrf,
         selection,
+        Some(storage),
         observation.as_mut(),
     );
     let ranking_duration = ranking_started.elapsed();
-    let stage_trace = observation.map(|observation| observation.finish(&hits));
-
     Ok(SearchPlanResult {
         routes,
+        stage_trace: observation.map(|observation| observation.finish(&hits)),
         hits,
-        stage_trace,
         timings: vec![
             timing("search_plan", plan_duration),
             timing("search_filter", filter_duration),

@@ -142,6 +142,7 @@ fn run(query: &str, hits: Vec<SearchHit>, filter: &QueryFilter, limit: usize) ->
             retain_covered_hits: false,
         },
         None,
+        None,
     )
 }
 
@@ -219,6 +220,7 @@ fn covered_hits_keep_their_original_shortlist_rank_and_score() {
                 retain_covered_hits,
             },
             None,
+            None,
         );
         let covered = &out[0].covered_hits;
         if !retain_covered_hits {
@@ -281,6 +283,7 @@ fn covered_methods_keep_their_waivers_but_do_not_block_a_backfill() {
             limit: 3,
             retain_covered_hits: true,
         },
+        None,
         None,
     );
     let ids: Vec<_> = out.iter().map(|item| item.entity.id().as_str()).collect();
@@ -680,6 +683,7 @@ fn fused_literal_routes_keep_the_requested_methods() {
             limit: 3,
             retain_covered_hits: false,
         },
+        None,
         None,
     );
     let mut names: Vec<_> = out.iter().map(|hit| hit.entity.id().as_str()).collect();
@@ -1314,6 +1318,7 @@ fn old_go_scopes_use_the_generic_receiver_from_the_method_signature() {
             1.0,
             selection,
             None,
+            None,
         );
         let replay = rank(
             super::replay::snapshot_candidates(&snapshot),
@@ -1321,6 +1326,7 @@ fn old_go_scopes_use_the_generic_receiver_from_the_method_signature() {
             &QueryFilter::default(),
             1.0,
             selection,
+            None,
             None,
         );
         for (hits, second_method) in [(out, "take"), (replay, "1")] {
@@ -1648,6 +1654,7 @@ fn file_support_requires_independent_definitions_and_is_bounded() {
         },
         policy,
         None,
+        None,
     );
     assert_eq!(out[0].entity.id().as_str(), "definition");
     let ranking = out[0]
@@ -1678,6 +1685,7 @@ fn file_support_requires_independent_definitions_and_is_bounded() {
             retain_covered_hits: false,
         },
         policy,
+        None,
         None,
     );
     assert!(out.iter().all(|hit| {

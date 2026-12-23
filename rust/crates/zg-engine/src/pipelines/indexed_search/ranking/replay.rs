@@ -120,6 +120,7 @@ fn replay_rule_ablation() {
                 },
                 policy,
                 None,
+                None,
             );
             let hits = hits.iter().map(|h| {
                 let original = &case.hits[h.entity.id().as_str().parse::<usize>().expect("candidate index")];

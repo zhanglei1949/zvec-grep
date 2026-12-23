@@ -1,4 +1,6 @@
 //! Rerank recalled code within the positions assigned to code by fusion.
+mod graph;
+mod graph_replay;
 mod paths;
 mod query;
 mod support;
@@ -11,6 +13,7 @@ use std::{
 use super::{
     pipeline::{ResolvedSearchRoute, SearchHit},
     stage_trace::StageTraceCollector,
+    storage::SearchStorage,
 };
 use crate::{
     api::context::{
@@ -65,11 +68,13 @@ impl Policy {
     };
 }
 
+#[derive(Clone)]
 struct Scored {
     hit: SearchHit,
     file_count_at_selection: u32,
     base: f64,
     static_score: f64,
+    graph_bonus: f64,
     nested_score: Option<f64>,
     anchored_function: bool,
     /// Number of same-file selections applied to this candidate's score in this pass.
@@ -86,7 +91,11 @@ struct Scored {
 
 impl Scored {
     fn selection_base(&self) -> f64 {
-        self.nested_score.unwrap_or(self.static_score)
+        self.nested_score.unwrap_or_else(|| self.own_score())
+    }
+
+    fn own_score(&self) -> f64 {
+        self.static_score + self.graph_bonus
     }
 
     fn reset_selection(&mut self) {
@@ -124,13 +133,14 @@ impl Scored {
     }
 }
 
-/// Rank without widening recall, inspecting source files, or loading a model.
+/// Rank within the loaded pool, optionally using its resolved graph edges.
 pub(super) fn rank(
     hits: Vec<SearchHit>,
     routes: &[ResolvedSearchRoute],
     filter: &QueryFilter,
     maximum_rrf: f64,
     selection: GroupSelection,
+    storage: Option<&dyn SearchStorage>,
     observation: Option<&mut StageTraceCollector>,
 ) -> Vec<SearchHit> {
     rank_with_policy(
@@ -140,10 +150,12 @@ pub(super) fn rank(
         maximum_rrf,
         selection,
         Policy::CURRENT,
+        storage,
         observation,
     )
 }
 
+#[allow(clippy::too_many_arguments)]
 fn rank_with_policy(
     mut hits: Vec<SearchHit>,
     routes: &[ResolvedSearchRoute],
@@ -151,7 +163,8 @@ fn rank_with_policy(
     maximum_rrf: f64,
     selection: GroupSelection,
     policy: Policy,
-    observation: Option<&mut StageTraceCollector>,
+    storage: Option<&dyn SearchStorage>,
+    mut observation: Option<&mut StageTraceCollector>,
 ) -> Vec<SearchHit> {
     let result_count = selection.limit.min(hits.len());
     let is_code = |hit: &SearchHit| hit.entity.content().kind() == ContentKind::Code;
@@ -171,18 +184,52 @@ fn rank_with_policy(
     // Only the visible positions are fixed. Any recalled code hit can fill them.
     let mut ranked_code = Vec::new();
     let visible = code_ranks.partition_point(|rank| *rank <= result_count);
-    if visible > 0 {
+    let replay = observation.is_some() && graph_replay::enabled();
+    if visible > 0 || replay {
         let code = hits.extract_if(.., |hit| is_code(hit)).collect();
-        let (query, scored) = score_code(code, routes, filter, maximum_rrf, policy);
-        if let Some(observation) = observation {
+        let (query, mut scored) = score_code(code, routes, filter, maximum_rrf, policy);
+        if let Some(observation) = observation.as_deref_mut() {
             let mut order = scored.iter().collect::<Vec<_>>();
             order.sort_by(|a, b| compare(a, b, a.static_score, b.static_score));
             for (item, &rank) in order.into_iter().zip(&code_ranks) {
                 observation.static_rank(&item.hit, rank);
             }
         }
-        ranked_code = select(scored, &query, &code_ranks[..visible], policy, selection);
+        let code_ranks = &code_ranks[..visible];
+        let strategy = graph::SeedStrategy::configured();
+        if replay || strategy.is_some() {
+            let graph = storage
+                .ok_or(graph::Fallback::GraphUnavailable)
+                .and_then(|storage| graph::PoolGraph::load(storage, &scored, routes));
+            let scoring = graph_replay::Scoring::new(&scored);
+            let mut gains = None;
+            if let Some(observation) = observation.filter(|_| replay) {
+                let (trace, selected) = graph_replay::capture(
+                    &graph, &scoring, &scored, &hits, &query, code_ranks, selection, strategy,
+                );
+                observation.graph_rerank(trace);
+                gains = selected;
+            } else if let (Ok(graph), Some(strategy)) = (graph, strategy) {
+                gains = graph
+                    .propagate(&scored, strategy)
+                    .ok()
+                    .map(|p| p.gains(scoring.total));
+            }
+            if let Some(gains) = gains {
+                scoring.apply(&mut scored, &gains, Some(graph::DEFAULT_CAP));
+            }
+        }
+        ranked_code = select(scored, &query, code_ranks, policy, selection);
     }
+    merge_slots(ranked_code, hits, result_count, selection.limit)
+}
+
+fn merge_slots(
+    ranked_code: Vec<SearchHit>,
+    hits: Vec<SearchHit>,
+    result_count: usize,
+    limit: usize,
+) -> Vec<SearchHit> {
     let mut ranked_code = ranked_code.into_iter().peekable();
     let mut documents = hits.into_iter();
     (1..=result_count)
@@ -193,7 +240,7 @@ fn rank_with_policy(
             hit.rank = rank;
             if let Some(trace) = &mut hit.trace {
                 trace.final_selection.returned_by_limit = true;
-                trace.final_selection.cutoff_rank = selection.limit;
+                trace.final_selection.cutoff_rank = limit;
             }
             Some(hit)
         })
@@ -254,6 +301,7 @@ fn score_code(
                 file_count_at_selection: 0,
                 base,
                 static_score,
+                graph_bonus: 0.0,
                 nested_score: None,
                 anchored_function,
                 decay_count: 0,
@@ -374,7 +422,7 @@ fn retain_representatives(
         {
             covered_by[index] = Some((winner, winner_direct, winner_width > width));
             // Only an enclosing result can stand in for the stronger hit.
-            let score = shortlist[index].static_score;
+            let score = shortlist[index].own_score();
             if winner_width > width && score > shortlist[winner].selection_base() {
                 shortlist[winner].nested_score = Some(score);
             }
