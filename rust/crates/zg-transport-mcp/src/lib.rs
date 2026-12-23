@@ -59,8 +59,8 @@ use zg_engine::{
             result::{IndexCompatibility, InfoSource, WorkspaceIndexPolicy},
         },
         relationships::{
-            Direction, MAX_RELATIONSHIP_EDGES, MAX_RELATIONSHIP_SYMBOL_CHARS, MAX_SYMBOL_MATCHES,
-            RelationshipOptions, RelationshipResult,
+            Direction, MAX_RELATIONSHIP_EDGES, MAX_RELATIONSHIP_SYMBOL_CHARS, RelationshipOptions,
+            RelationshipResult,
         },
         symbols::MAX_SYMBOL_CHARS,
     },
@@ -384,19 +384,18 @@ impl ZvecGrepMcpServer {
         index_operations: Arc<dyn IndexOperationProvider>,
     ) -> Self {
         let mut router = Self::tool_router();
-        for name in ["zvec_grep_callers", "zvec_grep_callees"] {
-            let route = router.map.get_mut(name).expect("relationship route");
-            route.attr.description = route.attr.description.as_ref().map(|description| {
-                format!("{description} Accepts name, scope::name or scope.name; ::name selects top-level definitions. Queries matching more than {MAX_SYMBOL_MATCHES} indexed definitions fail; narrow the scope or use globs. limit counts call sites per definition (default 20, maximum {MAX_RELATIONSHIP_EDGES}); a truncation notice marks omitted sites. Exact misses may return suggestions without call sites. Returns readable text with one-based line and byte-column numbers. Requires graph indexing enabled with zg --index --graph (add --rebuild for an existing index). Reads persisted resolved calls without refreshing; empty results do not prove absence.").into()
-            });
-        }
         if toolset == McpToolset::Full {
-            let search = router.map.get_mut(AGENT_TOOL_NAME).expect("search route");
-            search.attr.description = search.attr.description.as_ref().map(|description| {
-                description
-                    .replace("Use native Grep or rg instead", "Use zvec_grep_rg instead")
-                    .into()
-            });
+            for name in [AGENT_TOOL_NAME, "zvec_grep_callers", "zvec_grep_callees"] {
+                let route = router
+                    .map
+                    .get_mut(name)
+                    .expect("tool with text search guidance");
+                route.attr.description = route.attr.description.as_ref().map(|description| {
+                    description
+                        .replace("native Grep or rg", "zvec_grep_rg")
+                        .into()
+                });
+            }
         }
         if toolset == McpToolset::Agent {
             for name in FULL_TOOL_NAMES {
@@ -463,7 +462,7 @@ impl ZvecGrepMcpServer {
 impl ZvecGrepMcpServer {
     #[tool(
         name = "zvec_grep_find_definition",
-        description = "Find definitions and declarations of a known symbol. Returns workspace-relative paths, one-based lines and signature previews when available (up to 512 characters including …). Use name, scope::name or scope.name, including Java packages. Use ::name for top-level only. Narrow ambiguous names with globs. Reads an existing index without refreshing or requiring a graph. Without an index, scans up to 128 matching source files (2 MiB each). Incomplete scans are marked. A miss does not prove absence.",
+        description = "Find a known symbol's definition by exact or qualified name. Returns workspace-relative file paths, line ranges, and available signature previews.",
         annotations(
             title = "Find symbol definitions",
             read_only_hint = true,
@@ -501,7 +500,7 @@ impl ZvecGrepMcpServer {
 
     #[tool(
         name = "zvec_grep_callers",
-        description = "Incoming call sites for a symbol. Shows caller definitions and call-site locations in the caller files.",
+        description = "Find who calls a symbol and where. Returns indexed caller locations and call sites. Check how callers depend on changed behavior, use return values, or handle errors. Results may be incomplete. A notice marks truncated results. Suggestions are not confirmed calls. If caller behavior matters and relevant callers are missing, use native Grep or rg to check references. Requires a graph-enabled index. Empty results do not prove absence.",
         annotations(
             title = "Incoming call sites for a symbol",
             read_only_hint = true,
@@ -520,7 +519,7 @@ impl ZvecGrepMcpServer {
 
     #[tool(
         name = "zvec_grep_callees",
-        description = "Outgoing call sites for a symbol. Shows callee definitions and call-site locations in the caller file.",
+        description = "Find what a function calls and where. Returns indexed callee locations and call sites in the queried function. Trace downstream side effects, error propagation, resource management, and state changes. Results may be incomplete. A notice marks truncated results. Suggestions are not confirmed calls. If relevant calls are missing, inspect the function body or use native Grep or rg to verify them. Requires a graph-enabled index. Empty results do not prove absence.",
         annotations(
             title = "Outgoing call sites for a symbol",
             read_only_hint = true,
@@ -686,7 +685,7 @@ impl ZvecGrepMcpServer {
 
     #[tool(
         name = "zvec_grep_rg",
-        description = "Run exhaustive ripgrep across workspace material without an index. Pass a command starting with `rg`; it is parsed as arguments and never executed by a shell. Results are exhaustive unless a trailing `| head -N` explicitly bounds them.",
+        description = "Search the workspace recursively for literal text or regular expressions using ripgrep (rg). Returns matching lines with file paths and line numbers. No index is required. Use `--files` to list files without searching their contents.",
         annotations(
             title = "Search with managed ripgrep",
             read_only_hint = true,
@@ -1037,10 +1036,11 @@ pub struct DefinitionInput {
     /// Absolute workspace root visible to the daemon.
     #[schemars(length(min = 1, max = 1024))]
     pub root: String,
-    /// Exact symbol, such as `update`, `Widget::update` or `org.example.Widget.update`.
+    /// Exact symbol name, `Class::method`, `Class.method`, or `::name` for a top-level definition.
     #[schemars(length(min = 1, max = MAX_SYMBOL_CHARS))]
     pub symbol: String,
-    /// Ordered workspace-relative glob rules, such as `["src/**", "!src/tests/**"]`.
+    /// Optional workspace-relative paths or glob rules for the queried symbol's definition files.
+    /// Use `globs` even for one file, such as `["src/service.ts"]`. Later matching rules take precedence.
     #[serde(default)]
     #[schemars(with = "GlobListInput")]
     globs: Option<GlobListInput>,
@@ -1055,10 +1055,13 @@ pub struct RelationshipInput {
     /// Absolute workspace root visible to the daemon.
     #[schemars(length(min = 1, max = 1024))]
     pub root: String,
-    /// Symbol name or scope-qualified name, such as `Class::method` or `Class.method`; `::name` selects only top-level definitions.
+    /// Exact name, `Class::method`, `Class.method`, or `::name` for a top-level definition.
+    /// If more than 10 definitions match, qualify the name or narrow `globs`.
     #[schemars(length(min = 1, max = MAX_RELATIONSHIP_SYMBOL_CHARS))]
     pub symbol: String,
-    /// Ordered workspace-relative glob rules for definitions and suggestions; call-site files remain unrestricted.
+    /// Optional workspace-relative paths or glob rules for the queried symbol's definition files and suggestions.
+    /// Use `globs` even for one file, such as `["src/service.ts"]`. Later matching rules take precedence.
+    /// Call-site files remain unrestricted.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(with = "GlobListInput")]
     pub globs: Option<GlobListInput>,
@@ -1245,7 +1248,11 @@ pub struct RgInput {
     /// Absolute workspace root visible to the daemon.
     #[schemars(length(min = 1, max = 1024))]
     pub root: String,
-    /// A command beginning with `rg`; parsed without a shell.
+    /// One command starting with `rg`, parsed without a shell. Use workspace-relative paths. Search is recursive by default.
+    /// Common search options such as `-F`, `-w`, `-i`, `-g`, and `-C` are supported.
+    /// Output options such as `-l`, `-c`, `-o`, and `--json` are not supported.
+    /// Examples: `rg -n -F -g '*.go' -- 'retryDelay' src | head -40` and `rg --files -g '*.go' src`.
+    /// Use separate calls for separate searches. The only supported pipeline is a trailing `| head -N`.
     #[schemars(length(min = 1, max = 4000))]
     pub command: String,
 }
@@ -3464,18 +3471,32 @@ mod tests {
                 Some(instructions.as_str()),
                 expected[profile]["instructions"].as_str()
             );
-            let search = server
-                .listed_tools()
-                .into_iter()
+            let tools = server.listed_tools();
+            let search = tools
+                .iter()
                 .find(|tool| tool.name == AGENT_TOOL_NAME)
                 .expect("search tool");
-            let description = search.description.expect("search description");
+            let description = search.description.as_deref().expect("search description");
             assert!(description.contains("accepted setup starts a background build"));
             assert!(description.contains("Use zvec_grep_find_definition"));
             assert_eq!(
-                Some(description.as_ref()),
+                Some(description),
                 expected[profile]["search_description"].as_str()
             );
+            let text_search = if profile == "full" {
+                "zvec_grep_rg"
+            } else {
+                "native Grep or rg"
+            };
+            for name in ["zvec_grep_callers", "zvec_grep_callees"] {
+                let description = tools
+                    .iter()
+                    .find(|tool| tool.name == name)
+                    .and_then(|tool| tool.description.as_deref())
+                    .expect("relationship description");
+                assert!(description.contains(text_search), "{name}: {description}");
+                assert!(description.contains("graph-enabled index"));
+            }
         }
     }
 
